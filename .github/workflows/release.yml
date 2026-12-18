@@ -151,8 +151,15 @@ jobs:
         run: |
           test "$(git rev-parse origin/master)" = "$MASTER"
           node portfolio/scripts/release/candidate.mjs promote
+      # Use a repository-scoped fine-grained PAT for both the release branch
+      # push and the PR event. Keep the built-in token as a manual-CI fallback.
       - name: Open or refresh the single production PR
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.PORTFOLIO_RELEASE_TOKEN || github.token }}
+          HAS_RELEASE_TOKEN: ${{ secrets.PORTFOLIO_RELEASE_TOKEN != '' }}
           CANDIDATE: ${{ steps.snapshot.outputs.candidate }}
-        run: bash portfolio/scripts/release/open-pr.sh
+        run: |
+          if [[ "$HAS_RELEASE_TOKEN" != true ]]; then
+            echo "::warning::PORTFOLIO_RELEASE_TOKEN is missing. GitHub may require approval to start PR checks."
+          fi
+          bash portfolio/scripts/release/open-pr.sh
