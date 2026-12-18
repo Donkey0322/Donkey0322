@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2](https://github.com/Donkey0322/Donkey0322/compare/v2.0.1...v2.0.2) (2026-12-18)
+
+
+### Delivery
+
+* use a dedicated release PR token and promote the dispatch workflow from develop ([#5](https://github.com/Donkey0322/Donkey0322/issues/5)) ([b8e4a5c](https://github.com/Donkey0322/Donkey0322/commit/b8e4a5c30df6e590278e643480f1f61795d75586))
+* use main for staging and dispatch, production for live releases ([#6](https://github.com/Donkey0322/Donkey0322/issues/6)) ([72c710a](https://github.com/Donkey0322/Donkey0322/commit/72c710a158c7f2bdb546d8fcbfb977fde08cdf3b))
+
 ## [2.0.1](https://github.com/Donkey0322/Donkey0322/compare/v2.0.0...v2.0.1) (2026-12-18)
 
 

@@ -2,9 +2,9 @@ name: Portfolio
 
 on:
   pull_request:
-    branches: [develop, master]
+    branches: [main, production]
   push:
-    branches: [develop, master]
+    branches: [main, production]
 
 permissions:
   contents: read
@@ -38,15 +38,15 @@ jobs:
         run: |
           base=${BEFORE:-HEAD^1}
           if [[ "$base" != 0000000000000000000000000000000000000000 ]] &&
-             git diff --quiet "$base" HEAD -- portfolio .github/workflows/portfolio.yml; then
+             git diff --quiet "$base" HEAD -- portfolio .github/workflows/portfolio.yml .github/workflows/release.yml; then
             echo "site=false" >> "$GITHUB_OUTPUT"
           else
             echo "site=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Only accept same-repository release PRs into master
-        if: steps.changes.outputs.site == 'true' && github.base_ref == 'master' && (github.head_ref != 'automation/release' || github.event.pull_request.head.repo.full_name != github.repository)
+      - name: Only accept same-repository release PRs into production
+        if: steps.changes.outputs.site == 'true' && github.base_ref == 'production' && (github.head_ref != 'automation/release' || github.event.pull_request.head.repo.full_name != github.repository)
         run: |
-          echo "::error::Open feature PRs against develop."
+          echo "::error::Open feature PRs against main."
           exit 1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: steps.changes.outputs.site == 'true'
@@ -59,7 +59,7 @@ jobs:
           cache: pnpm
           cache-dependency-path: portfolio/pnpm-lock.yaml
       - name: Verify the release snapshot
-        if: steps.changes.outputs.site == 'true' && (github.base_ref == 'master' || github.ref == 'refs/heads/master')
+        if: steps.changes.outputs.site == 'true' && (github.base_ref == 'production' || github.ref == 'refs/heads/production')
         run: node portfolio/scripts/release/candidate.mjs verify
       - if: steps.changes.outputs.site == 'true'
         working-directory: portfolio
@@ -85,7 +85,7 @@ jobs:
   release:
     name: Tag and publish GitHub Release
     needs: verify
-    if: needs.verify.outputs.site == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: needs.verify.outputs.site == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/production'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -56,6 +56,6 @@ Verification builds Next.js and runs Playwright against that build on port 3185.
 
 ## Deploy and release
 
-Merge features into `develop` and review [Staging](https://staging.donkeylee.com). When ready, open [Prepare portfolio release](https://github.com/Donkey0322/Donkey0322/actions/workflows/release.yml) and select **Run workflow** on `master`. It reads the latest develop revision, commits the version and changelog directly to develop, then opens one PR into master. Merge that PR to go live.
+Merge features into `main` and review [Staging](https://staging.donkeylee.com). When ready, open [Prepare portfolio release](https://github.com/Donkey0322/Donkey0322/actions/workflows/release.yml) and select **Run workflow** on `main`. It reads the latest main revision, commits the version and changelog directly to main, then opens one PR into production. Merge that PR to go live.
 
 See the [deployment guide](docs/deployment.md) for setup, version rules and recovery.

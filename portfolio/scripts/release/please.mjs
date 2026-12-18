@@ -1,9 +1,18 @@
 import { GitHub, Manifest } from "release-please";
-import { git, lastSource, manifest, versionFiles } from "./plan.mjs";
+import { git, lastSource, manifest, siteWorkflows, versionFiles } from "./plan.mjs";
 
 export async function buildVersion(github, boundary, depth) {
-  // Production tags are on master. Stop at the staged SHA, even on the second release.
-  const planner = await Manifest.fromManifest(github, "develop",
+  // Production tags are on production. Stop at the staged SHA, even on the second release.
+  // Release Please groups files by directory. Map only the two site workflows
+  // into the portfolio package for commit classification, leaving Git paths intact.
+  const history = Object.create(github);
+  history.mergeCommitIterator = async function* (...args) {
+    for await (const commit of github.mergeCommitIterator(...args)) {
+      const files = commit.files.map(path => siteWorkflows.includes(path) ? "portfolio/" + path : path);
+      yield { ...commit, files };
+    }
+  };
+  const planner = await Manifest.fromManifest(history, "main",
     "portfolio/release-please-config.json", manifest,
     { lastReleaseSha: boundary, commitSearchDepth: depth });
   const [pr] = await planner.buildPullRequests();
@@ -16,8 +25,8 @@ export async function buildVersion(github, boundary, depth) {
   return { version: pr.version.toString(), files };
 }
 
-export async function prepareVersion(master, head) {
-  const boundary = lastSource(master);
+export async function prepareVersion(production, head) {
+  const boundary = lastSource(production);
   git("merge-base", "--is-ancestor", boundary, head);
   const depth = Number(git("rev-list", "--count", boundary + ".." + head)) + 1;
   const [owner, repo] = process.env.GITHUB_REPOSITORY.split("/");
