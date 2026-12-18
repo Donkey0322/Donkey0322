@@ -2,7 +2,7 @@ name: GitHub Profile Summary Cards
 
 on:
   schedule:
-    - cron: "17 0 * * *"
+    - cron: "17 16 * * *"
   workflow_dispatch:
 
 permissions:
@@ -27,24 +27,26 @@ jobs:
           USERNAME: ${{ github.repository_owner }}
           THEME: github
           AUTO_PUSH: false
-      - name: Publish only the five profile cards
+      - name: Get the renderer from the triggering main commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: renderer
+          persist-credentials: false
+          sparse-checkout: |
+            profile
+            portfolio/public/pond
+      - name: Render seasonal previews and select the active profile
+        env:
+          PROFILE_TIMEZONE: ${{ vars.PROFILE_TIMEZONE || 'Asia/Taipei' }}
+        run: |
+          node --test renderer/profile/seasons.test.mjs
+          node renderer/profile/build.mjs
+      - name: Publish seasonal profile assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p pond-winter
-          for card in 0-profile-details 1-repos-per-language 2-most-commit-language 3-stats 4-productive-time; do
-            file="pond-winter/$card.svg"
-            cp "profile-summary-card-output/github/$card.svg" "$file"
-            grep -q '<svg' "$file"
-            # Match the pond artwork without changing the generated statistics.
-            sed -i -e 's/#ffffff/#142b46/g' -e 's/#e4e2e2/#355573/g' \
-              -e 's/#0366d6/#a9deff/g' -e 's/#586069/#e2edf7/g' \
-              -e 's/#40c463/#78b6d4/g' -e 's/#3178c6/#66c9de/g' \
-              -e 's/#3572A5/#a09ade/g' -e 's/#f1e05a/#638bd1/g' \
-              -e 's/#DA5B0B/#9ee1cf/g' -e 's/#945db7/#c9d8fc/g' \
-              -e 's/#e34c26/#b694cb/g' "$file"
-            git add -- "$file"
-          done
+          git add -- seasons
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
