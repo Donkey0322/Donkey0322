@@ -12,7 +12,7 @@ function workspace(t) {
   return dir;
 }
 
-test("only a production build from master writes the live SHA", (t) => {
+test("only the production branch may write the live SHA", (t) => {
   const cwd = workspace(t);
   mkdirSync(join(cwd, "public"));
   const marker = join(cwd, "public/deployment.txt");
@@ -20,12 +20,13 @@ test("only a production build from master writes the live SHA", (t) => {
     cwd,
     env: { VERCEL_ENV: env, VERCEL_GIT_COMMIT_REF: ref, VERCEL_GIT_COMMIT_SHA: commit },
   }).status;
-  assert.equal(build("preview", "develop", sha), 0);
-  assert.equal(build("production", "develop", sha), 1);
-  assert.equal(build("production", "master", "bad"), 1);
-  assert.equal(build("production", "master"), 1);
+  assert.equal(build("preview", "main", sha), 0);
+  assert.equal(build("production", "main", sha), 1);
+  assert.equal(build("production", "master", sha), 1);
+  assert.equal(build("production", "production", "bad"), 1);
+  assert.equal(build("production", "production"), 1);
   assert.equal(existsSync(marker), false);
-  assert.equal(build("production", "master", sha), 0);
+  assert.equal(build("production", "production", sha), 0);
   assert.equal(readFileSync(marker, "utf8"), sha + "\n");
 });
 
