@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -89,4 +90,32 @@ test("successive releases use the shipped develop SHA and keep profile changes i
   const next = commit(second.files, "chore: release v2.1.1");
   assert.doesNotMatch(promotion(shipped, next).notes, /add koi/);
   assert.match(second.files[changelog], /mobile layout[\s\S]+add koi/);
+});
+
+test("a retry reuses the version commit and promotes only that snapshot", async t => {
+  const script = join(process.cwd(), "scripts/release/candidate.mjs");
+  const master = history(t);
+  mkdirSync(".github/workflows", {recursive: true});
+  commit({ "portfolio/site": "pond", ".github/workflows/portfolio.yml": "test" }, "fix: initial");
+  const first = await plan(master);
+  const source = commit(first.files, "chore: release v2.0.1");
+  commit({ "portfolio/site": "later" }, "feat: next");
+  git("update-ref", "refs/remotes/origin/master", master);
+  git("update-ref", "refs/remotes/origin/develop", "HEAD");
+  const dir = process.cwd();
+  function run(command) {
+    const output = join(dir, command + ".txt");
+    execFileSync(process.execPath, [script, command], {
+      env: {...process.env, GITHUB_OUTPUT: output, RUNNER_TEMP: dir, SOURCE_SHA: source},
+    });
+    return Object.fromEntries(readFileSync(output, "utf8").trim().split("\n").map(line => line.split("=")));
+  }
+  const retry = run("prepare");
+  assert.equal(retry.push, undefined);
+  assert.equal(retry.source, source);
+  const {candidate} = run("promote");
+  assert.equal(git("show", candidate + ":portfolio/site"), "pond");
+  assert.equal(readJson(candidate, pkg).releaseSource, source);
+  git("switch", "-q", "--detach", candidate);
+  assert.equal(run("verify").tag, "v2.0.1");
 });

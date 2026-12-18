@@ -41,3 +41,12 @@ test("failed redeploys, foreign authors and other project URLs cannot approve a 
     await assert.rejects(waitForPreview(env, async () => Response.json(results.shift()), noRetry), error);
   }
 });
+
+test("manual dispatch verifies the new develop commit instead of the master workflow SHA", async () => {
+  const responses = [[deployment], [success]];
+  const url = await waitForPreview({ ...env, GITHUB_SHA: "master", SOURCE_SHA: "abc" }, async path => {
+    if (responses.length === 2) assert.match(path, /sha=abc&/);
+    return Response.json(responses.shift());
+  }, noRetry);
+  assert.equal(url, success.environment_url);
+});
