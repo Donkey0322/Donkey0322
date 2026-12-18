@@ -31,8 +31,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p pond
           for card in 0-profile-details 1-repos-per-language 2-most-commit-language 3-stats 4-productive-time; do
-            file="profile-summary-card-output/github/$card.svg"
+            file="pond/$card.svg"
+            cp "profile-summary-card-output/github/$card.svg" "$file"
             grep -q '<svg' "$file"
             # Match the pond artwork without changing the generated statistics.
             sed -i -e 's/#ffffff/#fff9ed/g' -e 's/#e4e2e2/#dec9a7/g' \

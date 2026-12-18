@@ -14,17 +14,17 @@
 </p>
 
 <p align="center">
-  <img width="100%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/profile-summary-card-output/github/0-profile-details.svg" alt="Contribution history">
+  <img width="100%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/pond/0-profile-details.svg" alt="Contribution history">
 </p>
 
 <p align="center">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/profile-summary-card-output/github/1-repos-per-language.svg" alt="Languages by repository">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/profile-summary-card-output/github/2-most-commit-language.svg" alt="Languages by commit">
+  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/pond/1-repos-per-language.svg" alt="Languages by repository">
+  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/pond/2-most-commit-language.svg" alt="Languages by commit">
 </p>
 
 <p align="center">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/profile-summary-card-output/github/3-stats.svg" alt="GitHub statistics">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/profile-summary-card-output/github/4-productive-time.svg" alt="Commits by time of day">
+  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/pond/3-stats.svg" alt="GitHub statistics">
+  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/pond/4-productive-time.svg" alt="Commits by time of day">
 </p>
 
 <p align="center"><sub>Cards by <a href="https://github.com/vn7n24fzkq/github-profile-summary-cards">GitHub Profile Summary Cards</a></sub></p>
