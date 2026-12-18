@@ -1,0 +1,158 @@
+name: Prepare portfolio release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: portfolio-release-request
+  cancel-in-progress: false
+
+env:
+  GIT_AUTHOR_NAME: ${{ github.actor }}
+  GIT_AUTHOR_EMAIL: ${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+jobs:
+  plan:
+    name: Version the latest develop commit
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      before: ${{ steps.plan.outputs.before }}
+      source: ${{ steps.plan.outputs.source }}
+      master: ${{ steps.plan.outputs.master }}
+      tag: ${{ steps.plan.outputs.tag }}
+      push: ${{ steps.plan.outputs.push }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: develop
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check release tooling
+        run: |
+          test -f portfolio/release-please-config.json || { echo "::error::Merge the Release Please implementation into develop first."; exit 1; }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: portfolio/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: portfolio/.nvmrc
+      - run: pnpm --dir portfolio/scripts/release install --frozen-lockfile --ignore-scripts
+      - name: Calculate the next version or resume an unpublished one
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node portfolio/scripts/release/candidate.mjs prepare
+      - if: steps.plan.outputs.push == 'true'
+        env:
+          SOURCE: ${{ steps.plan.outputs.source }}
+        run: |
+          git branch proposed-version "$SOURCE"
+          git bundle create "$RUNNER_TEMP/version.bundle" refs/heads/proposed-version ^HEAD
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.push == 'true'
+        with:
+          name: version-${{ github.run_id }}
+          path: ${{ runner.temp }}/version.bundle
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 1
+      - if: '!steps.plan.outputs.source'
+        run: echo "No releasable changes on develop." >> "$GITHUB_STEP_SUMMARY"
+
+  commit:
+    name: Commit version files directly to develop
+    needs: plan
+    if: needs.plan.outputs.source != ''
+    environment: portfolio-version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      BEFORE: ${{ needs.plan.outputs.before }}
+      SOURCE: ${{ needs.plan.outputs.source }}
+      MASTER: ${{ needs.plan.outputs.master }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.plan.outputs.push == 'true'
+        with:
+          name: version-${{ github.run_id }}
+          path: ${{ runner.temp }}
+      - name: Validate the isolated version commit
+        if: needs.plan.outputs.push == 'true'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse origin/master)" = "$MASTER"
+          test "$(git rev-parse origin/develop)" = "$BEFORE"
+          git fetch "$RUNNER_TEMP/version.bundle" refs/heads/proposed-version
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE"
+          test "$(git show -s --format=%P "$SOURCE")" = "$BEFORE"
+          git diff --quiet "$BEFORE" "$SOURCE" -- . ':!portfolio/package.json' ':!portfolio/CHANGELOG.md' ':!portfolio/.release-please-manifest.json'
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          diff <(git show "$BEFORE:portfolio/package.json" | jq -S --arg v "${TAG#v}" '.version=$v') <(git show "$SOURCE:portfolio/package.json" | jq -S .)
+          test "$(git show "$SOURCE:portfolio/.release-please-manifest.json" | jq -r .portfolio)" = "${TAG#v}"
+      - name: Fast-forward develop without rewriting history
+        if: needs.plan.outputs.push == 'true'
+        env:
+          KEY: ${{ secrets.PORTFOLIO_VERSION_KEY }}
+        run: |
+          set -euo pipefail
+          : "${KEY:?Configure PORTFOLIO_VERSION_KEY in the portfolio-version environment}"
+          curl -fsS https://api.github.com/meta | jq -r '.ssh_keys[] | "github.com " + .' > "$RUNNER_TEMP/hosts"
+          eval "$(ssh-agent -s)"
+          trap 'ssh-agent -k >/dev/null' EXIT
+          ssh-add - <<< "$KEY"
+          unset KEY
+          export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts"
+          git push "git@github.com:$GITHUB_REPOSITORY.git" "$SOURCE:refs/heads/develop"
+
+  review:
+    name: Check staging and open the master PR
+    needs: [plan, commit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    permissions:
+      contents: write
+      pull-requests: write
+      deployments: read
+    env:
+      SOURCE_SHA: ${{ needs.plan.outputs.source }}
+      MASTER: ${{ needs.plan.outputs.master }}
+      TAG: ${{ needs.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.source }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: portfolio/.nvmrc
+      - name: Check the committed develop Preview
+        id: preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node portfolio/scripts/release/staging.mjs
+      - name: Pin the production snapshot
+        id: snapshot
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        run: |
+          test "$(git rev-parse origin/master)" = "$MASTER"
+          node portfolio/scripts/release/candidate.mjs promote
+      - name: Open or refresh the single production PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ steps.snapshot.outputs.candidate }}
+        run: bash portfolio/scripts/release/open-pr.sh
