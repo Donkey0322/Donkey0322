@@ -9,6 +9,7 @@ Use Node.js 22.12 or newer in the 22.x line and pnpm 9.14.2. The major Node vers
 ```sh
 cd portfolio
 pnpm install --frozen-lockfile
+pnpm --dir scripts/release install --frozen-lockfile --ignore-scripts
 pnpm dev
 ```
 
@@ -55,10 +56,9 @@ Verification builds Next.js and runs Playwright against that build on port 3185.
 
 ## Deploy and release
 
-After [cutover](docs/deployment.md), **merge into `develop` to stage. Merge the generated release PR into `master` to go live.**
+Merge features into `develop` and test [Staging](https://staging.donkeylee.com). With release automation enabled, review two PRs in order.
 
-1. Branch from `develop` and open a PR back to it. Review the Vercel Preview and **Verify** checks.
-2. Squash merge using a title such as `feat: add a winter pond`. Test the combined changes on [Staging](https://staging.donkeylee.com) with Vercel login. Continue merging features until ready.
-3. Review the latest **Release v…** PR from `automation/release` into `master`. Confirm the staged commit, changelog and green checks, then merge to let Vercel deploy [production](https://www.donkeylee.com). GitHub Actions verifies the live commit before creating the tag and GitHub Release.
+1. **Release v…** writes the version and changelog to `develop`.
+2. **Deploy v… to production** ships the approved version to [production](https://www.donkeylee.com) through `master`.
 
-See the [deployment guide](docs/deployment.md) for migration from v2.0.0, version rules and recovery.
+See the [deployment guide](docs/deployment.md) for permissions, version rules and recovery.

@@ -44,7 +44,7 @@ jobs:
             echo "site=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Only accept same-repository release PRs into master
-        if: vars.PORTFOLIO_RELEASE_ENABLED == 'true' && steps.changes.outputs.site == 'true' && github.base_ref == 'master' && (github.head_ref != 'automation/release' || github.event.pull_request.head.repo.full_name != github.repository)
+        if: steps.changes.outputs.site == 'true' && github.base_ref == 'master' && (github.head_ref != 'automation/release' || github.event.pull_request.head.repo.full_name != github.repository)
         run: |
           echo "::error::Open feature PRs against develop."
           exit 1
@@ -58,12 +58,25 @@ jobs:
           node-version-file: portfolio/.nvmrc
           cache: pnpm
           cache-dependency-path: portfolio/pnpm-lock.yaml
+      - name: Check the proposed version and changelog
+        if: github.base_ref == 'develop' && github.head_ref == 'automation/version'
+        run: node portfolio/scripts/release/candidate.mjs version
       - name: Verify the release snapshot
-        if: vars.PORTFOLIO_RELEASE_ENABLED == 'true' && steps.changes.outputs.site == 'true' && (github.base_ref == 'master' || github.ref == 'refs/heads/master')
+        id: snapshot
+        if: steps.changes.outputs.site == 'true' && (github.base_ref == 'master' || github.ref == 'refs/heads/master')
         run: node portfolio/scripts/release/candidate.mjs verify
+      - name: Confirm the approved version PR
+        if: steps.snapshot.outputs.source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ steps.snapshot.outputs.source }}
+        run: bash portfolio/scripts/release/approved.sh "$SOURCE"
       - if: steps.changes.outputs.site == 'true'
         working-directory: portfolio
         run: pnpm install --frozen-lockfile
+      - if: steps.changes.outputs.site == 'true'
+        working-directory: portfolio
+        run: pnpm --dir scripts/release install --frozen-lockfile --ignore-scripts
       - if: steps.changes.outputs.site == 'true'
         working-directory: portfolio
         run: pnpm test:e2e:install
@@ -80,9 +93,10 @@ jobs:
           retention-days: 7
 
   stage:
-    name: Staging and release PR
+    name: Check staging and prepare the next PR
     permissions:
-      contents: read
+      contents: write
+      pull-requests: write
       deployments: read
     needs: verify
     if: vars.PORTFOLIO_RELEASE_ENABLED == 'true' && needs.verify.outputs.site == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/develop'
@@ -101,18 +115,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node portfolio/scripts/release/staging.mjs
-      - name: Prepare the release snapshot
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: portfolio/package.json
+      - run: pnpm --dir portfolio/scripts/release install --frozen-lockfile --ignore-scripts
+      - name: Plan the version or promote the approved snapshot
         id: plan
         env:
+          GH_TOKEN: ${{ github.token }}
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: node portfolio/scripts/release/candidate.mjs prepare
-      - name: Open or refresh the release PR
+      - name: Open or refresh the PR for manual review
+        if: steps.plan.outputs.candidate
         env:
-          GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ steps.plan.outputs.base }}
           CANDIDATE: ${{ steps.plan.outputs.candidate }}
           MASTER: ${{ steps.plan.outputs.master }}
           TAG: ${{ steps.plan.outputs.tag }}
