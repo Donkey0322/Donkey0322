@@ -1,0 +1,58 @@
+.status {
+  display: inline-block;
+  transform: rotate(-3deg);
+  padding: .04em .55em;
+  color: var(--accent);
+  border: 1px solid;
+  box-shadow: inset 0 0 0 2px #9a341816;
+  font-weight: 650;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.hint { font: 600 clamp(12px, 1.08vw, 16px)/1.3 system-ui, sans-serif; color: #75442a }
+button.hint:enabled { text-decoration: underline; text-underline-offset: .25em }
+.frog, .city {
+  position: absolute;
+  inset: 0;
+  background: url("/pond/kangxi-laitu.webp") center / cover;
+}
+.city {
+  background-image: url("/pond/heureuse-heure.webp");
+  transform-origin: 48% 62%;
+  transition: transform .7s cubic-bezier(.16,.75,.28,1);
+}
+.caption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2em .3em .7em;
+  background: linear-gradient(transparent, #1a110be6);
+  font: 600 clamp(14px, 1.3vw, 18px)/1.35 system-ui, sans-serif;
+  text-align: center;
+  color: #fffae9;
+  text-shadow: 0 1px 3px #20130c;
+}
+.film {
+  background: #382d22;
+  border-block: 5px dotted #f5dfbc;
+  outline: 2px solid #382d22;
+  padding: 3px;
+  transform: rotate(-2deg);
+}
+.film button { width: clamp(44px, 5vw, 71px); aspect-ratio: 1.25; min-height: 44px }
+.film button:not([aria-pressed=true], :hover) { filter: sepia(.7) brightness(.8) }
+.film button[aria-pressed=true]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ffedb6;
+}
+.film button:focus-visible { z-index: 1; outline-color: #ffd879 }
+.quiz button {
+  font-size: clamp(14px, 1.2vw, 17px);
+  min-height: 44px;
+  border-bottom: 1px dashed #67421c70;
+}
+.quiz button:disabled { opacity: .53; cursor: default }
+.quiz button[data-picked=true] { text-decoration: line-through }
+.quiz button[data-correct=true] { color: #21583a; font-weight: bold; opacity: 1; text-decoration: none }
+[data-paused=true] .city { transition: none }

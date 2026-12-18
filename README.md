@@ -1,134 +1,63 @@
-# Donkey Lee · Portfolio (`donkeylee.com`)
+# Donkey Lee · Portfolio
 
-A calm, koi-pond-themed personal portfolio for Yun-Chen (Donkey) Lee.
-Built with **Next.js 15 App Router**, **Tailwind CSS v4**, **Framer Motion**,
-and a small client-only **React Three Fiber** koi-pond hero.
+[Yun-Chen Lee’s portfolio](https://www.donkeylee.com) is an illustrated koi pond built with Next.js 15, React 19, TypeScript, and native WebGL. Tailwind CSS 4 handles layout and spacing. Each feature owns its CSS Modules for illustration, animation and responsive scene composition.
 
-The redesign is intentionally **SSR-first**: only the things that have to be
-client (the koi pond canvas, scroll-reveals, the season switcher, the PDF
-viewer) are client components. Everything else — About, Experience, Projects,
-nav skeleton, footer, metadata — is rendered on the server for great SEO and
-fast initial paint.
+## Local development
 
----
+Use Node.js 22.12 or newer in the 22.x line and pnpm 9.14.2. The major Node version is in `.nvmrc` and the pnpm version is pinned in `package.json`.
 
-## Project layout
-
-```
-src/
-├── app/
-│   ├── layout.tsx          # Root layout: fonts, season-boot script, providers, analytics
-│   ├── page.tsx            # SSR home (Hero is the only client island)
-│   ├── globals.css         # Tailwind v4 + season palette CSS variables
-│   └── resume/page.tsx     # SSR résumé page; viewer isolated in a client wrapper
-│
-├── components/
-│   ├── animations/         # Reveal, YinYangKoi (small client islands)
-│   ├── icons/              # In-house SVG icon set (currentColor)
-│   ├── nav/                # SiteNav, SiteFooter, SeasonSwitcher
-│   ├── pond/               # KoiPondHero + KoiPondScene (R3F) + HeroFallback (SVG)
-│   ├── resume/             # ClientResume + ResumeViewer (react-pdf)
-│   ├── sections/           # About, Experience, Projects, ProjectCard (server)
-│   └── track/              # Vercel Analytics wiring
-│
-├── lib/
-│   ├── season/             # Season type, palette tokens, SSR-safe boot script
-│   └── site/               # Profile / experience / projects content
-│
-├── providers/season/       # React context for the season palette
-├── utils/                  # cn() helper, shared TS types
-└── middleware.ts           # Geo headers for tracked routes
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-```
-tests/unit/                 # Vitest + React Testing Library component tests
-e2e/                        # Playwright user-flow tests
-```
+Open [localhost:3000](http://localhost:3000). To use a different port, run `pnpm exec next dev --hostname 127.0.0.1 -p 3157`.
 
----
+## Routes and interactions
 
-## Tech choices
+| URL | What opens |
+| --- | --- |
+| `/` or `/#hero` | The cover, with pointer-driven refraction across the name and koi |
+| `/#explore` | The pond with feeding, seasonal activities and the stamp collection |
+| `/#about` | The illustrated notebook with story, education, skills and an interactive desk |
+| `/#projects` or `/#projects/jobradar` | JobRadar AI and its GitHub repository |
+| `/#projects/kangxi-laitu` | Coming soon · choose a reaction from an illustrated filmstrip |
+| `/#projects/heureuse-heure` | Coming soon · play a single photo guessing round |
+| `/#experience` or `/#experience/2023` | The experience journal or a specific year |
+| `/#contact` | A letter with contact links |
+| `/resume` | The PDF viewer, original document and download |
 
-| Concern       | Choice                                  | Why                                                                                              |
-| ------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Framework     | Next.js 15.5 App Router                 | RSC-first, fast image / font primitives, official React 19 support                              |
-| React         | React 19                                | Required by `@react-three/fiber@9` — older R3F v8 ships `react-reconciler@0.27` which trips `ReactCurrentOwner` undefined on React 18.3+ |
-| Styling       | **Tailwind v4** + CSS variables         | Replaced `styled-components` — better SSR, no FOUC, smaller runtime                              |
-| UI primitives | **Custom Tailwind components**          | Replaced **Ant Design** — heavy for a 3-section portfolio                                        |
-| 3D            | `@react-three/fiber` 9 + `three` 0.184  | Compatible with React 19 reconciler                                                              |
-| Animation     | Framer Motion                           | Scroll reveals + scroll-linked yin-yang transition                                               |
-| Tests         | Vitest + RTL, Playwright                | Unit + e2e smoke coverage for key flows                                                          |
-| Analytics     | `@vercel/analytics`                     | Same as before, wired through middleware geo headers                                             |
+The cover opens onto the exploration scene through a pair of sliding doors. The exploration scene shares the swimming fish renderer and leaves the water undistorted. When motion is paused or WebGL is unavailable, CSS displays the painted fish. The site respects reduced-motion preferences.
 
-The **season palette** is implemented as four CSS variable sets selected by
-`<html data-season="…">`. A small `beforeInteractive` script reads the user's
-saved season from `localStorage` and sets the attribute *before* paint, so we
-never get a palette flash on first load.
+## Where to make changes
 
-The **koi pond hero** is `dynamic(() => …, { ssr: false })`. It is only
-mounted when:
+- [Profile](src/lib/site/profile.ts) holds the biography, education, contact links, experience and projects. [Projects](src/components/journal/Projects.tsx) contains the two interactive previews. Match each project slug to its illustration in `public/pond/`.
+- [Pond](src/components/pond/Pond.tsx) handles hash navigation, the two scenes and the doors. [Explore](src/components/explore/Explore.tsx) and [Journal](src/components/journal/Journal.tsx) contain the clickable objects and notebook pages.
+- [Water](src/components/water/Water.tsx) manages fish movement and the canvas lifecycle. [Waves](src/components/water/waves.ts) computes the water surface gradients used by the [WebGL shader](src/components/water/renderer.ts).
+- [SeasonPicker](src/components/seasons/SeasonPicker.tsx) and [SeasonPlay](src/components/seasons/SeasonPlay.tsx) handle the menu and seasonal interactions. The [season provider](src/providers/season/index.tsx) saves the selection in `portfolio:season`. The [boot script](src/lib/season/script.ts) applies it before paint.
+- [Discoveries](src/components/discoveries/discoveries.ts) stores stamps, note progress and moonlight in `portfolio:pond:v1` in local storage. [Passport](src/components/discoveries/Passport.tsx) unlocks the [postcard editor](src/components/discoveries/Postcard.tsx) after six stamps. The browser exports the card as a PNG.
+- [Artwork notes](docs/pond-art.md) document the illustration prompts and sprite order. The website icons are `src/app/favicon.ico` and `public/pond/icon.png`.
+- [Résumé](src/app/resume/page.tsx) uses the client-side [PDF viewer](src/components/resume/ResumeViewer.tsx). Replace `public/Yun-Chen-Lee-Resume.pdf` to update the document. Keep the `pdfjs-dist` hoist in `.npmrc` for worker resolution.
 
-- `prefers-reduced-motion` is **off**
-- viewport ≥ 768px
-- WebGL is available
-- the browser is idle (uses `requestIdleCallback` when available)
+## Verify a change
 
-Otherwise the page falls back to a JS-free SVG version of the same scene.
+Run `pnpm check` for lint, type checking and unit tests. Use `pnpm lint:fix` to apply lint fixes.
 
----
+For the full GitHub check, stop any dev server using this checkout’s `.next` directory and run the following commands.
 
-## Getting started
-
-```bash
-pnpm install
-pnpm dev                  # http://localhost:3000
+```sh
+pnpm test:e2e:install  # once per Playwright version
+pnpm verify
 ```
 
-### Build / start
+Verification builds Next.js and runs Playwright against that build on port 3185. For faster iteration, `pnpm test:e2e` starts or reuses a dev server on port 3000. Set `E2E_BASE_URL` to test another running server with that command.
 
-```bash
-pnpm build
-pnpm start
-```
+## Deploy and release
 
-### Tests
+**Merge into `develop` to stage. Merge the generated release PR into `master` to go live.**
 
-```bash
-pnpm test                 # Vitest unit tests (jsdom)
-pnpm test:watch           # Vitest in watch mode
-pnpm test:e2e:install     # one-time: install Playwright browsers
-pnpm test:e2e             # Playwright (auto-starts dev server on :3000)
-```
+1. Branch from `develop` and open a PR back to it. Review the Vercel Preview and **Verify** checks.
+2. Squash merge using a title such as `feat: add a winter pond`. Test the combined changes on [Staging](https://staging.donkeylee.com) with Vercel login. Continue merging features until ready.
+3. Review the latest **Release v…** PR from `automation/release` into `master`. Confirm the staged commit, changelog and green checks, then merge to let Vercel deploy [production](https://www.donkeylee.com). GitHub Actions verifies the live commit before creating the tag and GitHub Release.
 
-E2E tests cover:
-
-1. Hero renders, "Wander in" CTA scrolls to `#about`, all 3 project cards show
-2. Season switcher persists the chosen palette across reloads
-3. `/resume` page renders with a download button
-
-Unit tests cover:
-
-- `<SeasonSwitcher />` — radios, persistence, html attribute
-- `<ProjectCard />` — content, featured badge, conditional links
-- `<About />` — bio, education, contact links, downloadable résumé
-
-### Linting
-
-```bash
-pnpm lint                 # next lint . --ext ts,tsx --max-warnings 0 --fix
-```
-
----
-
-## Content
-
-All editable content (bio, summary, education, experience entries,
-project descriptions) lives in [`src/lib/site/profile.ts`](src/lib/site/profile.ts).
-Edit there — the home page rebuilds itself.
-
----
-
-## Deployment
-
-Deployed on Vercel. The `vercel.json` and `.vercel/` folders are tracked.
-Ensure environment variables, if any, are configured in the Vercel dashboard.
+See the [deployment guide](docs/deployment.md) for setup, the first 2.0.0 release, version rules and recovery.

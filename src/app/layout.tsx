@@ -1,5 +1,3 @@
-import { trim } from "lodash";
-import { Contrail_One, Poppins } from "next/font/google";
 import { headers } from "next/headers";
 import Script from "next/script";
 
@@ -11,67 +9,54 @@ import { SeasonProvider } from "@/providers/season";
 
 import "@/app/globals.css";
 
-const display = Contrail_One({
-  weight: "400",
-  variable: "--font-contrail-one",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-poppins",
-  weight: ["300", "400", "500", "600", "700", "800"],
-});
-
 const SITE_URL = "https://www.donkeylee.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Yun-Chen Lee — Frontend Engineer",
+    default: "Yun-Chen Lee — Software Engineer",
     template: "%s · Yun-Chen Lee",
   },
   description:
-    "Personal portfolio of Yun-Chen (Donkey) Lee — frontend engineer crafting calm, performant web experiences. A koi pond of projects, experiences, and ideas.",
+    "Personal portfolio of Yun-Chen (Donkey) Lee — software engineer crafting calm, performant web experiences. A koi pond of projects, experiences, and ideas.",
   keywords: [
     "Yun-Chen Lee",
     "Donkey Lee",
-    "Frontend Engineer",
+    "Software Engineer",
     "Portfolio",
     "Next.js",
     "React",
     "TypeScript",
-    "Three.js",
+    "WebGL",
     "NTU CSIE",
   ],
   authors: [{ name: "Yun-Chen Lee", url: SITE_URL }],
   creator: "Yun-Chen Lee",
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    icon: { url: "/pond/icon.png?v=portrait", sizes: "180x180", type: "image/png" },
+    shortcut: "/pond/icon.png?v=portrait",
+    apple: "/pond/icon.png?v=portrait",
   },
   openGraph: {
     type: "website",
     url: SITE_URL,
-    title: "Yun-Chen Lee — Frontend Engineer",
+    title: "Yun-Chen Lee — Software Engineer",
     description:
       "A living koi pond portfolio. Projects, experience, and a quiet place to learn about my work.",
     siteName: "Donkey Lee Portfolio",
     images: [
       {
-        url: "/favicon.png",
-        width: 800,
-        height: 800,
+        url: "/pond/share.jpg",
+        width: 1200,
+        height: 630,
         alt: "Yun-Chen Lee",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yun-Chen Lee — Frontend Engineer",
+    images: ["/pond/share.jpg"],
+    title: "Yun-Chen Lee — Software Engineer",
     description:
       "A living koi pond portfolio of projects, experience, and ideas.",
   },
@@ -112,12 +97,10 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: SEASON_BOOT_SCRIPT }}
         />
       </head>
-      <body
-        className={`${display.variable} ${poppins.variable} font-sans text-ink bg-canvas`}
-      >
+      <body>
         <SeasonProvider>{children}</SeasonProvider>
         <Analytics
-          city={trim(`${flag} ${city}`)}
+          city={`${flag} ${city}`.trim()}
           countryRegion={countryRegion}
           latitude={latitude}
           longitude={longitude}

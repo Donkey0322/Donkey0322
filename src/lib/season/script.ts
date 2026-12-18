@@ -1,4 +1,4 @@
-import { DEFAULT_SEASON, STORAGE_KEY } from "@/lib/season/types";
+import { DEFAULT_SEASON, SEASONS, STORAGE_KEY } from "@/lib/season/types";
 
 /**
  * Inline script body that runs *before* React hydrates.
@@ -14,7 +14,7 @@ import { DEFAULT_SEASON, STORAGE_KEY } from "@/lib/season/types";
 export const SEASON_BOOT_SCRIPT = `(() => {
   try {
     var key = ${JSON.stringify(STORAGE_KEY)};
-    var allowed = ["spring","summer","autumn","winter"];
+    var allowed = ${JSON.stringify(SEASONS)};
     var stored = window.localStorage.getItem(key);
     var season = allowed.indexOf(stored) >= 0 ? stored : ${JSON.stringify(DEFAULT_SEASON)};
     document.documentElement.setAttribute("data-season", season);

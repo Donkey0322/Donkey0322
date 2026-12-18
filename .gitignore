@@ -8,6 +8,9 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
+/blob-report/
 
 # next.js
 /.next/
@@ -26,7 +29,9 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
-.env*.local
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
@@ -35,3 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 scripts/commit/commit.txt
+
+/public/deployment.txt

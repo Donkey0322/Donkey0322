@@ -1,0 +1,106 @@
+[data-scene][data-paused="true"] .invitation span { animation-play-state: paused }
+[data-scene] header .signature { font-size: clamp(21px, 2vw, 40px); letter-spacing: -.04em }
+[data-scene] .invitation, .identity {
+  font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  letter-spacing: .035em;
+}
+.invitation:hover { color: var(--accent) }
+.enter { touch-action: none }
+[data-scene] .enter:focus-visible { outline-offset: -5px }
+.identity {
+  left: 0;
+  top: 50.8%;
+  transform: translateY(-50%);
+}
+[data-scene] .identity h1 {
+  font: 400 min(10.4vw, 18vh)/1.04 Georgia, "Times New Roman", serif;
+  letter-spacing: -.047em;
+}
+.identity p { font-size: clamp(18px, 2.13vw, 4.6vh); line-height: 1.5; margin-top: .3em }
+.identity small { display: block; font-size: clamp(14px,1.5vw,3.5vh); line-height: 1.65 }
+[data-water]:has(canvas[data-ready]) ~ .enter .identity { opacity: 0 }
+.invitation {
+  bottom: max(4.5%,env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(15px,1.35vw,24px);
+  padding: 6px 0;
+  border-bottom: 1px solid;
+}
+.invitation span { display: inline-block; animation: beckon 2.1s ease-in-out infinite }
+.curtain {
+  --seal: clamp(158px,32vmin,380px);
+  --frame: clamp(7px,1.1vmin,14px);
+  z-index: 8;
+  cursor: wait;
+  touch-action: none;
+}
+.fusuma {
+  width: calc(50% + 1px);
+  top: 0;
+  background: #f7ebd5 url("/pond/landscape.webp") left center / 200% 100% no-repeat;
+  box-shadow: inset 0 0 0 var(--frame) #3b2a1e, inset 0 0 0 calc(var(--frame) + 2px) #ba975a,
+    inset 0 0 34px #6b3f2077, 0 4px 22px #19140f65;
+  animation: shut-door .78s both;
+}
+.fusuma.left { --away: -104%; left: 0 }
+.fusuma.right { --away: 104%; right: 0; background-position: right center }
+.curtain[data-opening="true"] .fusuma { animation: open-door .78s both }
+.fusuma::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: calc(var(--seal)*.127);
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background: radial-gradient(circle at 60% 70%,#553e29,#211914 62%,#8f6c42 65%,#d8b975 75%);
+  box-shadow: 0 0 0 2px #604120,0 1px 0 4px #ccae74, inset 1px 4px 5px #24170f;
+  border-radius: 50%;
+}
+.fusuma.left::before { right: calc(var(--seal)*.67) }
+.fusuma.right::before { left: calc(var(--seal)*.67) }
+.doorSeal {
+  top: 50%;
+  margin-top: calc(-.5 * var(--seal));
+  width: var(--seal);
+  height: var(--seal);
+  border-radius: 50%;
+  background: #f9e8cf url("/pond/paper.webp") center / cover;
+  box-shadow: 0 0 0 2px #a88147,0 0 0 6px #442c1f, 0 0 0 8px #cbaa6b, 1px 6px 16px #4d301957;
+}
+.fusuma.left .doorSeal { right: calc(-.5 * var(--seal) + 1px) }
+.fusuma.right .doorSeal { left: calc(-.5 * var(--seal) + 1px) }
+.doorSeal::before {
+  content: "";
+  position: absolute;
+  inset: 1%;
+  background: url("/pond/duet.webp") center / contain no-repeat;
+  animation: chase 1.56s cubic-bezier(.67,.02,.33,.98) both;
+}
+@media (orientation: portrait) {
+  .fusuma { background-size: 250% 100% }
+  .fusuma.left { background-position: 16.6667% center }
+  .fusuma.right { background-position: 83.3333% center }
+}
+@media (max-width: 850px) {
+  [data-scene] .identity h1 { font-size: 13.4vw }
+  [data-scene] .invitation { bottom: 13% }
+}
+@media (max-width: 590px) {
+  [data-scene] header .signature { font-size: 18px }
+  [data-scene] .identity h1 { font-size: 14.5vw }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  [data-scene] .identity h1 { font-size: 16vh }
+  [data-scene] .invitation { bottom: 4%; left: 36% }
+}
+@keyframes beckon { 50% { transform: translateX(5px) } }
+@keyframes shut-door {
+  from { transform: translateX(var(--away)); animation-timing-function: cubic-bezier(.56,.06,.2,1) }
+  66%,to { transform: translateX(0) }
+}
+@keyframes open-door {
+  from,34% { transform: translateX(0); animation-timing-function: cubic-bezier(.66,0,.32,1) }
+  to { transform: translateX(var(--away)) }
+}
+@keyframes chase { to { transform: rotate(-360deg) } }

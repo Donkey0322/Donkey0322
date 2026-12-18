@@ -1,7 +1,6 @@
 import noRelativeImportPaths from "eslint-plugin-no-relative-import-paths";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import tsParser from "@typescript-eslint/parser";
-import nextPlugin from "@next/eslint-plugin-next";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import js from "@eslint/js";
@@ -15,31 +14,21 @@ const compat = new FlatCompat({
   allConfig: js.configs.all,
 });
 
-export default [
+const config = [
   {
-    // Lint application code only — ignore generated, test, and tooling files.
-    ignores: [
-      "*",
-      "!src",
-      ".next/**",
-      "node_modules/**",
-      "tests/**",
-      "e2e/**",
-      "playwright-report/**",
-      "test-results/**",
-    ],
+    // Next checks the root ESLint config for its plugin during builds.
+    ignores: ["*", "!src", "!eslint.config.mjs"],
   },
+  ...compat.extends("next/core-web-vitals"),
   ...compat.extends(
     "plugin:@typescript-eslint/recommended-type-checked",
-    "plugin:@typescript-eslint/stylistic-type-checked",
-    "next/core-web-vitals",
-    "plugin:@next/next/recommended"
-  ),
+    "plugin:@typescript-eslint/stylistic-type-checked"
+  ).map(base => ({ ...base, files: ["src/**/*.{ts,tsx}"] })),
   {
+    files: ["src/**/*.{ts,tsx}"],
     plugins: {
       "no-relative-import-paths": noRelativeImportPaths,
       "simple-import-sort": simpleImportSort,
-      "@next/next": nextPlugin,
     },
 
     languageOptions: {
@@ -72,7 +61,6 @@ export default [
             ["^@"],
             ["^\\u0000"],
             ["^.+\\.s?css$"],
-            ["^@/(static|assets)(/.*|$)"],
           ],
         },
       ],
@@ -83,3 +71,5 @@ export default [
     },
   },
 ];
+
+export default config;

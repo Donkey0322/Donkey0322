@@ -1,172 +1,30 @@
 @import "tailwindcss";
-
-/* Tailwind v4 auto-detects sources from the entry CSS location, but in this
- * project the entry lives at `src/app/globals.css` while components live at
- * `src/components/`, `src/app/`, etc. Auto-detection in some environments
- * skips those, leaving us with zero generated utilities. We list the
- * directories explicitly so source scanning is deterministic. */
 @source "../**/*.{ts,tsx}";
 
-/* Tailwind v4 theme tokens that map to season-aware CSS variables.
- * Season-specific values are defined under [data-season="..."] selectors below. */
-@theme {
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-contrail-one), "Playfair Display", serif;
-
-  --color-pond-50: var(--pond-50);
-  --color-pond-100: var(--pond-100);
-  --color-pond-200: var(--pond-200);
-  --color-pond-300: var(--pond-300);
-  --color-pond-400: var(--pond-400);
-  --color-pond-500: var(--pond-500);
-  --color-pond-600: var(--pond-600);
-  --color-pond-700: var(--pond-700);
-  --color-pond-800: var(--pond-800);
-  --color-pond-900: var(--pond-900);
-
-  --color-koi: var(--koi);
-  --color-koi-soft: var(--koi-soft);
-  --color-lotus: var(--lotus);
-  --color-lotus-soft: var(--lotus-soft);
-  --color-leaf: var(--leaf);
-  --color-leaf-soft: var(--leaf-soft);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-canvas: var(--canvas);
-  --color-canvas-soft: var(--canvas-soft);
-  --color-border-soft: var(--border-soft);
-
-  --color-parchment: var(--parchment);
-  --color-parchment-edge: var(--parchment-edge);
-  --color-lantern: var(--lantern);
-
-  --shadow-water: 0 20px 60px -15px color-mix(in oklab, var(--pond-700) 35%, transparent);
-  --shadow-stone: 0 10px 30px -10px color-mix(in oklab, var(--ink) 25%, transparent);
-
-  --radius-pebble: 1.25rem;
-  --radius-stone: 2rem;
-}
-
-/* ---------- Season palettes ----------
- * Each palette defines water/pond tones plus accent colors for koi, lotus, leaf, and ink.
- * The default (no attribute) palette mirrors summer for SSR safety while we wait for the
- * Season provider to set the attribute on <html> from localStorage on the client.
- */
+/* Summer is the default until the saved season is applied. */
 :root,
 [data-season="summer"] {
-  --pond-50: #effaf5;
-  --pond-100: #d6f1e3;
-  --pond-200: #aee2c9;
-  --pond-300: #7bcbac;
-  --pond-400: #4cb18f;
-  --pond-500: #2f9476;
-  --pond-600: #237660;
-  --pond-700: #1d5e4f;
-  --pond-800: #194b40;
-  --pond-900: #143e35;
-
   --koi: #ff7849;
-  --koi-soft: #ffd1bd;
-  --lotus: #ff5c8a;
-  --lotus-soft: #ffd0de;
-  --leaf: #2f9476;
-  --leaf-soft: #c9ecdb;
   --ink: #112b2a;
-  --ink-soft: #2f4d4a;
   --canvas: #f3fbf6;
-  --canvas-soft: #ffffff;
-  --border-soft: rgba(17, 43, 42, 0.08);
-
-  --parchment: #fff5e1;
-  --parchment-edge: #cdb98a;
-  --lantern: #ffb56a;
 }
 
 [data-season="spring"] {
-  --pond-50: #fdf3f6;
-  --pond-100: #fbe1ea;
-  --pond-200: #f6c0d2;
-  --pond-300: #ee9bb6;
-  --pond-400: #e57897;
-  --pond-500: #d6597d;
-  --pond-600: #b94367;
-  --pond-700: #973655;
-  --pond-800: #732942;
-  --pond-900: #571f33;
-
   --koi: #ff5d8f;
-  --koi-soft: #ffd2df;
-  --lotus: #ffb3c7;
-  --lotus-soft: #ffe5ec;
-  --leaf: #6dba7a;
-  --leaf-soft: #d6efd9;
   --ink: #3a1f2c;
-  --ink-soft: #5b3a4a;
   --canvas: #fff7fa;
-  --canvas-soft: #ffffff;
-  --border-soft: rgba(58, 31, 44, 0.08);
-
-  --parchment: #fff7ec;
-  --parchment-edge: #d9c19c;
-  --lantern: #ffb56a;
 }
 
 [data-season="autumn"] {
-  --pond-50: #fdf3eb;
-  --pond-100: #fadfc4;
-  --pond-200: #f6c290;
-  --pond-300: #f0a05f;
-  --pond-400: #e57b34;
-  --pond-500: #c8581a;
-  --pond-600: #a44515;
-  --pond-700: #823814;
-  --pond-800: #5e2a10;
-  --pond-900: #3f1d0b;
-
   --koi: #d63a1c;
-  --koi-soft: #f7c9bf;
-  --lotus: #f0a05f;
-  --lotus-soft: #fae0c5;
-  --leaf: #a04a14;
-  --leaf-soft: #f1cda4;
   --ink: #2c160a;
-  --ink-soft: #4d281a;
   --canvas: #fff5e8;
-  --canvas-soft: #fffaf2;
-  --border-soft: rgba(44, 22, 10, 0.1);
-
-  --parchment: #fff2dc;
-  --parchment-edge: #cca87a;
-  --lantern: #ff8a3a;
 }
 
 [data-season="winter"] {
-  --pond-50: #f1f6fb;
-  --pond-100: #dbe7f2;
-  --pond-200: #b6cee2;
-  --pond-300: #8aafcd;
-  --pond-400: #5f90b6;
-  --pond-500: #4a749a;
-  --pond-600: #3a5b7c;
-  --pond-700: #2f4862;
-  --pond-800: #243a50;
-  --pond-900: #1c2f42;
-
   --koi: #6190b8;
-  --koi-soft: #c8dceb;
-  --lotus: #c2cfe5;
-  --lotus-soft: #e3eaf5;
-  --leaf: #6e8aa3;
-  --leaf-soft: #d2dde8;
   --ink: #14202d;
-  --ink-soft: #2c3a4a;
   --canvas: #f6fafc;
-  --canvas-soft: #ffffff;
-  --border-soft: rgba(20, 32, 45, 0.08);
-
-  --parchment: #f8fbfd;
-  --parchment-edge: #b9c8d7;
-  --lantern: #ffd29a;
 }
 
 @layer base {
@@ -180,7 +38,6 @@
   body {
     background-color: var(--canvas);
     color: var(--ink);
-    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -216,55 +73,5 @@
 
   html {
     scroll-behavior: smooth;
-  }
-}
-
-@layer components {
-  /* Glassy water-card. Used by About + Experience + Project cards. */
-  .glass-card {
-    background: linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--canvas-soft) 92%, transparent) 0%,
-      color-mix(in oklab, var(--pond-100) 70%, transparent) 100%
-    );
-    border: 1px solid var(--border-soft);
-    backdrop-filter: blur(18px) saturate(120%);
-    -webkit-backdrop-filter: blur(18px) saturate(120%);
-    box-shadow: var(--shadow-water);
-  }
-
-  .ink-gradient {
-    background: linear-gradient(
-      135deg,
-      var(--ink) 0%,
-      color-mix(in oklab, var(--pond-700) 70%, var(--ink)) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
-/* Subtle floating ambient ripple used in fallbacks and decoration. */
-@keyframes pond-ripple {
-  0% {
-    transform: scale(0.4);
-    opacity: 0.6;
-  }
-  100% {
-    transform: scale(2);
-    opacity: 0;
-  }
-}
-
-@keyframes drift {
-  0% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
-  50% {
-    transform: translate3d(8px, -10px, 0) rotate(2deg);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
   }
 }

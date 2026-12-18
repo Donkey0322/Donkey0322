@@ -2,75 +2,48 @@ import Link from "next/link";
 
 import type { Metadata } from "next";
 
-import { FileIcon, GithubIcon } from "@/components/icons";
-import SiteFooter from "@/components/nav/SiteFooter";
-import SiteNav from "@/components/nav/SiteNav";
 import ClientResume from "@/components/resume/ClientResume";
+import { KoiArrow, Postage } from "@/components/shared/Stationery";
 import { PROFILE } from "@/lib/site/profile";
 
-/**
- * Resume page stays a Server Component. The PDF viewer (browser-only APIs)
- * is isolated inside `<ClientResume />`, which uses `next/dynamic`
- * with `ssr: false` from a client boundary.
- */
+import styles from "@/components/resume/Resume.module.css";
+import stationery from "@/components/shared/Stationery.module.css";
 
 export const metadata: Metadata = {
   title: "Résumé",
-  description: `One-page résumé for ${PROFILE.name}, frontend engineer based in ${PROFILE.location}.`,
-  alternates: {
-    canonical: "/resume",
-  },
+  description: `Résumé of ${PROFILE.name}, software engineer based in ${PROFILE.location}.`,
+  alternates: { canonical: "/resume" },
 };
 
 export default function ResumePage() {
   return (
-    <>
-      <SiteNav />
-      <main className="mx-auto max-w-6xl px-5 pb-24 pt-28 sm:px-8">
-        <header className="mb-10 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="font-display text-sm uppercase tracking-[0.3em] text-pond-600">
-              Résumé
-            </p>
-            <h1 className="mt-2 font-display text-4xl text-ink md:text-5xl">
-              On paper, in one page.
-            </h1>
-            <p className="mt-2 max-w-xl text-ink-soft">
-              The current snapshot — fork-friendly PDF below. For the live
-              story, head back to the{" "}
-              <Link
-                href="/"
-                className="text-pond-700 underline-offset-2 hover:underline"
-              >
-                pond
-              </Link>
-              .
-            </p>
+    <main className={`${styles.resumeRoom} isolate`}>
+      <nav className={`${styles.resumeNav} justify-between`} aria-label="Portfolio">
+        <Link href="/"><KoiArrow back /> Home</Link>
+        <Link href="/#explore">Explore the pond <KoiArrow /></Link>
+      </nav>
+      <div className={`${styles.resumeDesk} grid grid-cols-[37%_1fr] items-start gap-[4%] max-[821px]:block`}>
+        <aside className="sticky top-[5vh] text-center max-[821px]:static max-[821px]:grid max-[821px]:grid-cols-[29%_1fr] max-[821px]:items-center">
+          <div className={styles.signatureSticker} aria-hidden="true"><i data-avatar="" className={`${stationery.koiPerson} block`} /></div>
+          <div className={styles.resumeHeading}>
+            <h1><span>Résumé</span>{PROFILE.name}</h1>
+            <p>{PROFILE.title} · {PROFILE.location}</p>
           </div>
-          <div className="flex flex-wrap gap-3">
-            <a
-              href={PROFILE.resumeHref}
-              download="Yun-Chen-Lee-Resume.pdf"
-              className="inline-flex items-center gap-2 rounded-full bg-pond-700 px-4 py-2 text-sm font-medium text-canvas-soft transition-all hover:-translate-y-0.5 hover:bg-pond-800"
-            >
-              <FileIcon />
-              <span>Download PDF</span>
+          <div className={`${styles.resumeActions} justify-center`}>
+            <a href={PROFILE.resumeHref} download="Yun-Chen-Lee-Resume.pdf">
+              <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                <path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6" />
+              </svg>
+              Download PDF
             </a>
-            <a
-              href={PROFILE.contact.find((c) => c.kind === "github")?.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-border-soft bg-canvas-soft/70 px-4 py-2 text-sm font-medium text-ink transition-all hover:-translate-y-0.5 hover:border-pond-300"
-            >
-              <GithubIcon />
-              <span>GitHub</span>
-            </a>
+            <a href={PROFILE.resumeHref} target="_blank" rel="noreferrer">Open PDF</a>
           </div>
-        </header>
-
-        <ClientResume src={PROFILE.resumeHref} />
-      </main>
-      <SiteFooter />
-    </>
+          <Postage resume={false} />
+        </aside>
+        <section className={`${styles.resumeScroll} relative min-w-0`} aria-label="Résumé preview">
+          <ClientResume src={PROFILE.resumeHref} />
+        </section>
+      </div>
+    </main>
   );
 }

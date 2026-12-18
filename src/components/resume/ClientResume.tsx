@@ -2,6 +2,8 @@
 
 import dynamic from "next/dynamic";
 
+import styles from "@/components/resume/Resume.module.css";
+
 /**
  * `react-pdf` evaluates browser-only APIs at module load (Web Worker URL,
  * Canvas measurement). We isolate it inside this tiny client wrapper so
@@ -13,7 +15,7 @@ const ResumeViewer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="mx-auto h-[80vh] w-full max-w-3xl animate-pulse rounded-stone bg-canvas-soft shadow-water" />
+      <div className={`${styles.resumeLoading} w-full grid text-center`}>Opening the scroll…</div>
     ),
   }
 );
