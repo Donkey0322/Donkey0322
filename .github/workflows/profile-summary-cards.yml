@@ -31,18 +31,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p pond
+          mkdir -p pond-winter
           for card in 0-profile-details 1-repos-per-language 2-most-commit-language 3-stats 4-productive-time; do
-            file="pond/$card.svg"
+            file="pond-winter/$card.svg"
             cp "profile-summary-card-output/github/$card.svg" "$file"
             grep -q '<svg' "$file"
             # Match the pond artwork without changing the generated statistics.
-            sed -i -e 's/#ffffff/#fff9ed/g' -e 's/#e4e2e2/#dec9a7/g' \
-              -e 's/#0366d6/#923f23/g' -e 's/#586069/#55483b/g' \
-              -e 's/#40c463/#688d79/g' -e 's/#3178c6/#42797c/g' \
-              -e 's/#3572A5/#6986a0/g' -e 's/#f1e05a/#d8ab4e/g' \
-              -e 's/#DA5B0B/#c45c31/g' -e 's/#945db7/#956481/g' \
-              -e 's/#e34c26/#a64236/g' "$file"
+            sed -i -e 's/#ffffff/#142b46/g' -e 's/#e4e2e2/#355573/g' \
+              -e 's/#0366d6/#a9deff/g' -e 's/#586069/#e2edf7/g' \
+              -e 's/#40c463/#78b6d4/g' -e 's/#3178c6/#66c9de/g' \
+              -e 's/#3572A5/#a09ade/g' -e 's/#f1e05a/#638bd1/g' \
+              -e 's/#DA5B0B/#9ee1cf/g' -e 's/#945db7/#c9d8fc/g' \
+              -e 's/#e34c26/#b694cb/g' "$file"
             git add -- "$file"
           done
           if git diff --cached --quiet; then exit 0; fi
