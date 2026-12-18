@@ -1,0 +1,134 @@
+.resumeRoom {
+  --ink: #37291c;
+  color: var(--ink);
+  background: #fcf3df url("/pond/cover.jpg") center / cover;
+  min-height: 100dvh;
+  font: 400 17px/1.5 Georgia,"Times New Roman",serif;
+  padding-bottom: 72px;
+}
+.resumeRoom::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#fff8eb88,#fff5e366),url("/pond/landscape.webp") center / 100% 100% no-repeat;
+}
+.resumeNav, .resumeActions, .resumeRoom .resumeActions a:first-child, .resumeNav a {
+  display: flex;
+  align-items: center;
+  gap: .55em;
+}
+.resumeNav {
+  padding: 20px clamp(16px,4vw,76px);
+  font-size: clamp(16px,1.45vw,22px);
+  text-shadow: 0 1px 6px #fff5e5,0 1px 12px #fff5e5;
+}
+.resumeRoom a { color: inherit }
+.resumeRoom a:focus-visible { outline: 2px solid #9e361d; outline-offset: 5px }
+.resumeNav a { min-height: 44px }
+.resumeRoom a:hover { color: #93361d }
+.resumeDesk {
+  width: min(94%,1250px);
+  margin-inline: auto;
+}
+.resumeDesk aside {
+  padding-block: min(4vh,42px);
+}
+.signatureSticker {
+  width: min(49%,25vh);
+  margin: 0 auto 2vh;
+  filter: drop-shadow(2px 5px 1px #7c3d1422);
+  transform: rotate(-6deg);
+  transition: transform .45s cubic-bezier(.19,1.5,.31,1);
+}
+.signatureSticker:hover { transform: translateY(-6%) rotate(7deg) scale(1.1) }
+.resumeRoom h1 {
+  font-size: clamp(38px,4.35vw,65px);
+  letter-spacing: -.055em;
+  line-height: 1.16;
+  margin: 0;
+}
+.resumeRoom h1 span {
+  display: block;
+  font: 600 13px/2 system-ui,sans-serif;
+  text-transform: uppercase;
+  color: #983c24;
+  letter-spacing: .23em;
+  padding-left: .23em;
+}
+.resumeHeading p { margin-top: .5em; font-size: clamp(15px,1.38vw,21px) }
+.resumeActions {
+  margin: 1.8em auto 2.4em;
+  gap: 1.2em;
+}
+.resumeRoom .resumeActions a:first-child {
+  padding: .7em 1.1em;
+  background: #943b22;
+  color: #fff9e7;
+  box-shadow: 2px 3px 0 #62291333;
+  transform: rotate(-1deg);
+  transition: transform .3s;
+}
+.resumeActions a:first-child:hover { transform: rotate(1deg) translateY(-3px) }
+.resumeActions a:last-child { text-decoration: underline; text-underline-offset: .28em }
+.resumeRoom [data-postage] { gap: clamp(16px,2.3vw,36px) }
+.resumeRoom [data-postage] [data-motif] { --size: clamp(55px,6vw,84px) }
+.resumeRoom [data-postage] a { text-shadow: 0 0 6px #fff8e7,0 0 10px #fff8e7 }
+.resumeScroll {
+  padding: clamp(10px,1.65vw,26px);
+  background: #f7eada url("/pond/paper.webp") center / 520px;
+  border-block: 4px solid #937442;
+  box-shadow: 2px 15px 35px #543e2340;
+}
+.resumeScroll::before, .resumeScroll::after {
+  content: "";
+  position: absolute;
+  height: clamp(12px,1.6vw,20px);
+  left: -2.5%;
+  width: 105%;
+  border-inline: 10px solid #4d3020;
+  background: linear-gradient(#644630,#cda06b 33%,#a77543 53%,#754926 76%,#452515);
+  box-shadow: 0 4px 7px #39231455;
+  border-radius: 3px;
+}
+.resumeScroll::before { top: -11px }
+.resumeScroll::after { bottom: -11px }
+.resumeDocument canvas { width: 100% !important; height: auto !important }
+.resumeDocument :global(.react-pdf__Page) + :global(.react-pdf__Page) { margin-top: 1em }
+.resumeLoading {
+  aspect-ratio: 8.5/11;
+  padding: 1em;
+  align-content: center;
+  justify-items: center;
+  background: #fffcf5;
+}
+.resumeLoading::before {
+  content: "";
+  width: 88px;
+  height: 88px;
+  background: url("/pond/duet.webp") center / contain;
+  margin-bottom: .8em;
+  animation: resume-wait 4s linear infinite;
+}
+@media (max-height: 680px) {
+  .resumeDesk aside { position: static } }
+@media (max-width: 820px) {
+  .resumeDesk { width: 90%; max-width: 670px }
+  .resumeDesk aside {
+    gap: 16px 8px;
+    padding: 6px 0 36px;
+  }
+  .resumeRoom::before { background-size: auto 100%; background-position: 70% center }
+  .resumeNav { padding-block: 10px }
+  .signatureSticker { width: 98%; margin: 0 }
+  .resumeRoom h1 { font-size: clamp(29px,8.3vw,54px) }
+  .resumeRoom h1 span { font-size: 11px }
+  .resumeHeading p { font-size: clamp(13px,3.45vw,19px); margin-top: .3em }
+  .resumeActions, .resumeRoom [data-postage] { grid-column: 1/-1; margin: 0; font-size: 16px }
+  .resumeRoom [data-postage] [data-motif] { --size: 42px }
+  .resumeRoom [data-postage] a { gap: 5px }
+  .resumeRoom [data-postage] { gap: 28px }
+  .resumeScroll::before { top: -7px }
+  .resumeScroll::after { bottom: -7px }
+}
+@keyframes resume-wait { to { transform: rotate(-360deg) } }

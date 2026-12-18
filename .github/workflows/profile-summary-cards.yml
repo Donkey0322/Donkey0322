@@ -1,23 +1,43 @@
-name: GitHub-Profile-Summary-Cards
+name: GitHub Profile Summary Cards
 
 on:
-  create:
-  push:
-  schedule: # execute every 24 hours
-    - cron: "* */24 * * *"
+  schedule:
+    - cron: "17 0 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: profile-summary-cards
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    name: generate-github-cards
-    permissions:
-      contents: write
-      
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v2
-      - uses: vn7n24fzkq/github-profile-summary-cards@release
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: profile-cards
+          persist-credentials: false
+      - uses: vn7n24fzkq/github-profile-summary-cards@7022eb6bd48de38b092f54110a8ff8185f2ac4a1
         env:
           GITHUB_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
         with:
           USERNAME: ${{ github.repository_owner }}
+          THEME: github
+          AUTO_PUSH: false
+      - name: Publish only the five profile cards
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for card in 0-profile-details 1-repos-per-language 2-most-commit-language 3-stats 4-productive-time; do
+            file="profile-summary-card-output/github/$card.svg"
+            grep -q '<svg' "$file"
+            git add -- "$file"
+          done
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore(profile): update summary cards"
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/profile-cards

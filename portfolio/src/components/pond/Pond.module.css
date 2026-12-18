@@ -1,0 +1,164 @@
+.pond {
+  --paper: #f9ecd7 url("/pond/paper.webp") center / 540px;
+  --brush: #848347;
+  --accent: #953c22;
+  --tap-x: 50vw;
+  --tap-y: 50vh;
+  --label: clamp(24px, min(2.85vw, 4.4vh), 56px);
+  font-family: Georgia, "Times New Roman", serif;
+  color: #302516;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+  background: #f8edd9;
+}
+.pond :is(a, button, summary, label, input) { cursor: pointer; touch-action: manipulation }
+.pond :focus-visible { outline: 3px solid #903421; outline-offset: 4px }
+.pond .scene, .seasonWash, .pond .drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pond .scene { user-select: none }
+.seasonWash, .pond .drift { pointer-events: none }
+.seasonWash { transition: background-color 1.4s; mix-blend-mode: color }
+[data-season="spring"] .seasonWash { background: #f8afbe2b }
+[data-season="summer"] .seasonWash { background: #63b79f20 }
+[data-season="autumn"] .seasonWash { background: #d68b474d }
+[data-season="winter"] .seasonWash { background: #b3d2ed99 }
+[data-season="winter"] .pond { --brush: #5e8792 }
+[data-season="autumn"] .pond { --brush: #b96831 }
+[data-season="spring"] .pond { --brush: #bc706d }
+.pond .drift i {
+  position: absolute;
+  width: clamp(12px, 1.65vw, 34px);
+  aspect-ratio: 1.85;
+  background: linear-gradient(155deg,#fff5df 20%,#f4a8a0);
+  box-shadow: 0 2px 2px #71523624;
+  border-radius: 90% 8% 86% 18%;
+  animation: petal linear infinite;
+}
+.pond .drift i:nth-child(even) { scale: .7; rotate: 45deg }
+[data-season="summer"] .drift i { background: linear-gradient(163deg,#ddd783,#848342 49%,#d8d782 52%,#aab35b) }
+[data-season="autumn"] .drift i { background: linear-gradient(155deg,#f5bb4f,#b64117); clip-path: polygon(0 72%,16% 58%,6% 20%,42% 34%,64% 0,63% 25%,100% 10%,73% 60%,93% 74%,51% 83%,28% 100%,24% 72%) }
+[data-season="winter"] .drift i { width: 7px; aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 7px white }
+[data-season="summer"] .drift i:nth-child(n+9) { display: none }
+.pond header, .pond footer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  text-shadow: 0 0 5px #fff7e8, 0 0 12px #fff7e8, 0 0 22px #fff7e8;
+}
+.pond header {
+  justify-content: space-between;
+  inset: max(1.5%, env(safe-area-inset-top)) 2.8% auto;
+  pointer-events: none;
+}
+.pond header > * { pointer-events: auto }
+.pond h1 { font-size: clamp(22px, 2.15vw, 40px); letter-spacing: -.04em; font-weight: 500 }
+.pond footer :is(a,button):hover, .pond h1 a:hover { color: var(--accent) }
+.pond footer {
+  bottom: max(1.5%, env(safe-area-inset-bottom));
+  right: 2.8%;
+  gap: clamp(12px, 1.8vw, 36px);
+  font-size: clamp(16px, 1.35vw, 24px);
+  font-weight: 500;
+}
+.pond footer::before {
+  content: "";
+  position: absolute;
+  inset: -80% -35% -100%;
+  z-index: -1;
+  background: radial-gradient(ellipse,#fff2def5 18%,transparent 72%);
+  pointer-events: none;
+}
+.pond footer a, .pond footer button { display: flex; gap: 8px; align-items: center; min-height: 44px }
+.pond footer button { width: 44px; justify-content: center }
+.pond[data-open] :is(header,footer) { opacity: .35 }
+.pond[data-paused="true"] .drift i { animation-play-state: paused }
+@media (max-aspect-ratio: 1/1) {
+  .pond { --label: clamp(22px, 4.8vw, 37px) }
+  .pond header { inset-inline: 4% }
+  .pond h1 { font-size: clamp(21px, 4.4vw, 32px) }
+  .pond footer { right: 5%; bottom: max(1%,env(safe-area-inset-bottom)) }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .pond { --label: 21px }
+  .pond header { top: 0 }
+  .pond footer { bottom: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pond *, .pond *::before, .pond *::after { animation: none !important; transition: none !important }
+
+}
+.pond[data-scene="cover"] {
+  color: #302b24;
+  background: #fbf3e6;
+  --brush: #575342;
+}
+[data-scene="cover"] .drift { opacity: .62 }
+[data-scene="cover"] .drift i { scale: .6 }
+.pond header nav, .pond[data-scene="cover"] footer {
+  font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  letter-spacing: .035em;
+}
+.pond header nav {
+  font-size: clamp(14px, 1.36vw, 24px);
+}
+.pond header nav a { padding: 10px 0 }
+.pond header nav a:hover { color: var(--accent) }
+.pond[data-scene="cover"] footer {
+  left: 3%;
+  right: 3%;
+  font-size: clamp(13px,1.1vw,19px);
+  justify-content: space-between;
+  pointer-events: none;
+}
+.pond[data-scene="cover"] footer::before { display: none }
+.motion {
+  z-index: 2;
+  left: 2.8%;
+  bottom: max(1.5%, env(safe-area-inset-bottom));
+  width: 44px;
+  height: 46px;
+  font: 19px Georgia,serif;
+  color: #372f21;
+  text-shadow: 0 0 7px #fff,0 0 10px #fff;
+}
+.pond[data-scene="cover"] footer > span { padding-left: 45px }
+.motion:hover { color: var(--accent) }
+.pond:focus { outline: none }
+@media (max-width: 850px) {
+  .pond[data-scene="cover"] footer { justify-content: flex-end }
+}
+@media (max-width: 590px) {
+  .pond header nav { font-size: 13px; letter-spacing: 0 }
+  .pond header h1 { font-size: 18px }
+  .pond header { inset-inline: 3%; }
+  .pond[data-scene="explore"] header { align-items: start }
+  .pond[data-scene="explore"] h1 { line-height: 42px }
+}
+@media (max-width: 380px) {
+  .pond header nav { font-size: 12px }
+  .pond[data-scene="explore"] header h1 { font-size: 16px }
+  .pond[data-scene="explore"] footer { font-size: 14px; gap: 9px }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .pond[data-scene="cover"] footer > span { display: none }
+  .pond[data-scene="cover"] footer { justify-content: flex-end }
+}
+.pond[data-night=true] .seasonWash { background:#14244c35; mix-blend-mode:normal }
+.pond[data-night=true] .drift { display:none }
+.pond[data-night=true] header, .pond[data-night=true] footer, .pond[data-night=true] .motion {
+  color:#fff4cf; text-shadow:0 1px 5px #0f172e,0 0 12px #061735;
+}
+.pond[data-night=true] footer::before { display:none }
+.pond[data-night=true] header :is(button,a):hover { color:#f5b85b }
+@keyframes petal {
+  0%, 100% { opacity: 0; transform: translate(0,-10vh) rotate(-38deg) }
+  20%, 80% { opacity: .9 }
+  50% { transform: translate(-6vw,1vh) rotate(45deg) }
+  100% { transform: translate(-3vw,15vh) rotate(140deg) }
+}
