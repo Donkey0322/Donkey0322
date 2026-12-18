@@ -3,7 +3,8 @@ import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 
 export async function waitForPreview(env, request = fetch, sleep = delay) {
-  const { GITHUB_REPOSITORY: repo, GITHUB_SHA: sha, GH_TOKEN: token } = env;
+  const { GITHUB_REPOSITORY: repo, GH_TOKEN: token } = env;
+  const sha = env.SOURCE_SHA ?? env.GITHUB_SHA;
   if (!repo || !token || !sha) throw new Error("Missing GitHub repository, SHA or token");
   const base = `https://api.github.com/repos/${repo}/deployments`;
 
@@ -47,6 +48,6 @@ export async function waitForPreview(env, request = fetch, sleep = delay) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const url = await waitForPreview(process.env);
-  console.log(`Vercel confirmed ${process.env.GITHUB_SHA} at ${url}`);
+  console.log(`Vercel confirmed ${process.env.SOURCE_SHA ?? process.env.GITHUB_SHA} at ${url}`);
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `url=${url}\n`);
 }

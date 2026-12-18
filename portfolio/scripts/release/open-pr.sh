@@ -2,18 +2,12 @@
 set -euo pipefail
 
 branch=automation/release
-# Avoid pushing an obsolete candidate if either branch advanced during CI.
-for ref in develop master; do
-  expected=$GITHUB_SHA
-  if [[ "$ref" == master ]]; then expected=$MASTER; fi
-  current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$ref" --jq .object.sha)
-  if [[ "$current" != "$expected" ]]; then
-    echo "::error::$ref changed. Re-run the latest develop workflow."
-    exit 1
-  fi
-done
+current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/master" --jq .object.sha)
+if [[ "$current" != "$MASTER" ]]; then
+  echo "::error::master moved. Run Prepare portfolio release again."
+  exit 1
+fi
 
-# Only replace the bot's own snapshot, and only if its remote tip hasn't moved.
 git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
   push --force-with-lease origin "$CANDIDATE:refs/heads/$branch"
 
@@ -24,3 +18,5 @@ if [[ -n "$pr" ]]; then
 else
   gh pr create --base master --head "$branch" "${args[@]}"
 fi
+url=$(gh pr view "$branch" --json url --jq .url)
+printf '[Review %s and merge to deploy](%s)\n' "$TAG" "$url" >> "$GITHUB_STEP_SUMMARY"
