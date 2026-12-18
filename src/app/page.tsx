@@ -1,46 +1,20 @@
-import YinYangKoi from "@/components/animations/YinYangKoi";
-import SiteFooter from "@/components/nav/SiteFooter";
-import SiteNav from "@/components/nav/SiteNav";
-import KoiPondHero from "@/components/pond/KoiPondHero";
-import About from "@/components/sections/About";
-import Contact from "@/components/sections/Contact";
-import Experience from "@/components/sections/Experience";
-import Projects from "@/components/sections/Projects";
+import { preload } from "react-dom";
 
-/**
- * Home page — server component by design.
- *
- * Composition:
- *   1. <SiteNav>         — small client island for the sticky nav
- *   2. <KoiPondHero>     — the only place we mount the WebGL scene; it is a
- *                          dynamically imported client component, so the
- *                          page itself stays an RSC.
- *   3. <YinYangKoi>      — client transition between hero and About
- *   4. <About>           — server-rendered (story, education, skills,
- *                          portrait, contact)
- *   5. <Experience>      — server-rendered (timeline cards, 5 internships)
- *   6. <Projects>        — server-rendered (Graphics Town / JobRadar /
- *                          Jovana)
- *   7. <Contact>         — server-rendered (the CTA target for "Get in
- *                          touch" from the hero card)
- *   8. <SiteFooter>      — server-rendered
- *
- * Critically, only the small interactive islands are client components, so
- * SEO + LCP for the page content stays great.
- */
+import Pond from "@/components/pond/Pond";
+import { PROJECTS } from "@/lib/site/profile";
+
 export default function Home() {
-  return (
-    <>
-      <SiteNav />
-      <main id="main">
-        <KoiPondHero ctaTargetId="about" />
-        <YinYangKoi />
-        <About />
-        <Experience />
-        <Projects />
-        <Contact />
-      </main>
-      <SiteFooter />
-    </>
-  );
+  // Load the paper and koi first, then warm the second scene while visitors
+  // play with the water. CSS background images otherwise wait for the reveal.
+  preload("/pond/cover.jpg", { as: "image", fetchPriority: "high" });
+  preload("/pond/koi.webp", { as: "image", fetchPriority: "high" });
+  const scenery = [
+    "pond", "book", "paper", "frog", "koi-portrait", "landscape", "duet", "stamps",
+    "stone-0", "stone-1", "stone-2",
+    ...PROJECTS.map((project) => project.slug),
+  ];
+  for (const asset of scenery) {
+    preload(`/pond/${asset}.webp`, { as: "image", fetchPriority: "low" });
+  }
+  return <Pond />;
 }

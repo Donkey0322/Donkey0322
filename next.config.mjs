@@ -5,6 +5,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   reactStrictMode: true,
   poweredByHeader: false,
   /**
@@ -13,9 +14,6 @@ const nextConfig = {
    * workspace root and warn about.
    */
   outputFileTracingRoot: __dirname,
-  experimental: {
-    optimizePackageImports: ["framer-motion", "lodash"],
-  },
   images: {
     formats: ["image/avif", "image/webp"],
   },

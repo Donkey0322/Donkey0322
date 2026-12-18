@@ -1,0 +1,153 @@
+.journal h2::after {
+  content: "";
+  display: block;
+  height: .22em;
+  width: 104%;
+  background: var(--brush);
+  opacity: .82;
+  clip-path: polygon(0 50%, 14% 20%, 12% 3%, 70% 10%, 95% 31%, 91% 38%, 100% 63%, 85% 60%, 9% 100%, 15% 75%);
+  transition: transform .35s;
+  transform: rotate(-1.5deg);
+}
+.art {
+  background: center / cover;
+  clip-path: polygon(.5% 0, 21% .6%, 32% .2%, 49% 1%, 55% 0, 82% .6%, 100% 0, 99.5% 22%, 100% 81%, 99.4% 100%, 81% 99%, 70% 100%, 33% 99.3%, 0 100%, .7% 66%, 0 55%);
+}
+.journal {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: inherit;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.journal[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(72px, 10vh) 0 5vh;
+}
+.journal::backdrop { background: #fcefd333 }
+.journal .return {
+  position: fixed;
+  left: 3%;
+  top: max(1.5%, env(safe-area-inset-top));
+  z-index: 3;
+  background: var(--paper);
+  box-shadow: 0 3px 10px #39240f22;
+  padding: 10px 16px;
+  font-size: 18px;
+  transform: rotate(-2deg);
+}
+.journal article {
+  width: min(84vw, 1100px);
+  transform-origin: var(--tap-x) var(--tap-y);
+  animation: unfold .68s .09s cubic-bezier(.18,.72,.21,1) both;
+  filter: drop-shadow(0 14px 18px #39271944);
+  font-size: clamp(17px, 1.36vw, 21px);
+  line-height: 1.52;
+}
+.journal article[data-chapter="about"] { transform-origin: 10% 15% }
+.journal article[data-chapter="projects"] { transform-origin: 85% 45% }
+.journal article[data-chapter="experience"] { transform-origin: 20% 100% }
+.journal article[data-chapter="contact"] { display: block; max-width: 590px; transform-origin: right bottom }
+.leftLeaf, .rightLeaf, .letter {
+  background: var(--paper);
+  padding: clamp(28px, 3.6vw, 58px);
+}
+.leftLeaf {
+  padding-right: 8%;
+  box-shadow: inset -20px 0 28px -20px #70431842;
+  transform-origin: right;
+  animation: fold .7s .09s ease-out both;
+}
+.rightLeaf {
+  box-shadow: inset 26px 0 28px -26px #7d502b42;
+  border-left: 1px solid #93582232;
+}
+.inkCopy { animation: turn .36s ease-out }
+.journal h2 {
+  font-weight: 500;
+  font-size: clamp(32px, 3.65vw, 55px);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+  margin: .3em 0 .55em;
+  text-wrap: balance;
+}
+.journal h2::after { width: 2.3em; height: .13em; margin-top: .18em }
+.journal h3 { font-size: 1.35em; line-height: 1.15; margin: 1em 0 .3em }
+.journal p, .journal ul { margin: .75em 0 }
+.journal li { list-style: disc; margin: .4em 0 .4em 1.2em }
+.journal :is(small,.stack) { color: #6e4c37; font: 500 .78em/1.7 system-ui,sans-serif }
+.journal a, .inkLinks button, .journal summary {
+  text-decoration: underline;
+  text-decoration-color: #72583399;
+  text-underline-offset: .25em;
+}
+.journal :is(button,a,summary):hover, .journal [aria-pressed="true"] { color: var(--accent); text-decoration-color: var(--accent) }
+.inkLinks { gap: .2em 1.1em; margin: .5em 0 }
+.inkLinks > *, .journal summary { padding: .35em 0 }
+.gallery { padding: 6%; gap: 1em }
+.gallery .art { aspect-ratio: 1.35; height: auto; animation: turn .5s }
+.gallery nav button { width: 50px; font-size: 1.55em }
+.stream {
+  background: linear-gradient(#ffefdb55,#fcf5de55), url("/pond/pond.webp") 42% center / cover;
+  gap: .5em;
+}
+.stream button { display: flex; align-items: center; gap: .7em; text-align: left; min-height: 50px }
+.stream button span {
+  background: center / contain no-repeat;
+  width: 5.4em;
+  aspect-ratio: 2;
+  flex: none;
+  text-align: center;
+  padding-top: .4em;
+  transition: transform .35s;
+}
+.stream button[aria-pressed="true"] { font-weight: bold }
+.stream button:is(:hover,[aria-pressed="true"]) span { transform: scale(1.12) rotate(-6deg) }
+.letter h2::after { margin: .15em auto }
+.letter [data-postage] { margin-top: 2em }
+.journal [data-postage] a { text-decoration: none }
+.journal [data-postage] [data-motif] { --size: clamp(44px,5vw,66px) }
+.journal .letter [data-motif] { --size: clamp(48px,7vw,84px) }
+.journal .letter { padding-inline: 6% }
+.gallery nav button { min-height: 44px }
+.gallery nav button svg { margin-inline: auto }
+@media (max-width: 480px) {
+  .journal [data-postage] [data-motif] { --size: min(12.5vw,56px) }
+  .journal [data-postage] a { font-size: 11px }
+}
+@media (max-aspect-ratio: 1/1) {
+  .journal article { width: 92vw }
+}
+@media (max-width: 760px) {
+  .journal[open] { padding: 68px 0 32px }
+  .journal .return { position: fixed; top: max(12px,env(safe-area-inset-top)); left: 5%; margin: 0; font-size: 16px }
+  .journal article { width: min(92vw,520px) }
+  .leftLeaf, .rightLeaf { padding: 22px 7%; box-shadow: none; border: 0 }
+  .leftLeaf { padding-bottom: 0; animation: none; justify-items: center }
+  .rightLeaf { padding-top: 12px }
+  .gallery { gap: 4px }
+  .gallery .art { width: 100%; aspect-ratio: 2; max-height: 27vh; margin: auto }
+  .stream { display: grid; grid-template-columns: repeat(2,1fr); gap: 0 10px; padding: 14px }
+  .stream h2 { grid-column: 1/-1; font-size: 26px; margin: 0 0 6px }
+  .stream button { font-size: 15px; gap: .45em; line-height: 1.1; width: 100%; min-height: 44px }
+  .stream button span { width: 3.65em; font-size: 14px }
+  .inkLinks { gap: .2em .9em }
+  .letter { padding-inline: 6% }
+}
+@media (max-width:760px) {
+  .journal[open] { padding-top:max(72px,calc(env(safe-area-inset-top) + 60px)) }
+}
+@keyframes unfold {
+  from { opacity: 0; transform: scale(.24) rotate(9deg) }
+  to { opacity: 1; transform: scale(1) rotate(0) }
+}
+@keyframes fold {
+  from { transform: perspective(850px) rotateY(80deg) }
+  to { transform: perspective(850px) rotateY(0) }
+}
+@keyframes turn { from { opacity: .1; transform: translateX(12px) } }

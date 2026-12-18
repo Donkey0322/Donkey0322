@@ -1,49 +1,47 @@
-import { test, expect, type ConsoleMessage } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-/**
- * Regression for the React 18.3 + react-reconciler@0.27 incompatibility that
- * surfaced as `Cannot read properties of undefined (reading 'ReactCurrentOwner')`.
- *
- * We force-mount the Three.js scene (bypassing the idle / reduced-motion gate)
- * by navigating to `/?force-3d=1`, then assert:
- *   - a `<canvas>` is present (R3F mounted)
- *   - no console errors fired during scene init.
- */
-test("koi pond canvas mounts without console errors", async ({ page }) => {
+test("entering the pond changes scenes, with fish feeding and a frog surprise", async ({ page }) => {
   const errors: string[] = [];
-  page.on("console", (msg: ConsoleMessage) => {
-    if (msg.type() === "error") errors.push(msg.text());
-  });
-  page.on("pageerror", (err: Error) => {
-    errors.push(err.message);
-  });
-
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/?force-3d=1");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const canvas = page.locator("[data-water] canvas");
+  await expect(page.getByRole("button", { name: "Pause motion" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Intro" })).toHaveCount(0);
+  await page.mouse.move(500, 380);
+  await page.mouse.move(790, 440, { steps: 6 });
+  await page.getByRole("link", { name: "Explore my work" }).click();
+  await expect(page).toHaveURL(/#explore$/);
+  await expect(page.getByRole("link", { name: "Intro" })).toBeVisible();
+  await expect(page.locator("[data-curtain]")).toHaveCount(0);
+  await page.getByRole("button", { name: "Feed the koi" }).click({ position: { x: 550, y: 410 } });
+  await expect(page.locator("[data-crumbs] i")).toHaveCount(8);
+  await expect(canvas).toHaveCount(1);
+  const frog = page.getByRole("button", { name: "Make the frog jump" });
+  for (const stone of ["1", "0", "1"]) {
+    await frog.click();
+    await expect(frog).toHaveAttribute("data-stone", stone);
+  }
+  await expect(page.locator("[data-parade] i")).toHaveCount(9);
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(page.getByRole("link", { name: "Explore my work" })).toBeVisible();
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await expect(page.getByRole("button", { name: "Play motion" })).toBeVisible();
+  await expect(canvas).toHaveCSS("opacity", "0");
+  await page.getByRole("link", { name: "Contact" }).click();
+  await expect(page.getByRole("dialog").getByText("Say hello")).toBeVisible();
+  expect(errors).toEqual([]);
+});
 
-  /**
-   * Wait up to 15s for the lazy-loaded Three.js chunk to mount a canvas.
-   * In environments where WebGL is unavailable the SVG fallback ships
-   * instead — the test treats either as acceptable, but if a canvas IS
-   * created we additionally assert it produced no console errors.
-   */
-  const canvas = page.locator("section#hero canvas");
-  const fallback = page.locator("section#hero svg[viewBox='0 0 1200 800']");
-  await Promise.race([
-    canvas.first().waitFor({ state: "attached", timeout: 15_000 }),
-    fallback.first().waitFor({ state: "attached", timeout: 15_000 }),
-  ]);
-
-  // Give R3F a moment to call into the reconciler.
-  await page.waitForTimeout(1500);
-
-  const reactInternalErrors = errors.filter((e) =>
-    /ReactCurrentOwner|react-reconciler|Cannot read properties of undefined/i.test(
-      e
-    )
-  );
-  expect(
-    reactInternalErrors,
-    `Unexpected React/R3F runtime errors:\n${reactInternalErrors.join("\n")}`
-  ).toEqual([]);
+test("the cover supports keyboard entry and reduced motion on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const enter = page.getByRole("link", { name: "Explore my work" });
+  await enter.press("Enter");
+  await expect(page.getByRole("link", { name: "Intro" })).toBeVisible();
+  await expect(page.locator("[data-curtain]")).toHaveCount(0);
+  await page.goBack();
+  await expect(enter).toBeVisible();
 });

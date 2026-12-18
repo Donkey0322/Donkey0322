@@ -1,13 +1,4 @@
-/**
- * Single source of truth for the personal data displayed across the portfolio.
- * Centralizing it means About / Experience / Projects / SEO all stay in sync,
- * and rebuilding sections becomes a content-only edit.
- *
- * Everything in this file is sourced from the latest Yun-Chen Lee résumé.
- * Anything that is *not* in the résumé (e.g. the Graphics Town and Jovana
- * project framings) is intentionally short and labelled as a public-facing
- * pitch rather than claimed work.
- */
+/** Portfolio copy based on the résumé and each project’s README or design notes. */
 
 export interface ContactLink {
   label: string;
@@ -44,23 +35,14 @@ export interface ExperienceEntry {
 }
 
 export interface ProjectEntry {
-  slug: "graphics-town" | "jobradar" | "jovana";
+  slug: "jobradar" | "kangxi-laitu" | "heureuse-heure";
   title: string;
   tagline: string;
   description: string;
   stack: string[];
-  /** Bullet-style highlights of what the project does or proves. */
   highlights: string[];
-  /** Primary visit link, if any. */
-  href?: string;
-  /** Source link, if separate. */
   repo?: string;
-  /** Optional embeddable preview URL (iframe). Only set when CORS / X-Frame-Options allow. */
-  embedUrl?: string;
-  /** Whether to mark this project as the headline / "featured" card. */
-  featured?: boolean;
-  /** Honest status badge (e.g. "WIP", "Live", "Demo"). */
-  status?: string;
+  status: "Open source" | "Coming soon";
 }
 
 export const PROFILE = {
@@ -248,56 +230,41 @@ export const EXPERIENCE: ExperienceEntry[] = [
 
 export const PROJECTS: ProjectEntry[] = [
   {
-    slug: "graphics-town",
-    title: "Graphics Town",
-    tagline:
-      "A WebGL playground I keep building creatures inside. This pond is its newest exhibit.",
-    description:
-      "An evolving graphics sandbox — hand-authored geometry, GLSL water, bezier swim paths, mouse-driven ripples. The koi pond on this site is part of the same playground: every primitive in the hero is shaped by code, not stock assets.",
-    stack: ["TypeScript", "Three.js", "React Three Fiber", "GLSL", "WebGL"],
-    highlights: [
-      "Procedural koi & lotus geometry generated at mount time (no model assets)",
-      "Object-pooled ripple field driven by pointer position",
-      "Season-aware palette wired into both DOM and WebGL materials",
-    ],
-    href: "/#hero",
-    featured: true,
-    status: "Live on this page",
-  },
-  {
     slug: "jobradar",
-    title: "JobRadar",
-    tagline: "An AI-powered job-tracking template that watches the boards so I don't have to.",
-    description:
-      "Open-source TypeScript / Node template that crawls ATS providers, dedupes postings across reposts, runs each JD through an LLM extraction step, then emails me the ones that actually match. Runs free on a GitHub Actions cron.",
-    stack: [
-      "TypeScript",
-      "Node.js",
-      "ATS Crawlers",
-      "LLM Extraction",
-      "GitHub Actions",
-    ],
-    highlights: [
-      "Tracks 6,600+ roles across 1,500+ companies",
-      "Concurrent ATS JD crawlers with URL-level deduplication",
-      "LLM-powered filtering turns messy JDs into structured role signals",
-      "Email alerts whenever something matches user-defined criteria",
-    ],
-    repo: "https://github.com/Donkey0322",
+    title: "JobRadar AI",
     status: "Open source",
+    repo: "https://github.com/Donkey0322/JobRadar-AI",
+    tagline: "A personal job board that checks company career pages for you and emails you when a role fits.",
+    description: "A job can turn up on three different lists, disappear, and come back a week later. I wanted one place to see what actually changed.",
+    highlights: [
+      "JobRadar matches listings across sources and flags reopened roles without repeating the alert.",
+      "It checks titles and locations first, then uses AI to read the remaining descriptions for qualifications.",
+      "The same filters power the board and your email digest.",
+    ],
+    stack: ["TypeScript", "Node.js", "GitHub Actions"],
   },
   {
-    slug: "jovana",
-    title: "Jovana",
-    tagline: "A calm product idea I'm shaping in the open.",
-    description:
-      "A work-in-progress for a calm space where personal notes link themselves. Today this is a placeholder card — the fuller story (and screenshots) lands once the first usable cut does.",
-    stack: ["In progress", "Next.js", "Local-first sync"],
+    slug: "kangxi-laitu",
+    title: "Kangxi LaiTu",
+    status: "Coming soon",
+    tagline: "A reaction meme maker for the Taiwanese talk show Kangxi Lai Le. Sometimes the best punchline is the face across the room.",
+    description: "I’m designing a tool to find those split-second reactions in clips I have permission to use. The frog is standing in for a guest in this preview.",
     highlights: [
-      "Concept: a quiet notebook where structure emerges from links",
-      "Stack TBD — leaning Next.js + local-first sync",
-      "Public roadmap once the v0 demo is stable",
+      "Read the original Chinese subtitles and follow a joke across camera cuts.",
+      "Offer a few timestamped frames so a person can pick the funniest one and keep the original subtitles.",
     ],
-    status: "WIP",
+    stack: ["Python", "FFmpeg", "Apple Vision", "React"],
+  },
+  {
+    slug: "heureuse-heure",
+    title: "Heureuse Heure",
+    status: "Coming soon",
+    tagline: "A photo guessing game for a room full of friends. Each round starts with a tiny detail. The sooner you guess, the more points you earn.",
+    description: "The first prototype runs as a local slideshow. I’m planning a multiplayer version where the host projects the photo and everyone answers on their phones.",
+    highlights: [
+      "Three increasingly wide views give players a chance to guess at 300, 200 or 100 points.",
+      "Each player gets one answer per round, even if their phone reconnects.",
+    ],
+    stack: ["React", "TypeScript", "Vite"],
   },
 ];

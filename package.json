@@ -1,35 +1,34 @@
 {
   "name": "next",
-  "version": "0.2.0",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
-    "dev": "scripts/server.sh dev",
-    "build": "scripts/server.sh build",
-    "start": "scripts/server.sh start",
-    "lint": "next lint . --ext ts,tsx --max-warnings 0 --fix",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint src --max-warnings 0",
+    "lint:fix": "pnpm lint --fix",
+    "typecheck": "tsc --noEmit --incremental false",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:release",
+    "verify": "pnpm check && pnpm build && pnpm test:e2e:production",
+    "test:e2e:production": "E2E_PRODUCTION=1 playwright test",
     "prepare": "husky",
-    "commit": "./scripts/commit/commit.sh"
+    "commit": "./scripts/commit/commit.sh",
+    "test:release": "node --test tests/release/*.test.mjs"
   },
   "dependencies": {
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.6.1",
     "@vercel/analytics": "^1.4.1",
     "@vercel/functions": "^1.5.1",
-    "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "date-fns-tz": "^3.2.0",
-    "framer-motion": "^12.38.0",
-    "lodash": "^4.17.21",
     "next": "^15.5.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-pdf": "^9.1.1",
-    "tailwind-merge": "^3.5.0",
-    "three": "^0.184.0"
+    "react-pdf": "^9.1.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
@@ -39,16 +38,12 @@
     "@tailwindcss/postcss": "^4.2.4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
-    "@types/lodash": "^4.17.13",
-    "@types/node": "^22.9.3",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@types/three": "^0.184.0",
     "@typescript-eslint/eslint-plugin": "^8.15.0",
     "@typescript-eslint/parser": "^8.15.0",
     "@vitejs/plugin-react": "^6.0.1",
-    "child_process": "^1.0.2",
-    "dotenv": "^16.4.5",
     "eslint": "^9.15.0",
     "eslint-config-next": "^15.5.15",
     "eslint-plugin-no-relative-import-paths": "^1.5.5",
@@ -58,9 +53,7 @@
     "postcss": "^8.5.14",
     "tailwindcss": "^4.2.4",
     "typescript": "^5.7.2",
-    "vercel": "^39.1.1",
-    "vitest": "^4.1.5",
-    "webpack": "^5.96.1"
+    "vitest": "^4.1.5"
   },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387"
 }

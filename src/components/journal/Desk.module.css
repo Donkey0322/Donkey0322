@@ -1,0 +1,53 @@
+.portrait button { display: grid; justify-items: center }
+.face {
+  width: 95%;
+  aspect-ratio: 1;
+
+  transition: transform .3s;
+}
+.portrait button:hover .face { transform: rotate(-5deg) translateY(-6px) }
+.interest { margin-top: 12px; font-style: italic; border-bottom: 1px dashed }
+@media (max-width: 760px) {
+  .face { width: min(40vw, 160px) }
+}
+.desk { width:min(100%,400px); margin:8% auto 0; aspect-ratio:1.08 }
+.desk > button { position:absolute; background:center/contain no-repeat; transition:scale .25s }
+.desk > button:not(.person):hover { scale:1.13 }
+.desk .person { width:76%; left:12%; top:0 }
+.desk .face { width:100%; aspect-ratio:612/688 }
+.desk .face[data-tickle=true] { animation:tickle .45s }
+.face[data-tickle=true]::after { content:""; position:absolute; width:7%; height:3%; top:34%; left:44%; border-radius:50%; border-top:3px solid #321d12; background:#ffdbb9; box-shadow:0 -6px 0 #ffdbb9 }
+.desk .laptop { width:23%; height:23%; top:48%; right:13%; align-items:center }
+.laptop span { background:#353935; color:#ffd795; rotate:-10deg; font:600 clamp(10px,1vw,16px) monospace; padding:.27em .48em; border-radius:3px; animation:blink 2s alternate infinite }
+.desk .teacup, .desk .shuttle, .desk .vase { width:21%; min-width:46px; aspect-ratio:1; filter:drop-shadow(2px 4px 2px #572b122e) }
+.desk .teacup { right:0; bottom:3%; background-image:url(/pond/tea.webp) }
+.teacup[data-empty=true]::before { content:""; position:absolute; width:68%; height:22%; top:14%; background:radial-gradient(ellipse,#b48255,#754e2b); border-radius:50% }
+.teacup[data-empty=false] i { position:absolute; width:12%; height:42%; left:35%; top:-19%; border-left:3px solid white; border-radius:50%; filter:blur(1px); animation:steam 2.3s infinite }
+.teacup[data-empty=false] i+i { left:55%; animation-delay:-1s }
+.desk .shuttle { top:7%; right:2% }
+.shuttle i, .vase i { position:absolute; inset:0; background:url(/pond/shuttle.webp) center/contain no-repeat }
+.shuttle .toss { animation:toss .64s ease-in-out }
+[data-scene] .desk .vase { top:31%; left:-2%; touch-action:none; cursor:grab }
+.vase i { background-image:url(/pond/vase.webp); transition:transform .6s }
+.vase:active i { transition:none }
+.portrait .interest { align-self:center; text-align:center; margin-block:12px }
+.pondTerminal { inset:auto -2% 3%; padding:5%; background:#213a37; color:#fff3cb;
+  border:4px solid #7e5137; border-radius:6px; font:14px/1.4 monospace; box-shadow:0 7px 20px #3118074f;
+}
+.pondTerminal output { display:block; margin:1em 0; min-height:3em }
+.pondTerminal input { width:80%; color:white; background:#172928; padding:6px; cursor:text }
+.pondTerminal button { display:inline-block; padding:8px 5px; text-decoration:underline; font-size:13px }
+.pondTerminal button:first-child { position:absolute; right:8px; top:0; font-size:22px }
+[data-journal] .pondTerminal button:hover { color:#ffb393 }
+.pondTerminal :focus-visible { outline-color:#ffd795 }
+[data-scene][data-paused=true] .desk * { animation:none!important; transition:none!important }
+@media(max-width:760px) {
+  .desk { width:min(100%,245px); margin:0 auto }
+  .pondTerminal { inset:auto -6% 0; font-size:13px }
+  .pondTerminal button { font-size:12px; padding-inline:4px }
+  .portrait .interest { margin:5px auto }
+}
+@keyframes tickle { 25%,75% { rotate:-6deg } 50% { rotate:7deg } }
+@keyframes blink { to { color:white } }
+@keyframes steam { from {opacity:0; translate:0 40%} 50% {opacity:.95} to {opacity:0; translate:6px -42%} }
+@keyframes toss { 40% { translate:-28% -102%; rotate:185deg } to { rotate:360deg } }

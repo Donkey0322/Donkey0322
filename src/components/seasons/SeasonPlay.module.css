@@ -1,0 +1,47 @@
+.play, .dragonfly {
+  position: absolute; background: center/contain no-repeat;
+  filter: drop-shadow(1px 5px 3px #39201246);
+}
+.play, .dragonfly { left:var(--shore-x); top:var(--shore-y); translate:-50% -50% }
+.play { width:var(--size); aspect-ratio:1; transition:scale .3s }
+.play:hover { scale:1.05 }
+.branch span, .shaking i { position:absolute; display:block }
+.branch span { inset:0; background:url(/pond/branch.webp) center/contain no-repeat; transform-origin:left; scale:1.26 }
+.shaking { animation:shake .55s }
+.shaking i { width:12%; height:8%; border-radius:98% 6% 82% 23%; background:linear-gradient(135deg,#fff6ee,#f3959b); animation: shower 3s ease-out both; pointer-events:none }
+.pad { background-image:url(/pond/pad.webp); width:calc(var(--size)*.77); rotate:19deg }
+.pad::after { content:""; position:absolute; inset:50% 48% -12% -10%; background:url(/pond/summer.webp) center/contain no-repeat; rotate:-28deg }
+.dragonfly { width:clamp(50px,5.5vw,92px); aspect-ratio:1;
+  background-image:url(/pond/dragonfly.webp); rotate:33deg;
+  transition: left .84s,top .84s,transform .75s; animation: hover-bug 2.1s infinite ease-in-out;
+  transform: translate(45%,-110%); z-index: 1;
+}
+.dragonfly[style] { transform:none }
+.dragonfly[data-landed=true] { transform:none; animation:none; rotate:-15deg }
+.leaves { width:max(116px,var(--size)) }
+.maple, .fan { position:absolute; background:center/contain no-repeat; pointer-events:auto }
+[data-scene] .maple { width:40%; aspect-ratio:1; background-image:url(/pond/autumn.webp); touch-action:none; cursor:grab; transition:left .4s,top .4s,rotate .4s }
+.leaf0 { left:2%; top:43%; rotate:-50deg }
+.leaf1 { left:26%; top:0 }
+.leaf2 { left:64%; top:38%; rotate:59deg }
+.maple[data-fit=true] { left:30%; top:28%; pointer-events:none; transform-origin:50% 94% }
+.fan { background-image:url(/pond/fan.webp); animation:unroll .45s }
+.fan ~ .maple { display:none }
+[data-scene] .ice button:first-child { position:absolute; width:100%; top:15%; left:0; touch-action:none; border-radius:60% 44% 54% 36%; overflow:hidden; background:#80a9b9 url(/pond/koi.webp) center/contain no-repeat; border:2px solid white; cursor:crosshair }
+.ice canvas { width:100%; display:block }
+.ice button:last-child { position:absolute; width:44px; aspect-ratio:1; bottom:-11%; right:0; background:url(/pond/winter.webp) center/78% no-repeat; filter:drop-shadow(0 0 2px white) }
+@media (max-aspect-ratio:1/1) {
+  .branch { scale:-1 1 }
+  .branch:hover { scale:-1.05 1.05 }
+  .dragonfly:not([style])[data-landed=false] { transform:translate(-10%,-70%) }
+}
+[data-scene][data-paused=true] .shaking i { margin-top:30% }
+@keyframes unroll { from { opacity: 0; transform: scaleY(.65) rotate(-3deg) } }
+@keyframes shake { 30% { rotate:-9deg } 65% { rotate:6deg } }
+@keyframes shower {
+  from { opacity:0 } 10% { opacity:1 }
+  45% { transform: translate(6vw,9vh) rotate(240deg) }
+  75%,95% { opacity: .9; transform: translate(3vw,14vh) rotate(380deg) }
+  to { transform:translate(4vw,14vh) rotate(400deg); opacity:0 }
+}
+@keyframes hover-bug { 50% { scale:.88 1; margin-top:-6px; rotate:12deg } }

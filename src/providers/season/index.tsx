@@ -21,7 +21,6 @@ import {
 interface SeasonContextValue {
   season: Season;
   setSeason: (next: Season) => void;
-  cycleSeason: () => void;
 }
 
 const SeasonContext = createContext<SeasonContextValue | null>(null);
@@ -54,23 +53,9 @@ export function SeasonProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const cycleSeason = useCallback(() => {
-    setSeasonState((current) => {
-      const idx = SEASONS.indexOf(current);
-      const next = SEASONS[(idx + 1) % SEASONS.length];
-      document.documentElement.setAttribute("data-season", next);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next);
-      } catch {
-        // ignore
-      }
-      return next;
-    });
-  }, []);
-
   const value = useMemo(
-    () => ({ season, setSeason, cycleSeason }),
-    [season, setSeason, cycleSeason]
+    () => ({ season, setSeason }),
+    [season, setSeason]
   );
 
   return (

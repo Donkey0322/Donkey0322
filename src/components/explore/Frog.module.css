@@ -1,0 +1,145 @@
+.stones {
+  bottom: 6%;
+  left: 8%;
+  width: min(42vw, 70vh);
+  aspect-ratio: 3.6;
+}
+.stones > a:first-child { bottom: 109%; left: 10% }
+.step {
+  width: 32%;
+  aspect-ratio: 2.02;
+  padding-bottom: 3%;
+  font-size: clamp(16px, min(1.9vw, 3vh), 40px);
+  background: center / contain no-repeat;
+  filter: drop-shadow(1px 5px 3px #383c2e6b);
+  transition: transform .35s;
+}
+.step:nth-child(2) { top: 0; left: 0 }
+.step:nth-child(3) { top: 22%; left: 33% }
+.step:nth-child(4) { top: 47%; left: 66% }
+.step:hover, .step:focus-visible { transform: translateY(-7%) scale(1.08); color: var(--accent) }
+.frog {
+  width: 18%;
+  min-width: 46px;
+  aspect-ratio: 1.45;
+  transform: translate(-50%, -80%);
+  transition: left .55s ease-in-out, top .55s ease-in-out;
+  z-index: 2;
+}
+.frog[data-stone="2"] { left: 82%; top: 54% }
+.frog[data-stone="1"] { left: 49%; top: 29% }
+.frog[data-stone="0"] { left: 16%; top: 7% }
+.frog span, .frog i { display: block; width: 100%; height: 100%; transform-origin: bottom }
+.frog i {
+  background: url("/pond/frog.webp") center / contain no-repeat;
+  filter: drop-shadow(1px 3px 2px #46291d50);
+  animation: breathe 3s ease-in-out infinite;
+}
+.frog:is(:hover,:focus-visible) i { animation: wiggle .32s ease-in-out infinite alternate }
+.frog .jump { animation: leap .65s both }
+.frog em {
+  position: absolute;
+  font: italic clamp(14px,1.25vw,22px) Georgia,serif;
+  color: #4a3823;
+  white-space: nowrap;
+  padding: .45em .9em;
+  background: var(--paper);
+  border-radius: 58% 47% 51% 38%;
+  box-shadow: 0 3px 5px #46351d30;
+  bottom: 110%;
+  left: 58%;
+  transform: rotate(7deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.frog em::before {
+  content: "";
+  position: absolute;
+  left: 20%;
+  top: 90%;
+  width: 14px;
+  height: 12px;
+  clip-path: polygon(5% 0,100% 0,0 100%);
+  background: var(--paper);
+}
+.frog span:not(.jump) em { animation: psst 7s 2s infinite both }
+.frog span.jump em { animation: psst 3s .52s both }
+.frog:is(:hover,:focus-visible) em { animation: none; opacity: 1 }
+.stones > a:first-child { left: 2%; bottom: 123% }
+.step:is(:hover,:focus-visible) {
+  transform: translateY(-4%) scale(1.14) rotate(5deg);
+  filter: drop-shadow(1px 12px 8px #47362155);
+}
+.parade { z-index: 5 }
+.parade i {
+  position: absolute;
+  left: -25vmax;
+  aspect-ratio: 1.5;
+  background: url("/pond/koi.webp") center / contain no-repeat;
+  animation: pass 3.1s cubic-bezier(.34,.05,.78,.91) both;
+}
+[data-scene][data-paused="true"] .frog i, [data-scene][data-paused="true"] .frog em { animation-play-state: paused }
+[data-scene][data-paused="true"] .parade { display: none }
+[data-scene][data-paused="true"] .frog .jump { animation: none }
+[data-scene][data-paused="true"] .frog .jump em { opacity: 1; animation: none }
+@media (max-aspect-ratio: 1/1) {
+  .stones > a:first-child { left: 0; bottom: 117% }
+  .frog em { left: auto; right: -33%; bottom: 109% }
+  .frog em::before { left: 60% }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .stones > a:first-child { bottom: 111%; left: -6% }
+  .frog { min-width: 34px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parade { display: none }
+  .frog .jump em { opacity: 1 }
+}
+@media (max-aspect-ratio: 1/1) {
+  .stones { left: 4%; width: min(83vw, 50vh); bottom: 12% }
+  .step { font-size: clamp(16px, 3.9vw, 29px) }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .stones { bottom: 3%; width: 61vh }
+}
+.frog i { rotate:var(--look,0deg); transition:rotate .3s }
+.frog[data-sleep=true]:not([data-hunting]) i::before, .frog[data-sleep=true]:not([data-hunting]) i::after {
+  content:""; position:absolute; left:21%; top:13%; width:19%; height:25%;
+  background:#bcbe53; border-radius:50%; border-bottom:3px solid #583b20;
+}
+.frog[data-sleep=true] i::after { left:60%; top:7% }
+.frog[data-sleep=true]:not([data-hunting]) span em { opacity:1; animation:bob 4s infinite }
+.frog .peek { animation: hide-peek 2.5s both }
+.frog[data-hunting]::after { position:absolute; content:""; width:108%; background:#db6862; border-radius:20px; height:9%; left:49%; top:43%; rotate:-25deg; transform-origin:left; animation:snatch .35s .77s both }
+[data-scene][data-night=true] .stones > a:first-child {
+  color:#fff4cf; text-shadow:0 1px 5px #0f172e,0 0 12px #061735;
+}
+[data-scene][data-paused=true] .frog, [data-scene][data-paused=true] .frog i { animation:none!important; transition:none!important }
+@keyframes bob { 50% { translate: 3px -7px; rotate: 2deg } }
+@keyframes breathe {
+  40%,70% { transform: scale(1.04,.94) }
+  52% { transform: scale(.92,1.12) translateY(-9%) rotate(-8deg) }
+  85% { transform: rotate(5deg) }
+}
+@keyframes wiggle { from { transform: rotate(-10deg) scale(1.12) } to { transform: rotate(8deg) scale(1.25) } }
+@keyframes leap {
+  8% { transform: scale(1.25,.65) }
+  40% { transform: translateY(-160%) scale(1.25) rotate(-14deg) }
+  78% { transform: translateY(0) scale(1.2,.72) }
+  89% { transform: translateY(-14%) }
+}
+@keyframes psst {
+  0%,45%,100% { opacity: 0; scale: .3 }
+  7%,35% { opacity: 1; scale: 1 }
+}
+@keyframes pass {
+  0% { transform: translate(0,0) rotate(-16deg) }
+  30% { transform: translate(46vw,-7vh) rotate(16deg) }
+  65% { transform: translate(85vw,6vh) rotate(-12deg) }
+  100% { transform: translate(calc(110vw + 25vmax),-14vh) rotate(-22deg) }
+}
+@keyframes hide-peek {
+  18%,42% { transform:translateY(58%) scale(.7); clip-path:inset(0 0 100% 0) }
+  53%,75% { transform:translateY(30%); clip-path:inset(0 0 49% 0) }
+}
+@keyframes snatch { 0%,100% {scale:0 1} 55% {scale:1 1} }
