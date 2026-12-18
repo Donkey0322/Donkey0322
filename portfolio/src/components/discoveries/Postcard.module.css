@@ -1,0 +1,10 @@
+.postcard button { margin:22px auto 0; display:flex; align-items:center; gap:10px; color:#fff5db; background:#983622; padding:9px 21px; border-radius:4px }
+.postcard canvas { width:min(100%,76vh); margin:auto; box-shadow:0 4px 15px #37182438 }
+.postcard div { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin:20px auto 12px }
+.postcard :is(input,select) { padding:8px; border-bottom:1px dashed #826644; max-width:100% }
+.postcard input { cursor:text }
+.postcard button { margin:0 }
+@media(max-width:660px) {
+  .postcard div { gap:8px }
+  .postcard :is(input,select) { width:95% }
+}

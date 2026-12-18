@@ -1,0 +1,130 @@
+import { test, expect } from "@playwright/test";
+
+test.describe("Landing page", () => {
+  test("opens the notebook, browses projects and returns to the pond", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Yun-Chen Lee/, level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: "Explore my work" }).click();
+    await page.getByRole("link", { name: "Intro" }).click();
+    const journal = page.getByRole("dialog");
+    await expect(journal.getByRole("heading", { name: /Yun-Chen Lee/ })).toBeVisible();
+    await journal.getByRole("button", { name: "Education" }).click();
+    await expect(journal.getByText("National Taiwan University")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(journal).toHaveCount(0);
+    await page.getByRole("link", { name: "Projects" }).click();
+    for (const name of ["JobRadar AI", "Kangxi LaiTu", "Heureuse Heure"]) {
+      await expect(journal.getByRole("heading", { name })).toBeVisible();
+      await journal.getByRole("button", { name: "Next project" }).click();
+    }
+    await journal.getByText("Read the story").click();
+    await expect(journal.getByText(/matches listings across sources/)).toBeVisible();
+    await journal.getByRole("button", { name: /Back to pond/ }).click();
+    await expect(journal).toHaveCount(0);
+  });
+
+  test("year stones and direct project links work on small screens", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#projects/jobradar");
+    const journal = page.getByRole("dialog");
+    await expect(journal.getByRole("heading", { name: "JobRadar" })).toBeVisible();
+    await journal.getByRole("button", { name: /Back to pond/ }).click();
+    await expect(page.getByRole("button", { name: "Play motion" })).toBeVisible();
+    await page.getByRole("link", { name: "Experience in 2023" }).click();
+    await expect(journal.getByRole("heading", { name: "NTU — Office of Academic Affairs" })).toBeVisible();
+    await journal.getByRole("button", { name: /Appier/ }).click();
+    await expect(journal.getByRole("heading", { name: "Appier" })).toBeVisible();
+  });
+
+  test("season switcher persists the chosen palette across reloads", async ({
+    page,
+  }) => {
+    await page.goto("/");
+
+    await page.getByRole("button", { name: /^season:/i }).click();
+    await page.getByRole("button", { name: /switch to autumn/i }).click();
+
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-season", "autumn");
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-season", "autumn");
+  });
+
+  test("résumé page renders the heading and a download link", async ({
+    page,
+  }) => {
+    await page.goto("/resume");
+    await expect(page.locator("[aria-label='Résumé preview'] canvas").first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /download pdf/i })).toHaveAttribute("download", "Yun-Chen-Lee-Resume.pdf");
+    await expect(page.getByRole("link", { name: /open pdf/i })).toHaveAttribute("href", "/Yun-Chen-Lee-Resume.pdf");
+
+    await expect(
+      page.getByRole("heading", { name: /Yun-Chen Lee/i, level: 1 })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /download pdf/i })
+    ).toBeVisible();
+  });
+});
+
+test("contact stamps open the same résumé on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#contact");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("[data-motif]")).toHaveCount(4);
+  await dialog.getByRole("link", { name: "Résumé" }).click();
+  await expect(page).toHaveURL(/\/resume$/);
+  await expect(page.locator("[aria-label='Résumé preview'] canvas").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore the pond" })).toHaveAttribute("href", "/#explore");
+  expect(await page.locator("main").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+for (const width of [1280, 390]) {
+  test.describe(`Project previews at ${width}px`, () => {
+    const phone = width === 390;
+    test.use({ viewport: { width, height: phone ? 844 : 800 }, hasTouch: phone });
+
+    test("play both teasers and open the repository link", async ({ page }, info) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/#explore");
+      const prints = page.getByRole("navigation", { name: "Explore" });
+      await expect(prints.getByText("Coming soon")).toHaveCount(2);
+      const home = page.getByRole("link", { name: "Back to home" });
+      await expect(home.locator("svg")).toHaveCSS("display", "inline-block");
+      await page.screenshot({ path: info.outputPath("prints.png") });
+      const print = prints.getByRole("link", { name: "Kangxi LaiTu" });
+      await expect(print).toHaveAccessibleDescription("Coming soon");
+      if (phone) await print.tap();
+      else await print.click();
+      const book = page.getByRole("dialog");
+      await expect(book.getByText("Coming soon")).toBeVisible();
+      const reaction = book.getByRole("button", { name: "The double take" });
+      if (phone) await reaction.tap();
+      else await reaction.click();
+      await expect(book.getByText(/deployed on a Friday/)).toBeVisible();
+      await page.screenshot({ path: info.outputPath("kangxi.png") });
+      await book.getByRole("button", { name: "Next project" }).click();
+      await expect(page).toHaveURL(/#projects\/heureuse-heure$/);
+      await page.reload();
+      await expect(book.getByText(/300 pts/)).toBeVisible();
+      await page.screenshot({ path: info.outputPath("clue.png") });
+      const zoom = book.getByRole("button", { name: /Zoom out/ });
+      await zoom.click();
+      await zoom.click();
+      await expect(book.getByText(/Which city.*100 pts/)).toBeVisible();
+      const guess = book.getByRole("button", { name: "Taipei" });
+      if (phone) await guess.tap();
+      else await guess.click();
+      await expect(book.getByText(/Taipei 101! \+100 pts/)).toBeVisible();
+      await page.screenshot({ path: info.outputPath("heureuse.png") });
+      await expect(book.getByRole("link")).toHaveCount(0);
+      await book.getByRole("button", { name: "Next project" }).click();
+      await expect(book.getByRole("link", { name: "View on GitHub" })).toHaveAttribute("href", "https://github.com/Donkey0322/JobRadar-AI");
+      await page.screenshot({ path: info.outputPath("jobradar.png") });
+      await book.getByRole("button", { name: "Back to pond" }).click();
+      await expect(page).toHaveURL(/#explore$/);
+    });
+  });
+}

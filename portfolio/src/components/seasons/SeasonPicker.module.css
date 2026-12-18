@@ -1,0 +1,27 @@
+[data-scene] :is(header,footer):has(.picker) { z-index: 6 }
+[data-scene] .picker { position: relative; pointer-events: auto; font: 500 clamp(15px,1.4vw,22px)/1.15 Georgia,serif; letter-spacing: 0 }
+[data-scene] .picker button { width: auto; display: flex; align-items: center; gap: 9px; min-height: 46px; white-space: nowrap; justify-content: start }
+.picker button i { width: 1.7em; aspect-ratio: 1; background: center/contain no-repeat; filter: drop-shadow(0 1px 2px #41271022) }
+.picker button:hover i { rotate: -12deg; scale: 1.1 }
+.currentSeason span { width: .45em; height: .45em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; margin: 0 4px 4px }
+.currentSeason[aria-expanded=true] span { rotate: -135deg; margin-top: 8px }
+.dismissPicker { cursor: default }
+.seasonList { right: 0; top: 100%; padding: 8px;
+  width: max-content; min-width: 170px; max-height: calc(100dvh - 80px); overflow-y: auto;
+  background: var(--paper); border: 1px solid #a77d4b66; outline: 1px solid #98785544; outline-offset: -5px;
+  color: #352512; box-shadow: 2px 9px 20px #40201338; text-shadow: none;
+  transform-origin: top right; animation: unroll .26s ease-out;
+}
+[data-scene=cover] .seasonList { bottom: 100%; top: auto; transform-origin: bottom right }
+[data-scene] .seasonList button { padding: 5px 36px 5px 10px; width: 100%; position: relative; font-size: .95em }
+.seasonList button:is(:focus-visible,:hover) { background: #be7f4420; outline-offset: -2px }
+.seasonList button[aria-pressed=true]::after {
+  content:""; position: absolute; right: 8px; width: 16px; height: 16px; background: #b53723;
+  mask: url(/pond/spring.webp) center/contain; rotate: -12deg;
+}
+@media(max-width:380px) {
+  [data-scene] .picker { font-size: 14px }
+  [data-scene] .picker button { gap: 6px } }
+[data-scene][data-night=true] .seasonList button:hover { color:#93371c }
+[data-scene][data-paused=true] .picker * { animation:none!important; transition:none!important }
+@keyframes unroll { from { opacity: 0; transform: scaleY(.65) rotate(-3deg) } }

@@ -1,0 +1,67 @@
+@media (max-width: 480px) {
+  [data-scene] footer .stampLink { gap: 4px; font-size: 14px }
+  [data-scene] footer .stampLink .stamp { --size: 25px }
+}
+@media (max-width: 360px) {
+  [data-scene] footer .stampLink .stamp { display: none }
+  [data-scene="explore"] header h1 .koiArrow { width: 23px }
+}
+.koiPerson {
+  background: url("/pond/koi-portrait.webp") center / contain no-repeat;
+  mask: url("/pond/silhouette.svg") center / contain no-repeat;
+  aspect-ratio: 612 / 688;
+}
+.postage {
+  align-items: start;
+  gap: clamp(10px,1.4vw,24px);
+  margin-block: 1.35em .3em;
+}
+.postage a {
+  display: grid;
+  justify-items: center;
+  gap: .7em;
+  font: 500 clamp(12px,1vw,16px)/1.3 "Avenir Next",system-ui,sans-serif;
+  text-decoration: none;
+  color: #49301d;
+}
+.stamp {
+  --size: 64px;
+  --tilt: -6deg;
+  display: inline-grid;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  background: #fffbef;
+  padding: calc(var(--size) * .095);
+  transform: rotate(var(--tilt));
+  transition: transform .4s cubic-bezier(.22,1.65,.43,1);
+  /* The holes are cut from paper so the background shows through them. */
+  mask: radial-gradient(circle at left center,transparent 5%,black 7%) left/50% 10% repeat-y,
+    radial-gradient(circle at right center,transparent 5%,black 7%) right/50% 10% repeat-y;
+}
+.stamp::after {
+  content: "";
+  background: url("/pond/stamps.webp") var(--corner,0 0) / 201% no-repeat;
+  box-shadow: inset 0 0 0 1px #74422042;
+}
+.stamp[data-motif="linkedin"] { --corner: 100% 0; --tilt: 5deg }
+.stamp[data-motif="email"] { --corner: 0 100%; --tilt: -4deg }
+.stamp[data-motif="resume"] { --corner: 100% 100%; --tilt: 7deg }
+.postage a, .stampLink { filter: drop-shadow(1px 2px 2px #41271025) }
+.postage a:is(:hover,:focus-visible), .stampLink:is(:hover,:focus-visible) { color: #9a3920 }
+a:is(:hover,:focus-visible) .stamp { transform: translateY(-12%) rotate(calc(-1 * var(--tilt))) scale(1.12) }
+.postage a:active .stamp { transform: scale(.94) }
+.stampLink { gap: .55em }
+.stampLink .stamp { --size: clamp(32px,3.1vw,50px) }
+.koiArrow { display: inline-block; flex: none; vertical-align: middle; transition: transform .35s }
+.koiArrow.back { scale: -1 1 }
+:is(button,a):is(:hover,:focus-visible) .koiArrow { transform: translateX(5px) rotate(-8deg) }
+@media (max-width: 740px) {
+  .postage { gap: 2.6vw }
+  .postage .stamp { --size: min(13vw,60px) }
+  .stampLink .stamp { --size: 30px }
+  .koiArrow { width: 34px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp, .koiArrow { transition: none }
+}
