@@ -19,25 +19,29 @@ env:
 
 jobs:
   plan:
-    name: Version the latest develop commit
-    if: github.ref == 'refs/heads/master'
+    name: Version the latest main commit
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       before: ${{ steps.plan.outputs.before }}
       source: ${{ steps.plan.outputs.source }}
-      master: ${{ steps.plan.outputs.master }}
+      production: ${{ steps.plan.outputs.production }}
       tag: ${{ steps.plan.outputs.tag }}
       push: ${{ steps.plan.outputs.push }}
     steps:
+      - name: Require dispatch from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Select main under Use workflow from."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: develop
+          ref: main
           fetch-depth: 0
           persist-credentials: false
       - name: Check release tooling
         run: |
-          test -f portfolio/release-please-config.json || { echo "::error::Merge the Release Please implementation into develop first."; exit 1; }
+          test -f portfolio/release-please-config.json || { echo "::error::Merge the Release Please implementation into main first."; exit 1; }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           package_json_file: portfolio/package.json
@@ -65,10 +69,10 @@ jobs:
           overwrite: true
           retention-days: 1
       - if: '!steps.plan.outputs.source'
-        run: echo "No releasable changes on develop." >> "$GITHUB_STEP_SUMMARY"
+        run: echo "No releasable changes on main." >> "$GITHUB_STEP_SUMMARY"
 
   commit:
-    name: Commit version files directly to develop
+    name: Commit version files directly to main
     needs: plan
     if: needs.plan.outputs.source != ''
     environment: portfolio-version
@@ -77,7 +81,7 @@ jobs:
     env:
       BEFORE: ${{ needs.plan.outputs.before }}
       SOURCE: ${{ needs.plan.outputs.source }}
-      MASTER: ${{ needs.plan.outputs.master }}
+      PRODUCTION_SHA: ${{ needs.plan.outputs.production }}
       TAG: ${{ needs.plan.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -93,8 +97,8 @@ jobs:
         if: needs.plan.outputs.push == 'true'
         run: |
           set -euo pipefail
-          test "$(git rev-parse origin/master)" = "$MASTER"
-          test "$(git rev-parse origin/develop)" = "$BEFORE"
+          test "$(git rev-parse origin/production)" = "$PRODUCTION_SHA"
+          test "$(git rev-parse origin/main)" = "$BEFORE"
           git fetch "$RUNNER_TEMP/version.bundle" refs/heads/proposed-version
           test "$(git rev-parse FETCH_HEAD)" = "$SOURCE"
           test "$(git show -s --format=%P "$SOURCE")" = "$BEFORE"
@@ -102,7 +106,7 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           diff <(git show "$BEFORE:portfolio/package.json" | jq -S --arg v "${TAG#v}" '.version=$v') <(git show "$SOURCE:portfolio/package.json" | jq -S .)
           test "$(git show "$SOURCE:portfolio/.release-please-manifest.json" | jq -r .portfolio)" = "${TAG#v}"
-      - name: Fast-forward develop without rewriting history
+      - name: Fast-forward main without rewriting history
         if: needs.plan.outputs.push == 'true'
         env:
           KEY: ${{ secrets.PORTFOLIO_VERSION_KEY }}
@@ -115,10 +119,10 @@ jobs:
           ssh-add - <<< "$KEY"
           unset KEY
           export GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/hosts"
-          git push "git@github.com:$GITHUB_REPOSITORY.git" "$SOURCE:refs/heads/develop"
+          git push "git@github.com:$GITHUB_REPOSITORY.git" "$SOURCE:refs/heads/main"
 
   review:
-    name: Check staging and open the master PR
+    name: Check staging and open the production PR
     needs: [plan, commit]
     runs-on: ubuntu-24.04
     timeout-minutes: 18
@@ -128,7 +132,7 @@ jobs:
       deployments: read
     env:
       SOURCE_SHA: ${{ needs.plan.outputs.source }}
-      MASTER: ${{ needs.plan.outputs.master }}
+      PRODUCTION_SHA: ${{ needs.plan.outputs.production }}
       TAG: ${{ needs.plan.outputs.tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -139,7 +143,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: portfolio/.nvmrc
-      - name: Check the committed develop Preview
+      - name: Check the committed main Preview
         id: preview
         env:
           GH_TOKEN: ${{ github.token }}
@@ -149,7 +153,7 @@ jobs:
         env:
           PREVIEW_URL: ${{ steps.preview.outputs.url }}
         run: |
-          test "$(git rev-parse origin/master)" = "$MASTER"
+          test "$(git rev-parse origin/production)" = "$PRODUCTION_SHA"
           node portfolio/scripts/release/candidate.mjs promote
       # Use a repository-scoped fine-grained PAT for both the release branch
       # push and the PR event. Keep the built-in token as a manual-CI fallback.
