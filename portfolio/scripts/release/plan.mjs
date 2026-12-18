@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 
-export const sitePaths = ["portfolio", ".github/workflows/portfolio.yml"];
+export const siteWorkflows = [".github/workflows/portfolio.yml", ".github/workflows/release.yml"];
+export const sitePaths = ["portfolio", ...siteWorkflows];
 export const pkg = "portfolio/package.json";
 export const manifest = "portfolio/.release-please-manifest.json";
 export const changelog = "portfolio/CHANGELOG.md";

@@ -1,9 +1,18 @@
 import { GitHub, Manifest } from "release-please";
-import { git, lastSource, manifest, versionFiles } from "./plan.mjs";
+import { git, lastSource, manifest, siteWorkflows, versionFiles } from "./plan.mjs";
 
 export async function buildVersion(github, boundary, depth) {
   // Production tags are on master. Stop at the staged SHA, even on the second release.
-  const planner = await Manifest.fromManifest(github, "develop",
+  // Release Please groups files by directory. Map only the two site workflows
+  // into the portfolio package for commit classification, leaving Git paths intact.
+  const history = Object.create(github);
+  history.mergeCommitIterator = async function* (...args) {
+    for await (const commit of github.mergeCommitIterator(...args)) {
+      const files = commit.files.map(path => siteWorkflows.includes(path) ? "portfolio/" + path : path);
+      yield { ...commit, files };
+    }
+  };
+  const planner = await Manifest.fromManifest(history, "develop",
     "portfolio/release-please-config.json", manifest,
     { lastReleaseSha: boundary, commitSearchDepth: depth });
   const [pr] = await planner.buildPullRequests();

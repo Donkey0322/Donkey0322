@@ -67,6 +67,18 @@ test("Release Please skips profile edits and detects a breaking change", async t
   assert.equal((await plan(master)).version, "3.0.0");
 });
 
+test("workflow-only site changes are releasable and profile automation stays separate", async t => {
+  const master = history(t);
+  mkdirSync(".github/workflows", { recursive: true });
+  commit({ ".github/workflows/profile-summary-cards.yml": "profile" }, "ci: update cards");
+  assert.equal(await plan(master), undefined);
+  commit({ ".github/workflows/release.yml": "new" }, "ci: update release token");
+  const release = await plan(master);
+  assert.equal(release.version, "2.0.1");
+  assert.match(release.files[changelog], /update release token/);
+  assert.doesNotMatch(release.files[changelog], /update cards/);
+});
+
 test("successive releases use the shipped develop SHA and keep profile changes isolated", async t => {
   const master = history(t);
   commit({ "portfolio/site": "pond" }, "feat: add koi");
@@ -96,10 +108,10 @@ test("a retry reuses the version commit and promotes only that snapshot", async 
   const script = join(process.cwd(), "scripts/release/candidate.mjs");
   const master = history(t);
   mkdirSync(".github/workflows", {recursive: true});
-  commit({ "portfolio/site": "pond", ".github/workflows/portfolio.yml": "test" }, "fix: initial");
+  commit({ "portfolio/site": "pond", ".github/workflows/portfolio.yml": "test", ".github/workflows/release.yml": "pinned" }, "fix: initial");
   const first = await plan(master);
   const source = commit(first.files, "chore: release v2.0.1");
-  commit({ "portfolio/site": "later" }, "feat: next");
+  commit({ "portfolio/site": "later", ".github/workflows/release.yml": "future" }, "feat: next");
   git("update-ref", "refs/remotes/origin/master", master);
   git("update-ref", "refs/remotes/origin/develop", "HEAD");
   const dir = process.cwd();
@@ -115,6 +127,7 @@ test("a retry reuses the version commit and promotes only that snapshot", async 
   assert.equal(retry.source, source);
   const {candidate} = run("promote");
   assert.equal(git("show", candidate + ":portfolio/site"), "pond");
+  assert.equal(git("show", candidate + ":.github/workflows/release.yml"), "pinned");
   assert.equal(readJson(candidate, pkg).releaseSource, source);
   git("switch", "-q", "--detach", candidate);
   assert.equal(run("verify").tag, "v2.0.1");

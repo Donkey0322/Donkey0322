@@ -38,7 +38,7 @@ jobs:
         run: |
           base=${BEFORE:-HEAD^1}
           if [[ "$base" != 0000000000000000000000000000000000000000 ]] &&
-             git diff --quiet "$base" HEAD -- portfolio .github/workflows/portfolio.yml; then
+             git diff --quiet "$base" HEAD -- portfolio .github/workflows/portfolio.yml .github/workflows/release.yml; then
             echo "site=false" >> "$GITHUB_OUTPUT"
           else
             echo "site=true" >> "$GITHUB_OUTPUT"
