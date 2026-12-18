@@ -1,0 +1,7 @@
+{
+  "name": "portfolio-release-tools",
+  "private": true,
+  "dependencies": {
+    "release-please": "17.13.1"
+  }
+}
