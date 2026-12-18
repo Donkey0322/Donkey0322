@@ -13,6 +13,6 @@ gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" |
       .base.ref == "master" and .head.repo.full_name == $repo and
       .head.ref == "automation/release")
   ' >/dev/null || {
-    echo "::error::Only a merged release PR can publish production."
+    echo "::error::Only a merged release PR can publish a GitHub Release."
     exit 1
   }

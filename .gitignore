@@ -40,3 +40,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 scripts/commit/commit.txt
+
+/public/deployment.txt

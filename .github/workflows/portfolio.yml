@@ -10,7 +10,7 @@ permissions:
   contents: read
   pull-requests: read
 
-# Replace outdated PR checks. Never interrupt an in-progress production deploy.
+# Replace outdated PR checks. Never interrupt an in-progress release.
 concurrency:
   group: portfolio-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
@@ -56,6 +56,9 @@ jobs:
 
   stage:
     name: Staging and release PR
+    permissions:
+      contents: read
+      deployments: read
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
@@ -69,14 +72,14 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Wait for Vercel's develop Preview
+        id: preview
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-        run: bash scripts/release/staging.sh
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release/staging.mjs
       - name: Prepare the release snapshot
         id: plan
         env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
@@ -90,70 +93,16 @@ jobs:
           TAG: ${{ steps.plan.outputs.tag }}
         run: bash scripts/release/open-pr.sh
 
-  deploy:
-    name: Deploy production
+  release:
+    name: Tag and publish GitHub Release
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment:
-      name: production
-      url: https://www.donkeylee.com
-    env:
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: .nvmrc
-      - name: Confirm merged release PR
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/release/authorize.sh
-      - run: npm install --global vercel@69.5.1
-      - name: Build with production settings
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          : "${VERCEL_ORG_ID:?Missing VERCEL_ORG_ID}" "${VERCEL_PROJECT_ID:?Missing VERCEL_PROJECT_ID}" "${VERCEL_TOKEN:?Missing VERCEL_TOKEN}"
-          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-          printf '%s\n' "$GITHUB_SHA" > public/deployment.txt
-          vercel build --prod --token="$VERCEL_TOKEN"
-      - name: Recheck master before publishing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash scripts/release/authorize.sh
-      - name: Publish the production build
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: vercel deploy --prebuilt --prod --yes --token="$VERCEL_TOKEN"
-
-  release:
-    name: Tag and publish GitHub Release
-    needs: deploy
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
     permissions:
       contents: write
       pull-requests: read
     steps:
-      - name: Check the commit served by the public domain
-        run: |
-          for attempt in {1..6}; do
-            live=$(curl -fsS --max-time 10 "https://www.donkeylee.com/deployment.txt?sha=$GITHUB_SHA&try=$attempt") || live=""
-            if [ "$live" = "$GITHUB_SHA" ]; then
-              printf 'Verified %s on [production](https://www.donkeylee.com).\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            sleep 5
-          done
-          echo "::error::Production does not serve this commit. Check the Vercel domain or rollback status."
-          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -164,6 +113,12 @@ jobs:
       - name: Reproduce the release notes
         id: plan
         run: node scripts/release/candidate.mjs verify
+      - name: Confirm merged release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/release/authorize.sh
+      - name: Wait for the merged commit on the public domain
+        run: bash scripts/release/production.sh
       - name: Publish once for this exact commit
         env:
           GH_TOKEN: ${{ github.token }}

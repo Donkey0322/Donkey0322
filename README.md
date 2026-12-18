@@ -58,6 +58,6 @@ Verification builds Next.js and runs Playwright against that build on port 3185.
 
 1. Branch from `develop` and open a PR back to it. Review the Vercel Preview and **Verify** checks.
 2. Squash merge using a title such as `feat: add a winter pond`. Test the combined changes on [Staging](https://staging.donkeylee.com) with Vercel login. Continue merging features until ready.
-3. Review the latest **Release v…** PR from `automation/release` into `master`. Confirm the staged commit, changelog and green checks, then merge to publish [production](https://www.donkeylee.com). GitHub Actions verifies the live commit before creating the tag and GitHub Release.
+3. Review the latest **Release v…** PR from `automation/release` into `master`. Confirm the staged commit, changelog and green checks, then merge to let Vercel deploy [production](https://www.donkeylee.com). GitHub Actions verifies the live commit before creating the tag and GitHub Release.
 
 See the [deployment guide](docs/deployment.md) for setup, the first 2.0.0 release, version rules and recovery.

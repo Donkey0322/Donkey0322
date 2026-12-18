@@ -5,15 +5,15 @@
 | Feature or fix branch | Review one change in a PR targeting `develop` | Vercel Preview |
 | `develop` | Integrate changes and test them together | [Staging](https://staging.donkeylee.com), a protected Preview |
 | `automation/release` | Bot-managed release snapshot with version and changelog | PR into `master` |
-| `master` | Approved production releases | [Production](https://www.donkeylee.com), via GitHub Actions |
+| `master` | Approved production releases | [Production](https://www.donkeylee.com), via Vercel Git integration |
 
 ## Everyday workflow
 
 1. Branch from the latest `develop`. Open a PR to `develop`. Review its Preview and wait for **Verify**.
 2. Squash merge with a descriptive Conventional Commit subject. Git integration updates Staging. In parallel, the [workflow](../.github/workflows/portfolio.yml) runs lint, type checks, Vitest, release tests, the Next.js build and Chromium tests.
-3. After checks pass, Actions reads the protected domain through the Vercel API. It waits for a ready Preview on this project with the exact `develop` SHA. Each verified update replaces the bot branch and refreshes one release PR. Never commit to that branch yourself.
+3. After checks pass, Actions uses GitHub’s read-only Deployments API to check the Vercel bot’s latest Preview for the exact `develop` SHA. The PR links to that deployment. Check the Staging alias separately because GitHub does not report its binding. Each verified update replaces the bot branch and refreshes one release PR. Never commit to that branch yourself.
 4. Test the combined changes on Staging. Wait for the latest **Staging and release PR** job, compare the PR’s source SHA with `develop`, and review the latest diff. Leave the PR open to accumulate more changes.
-5. **Merge the release PR to publish.** Actions checks the merged PR, builds production with the production environment, and uploads that build with `--prebuilt`. It verifies the public domain’s `/deployment.txt` against the merged SHA before tagging the commit and publishing GitHub release notes.
+5. **Merge the release PR to publish.** Vercel builds and deploys `master` immediately. In parallel, Actions verifies the snapshot and merged PR, then waits for the public domain’s `/deployment.txt` to match the merged SHA before tagging and publishing GitHub release notes. A failed post-merge check stops the GitHub Release only. Review **Verify** before merging.
 
 Vercel may update the staging site before GitHub checks finish. Failed checks leave the last release PR in place. Do not merge an older candidate while a newer Staging build is pending or failing.
 
@@ -32,24 +32,21 @@ The [planner](../scripts/release/plan.mjs) takes the last published version and 
 ## One-time setup and migration
 
 - Keep GitHub’s default branch at `develop` and Vercel’s production branch at `master`. In Vercel, `staging.donkeylee.com` is assigned to Preview branch `develop` under Domains. This [branch-domain setup](https://vercel.com/docs/deployments/environments#preview-branch-for-staging) needs no paid custom environment. Keep Standard Protection enabled. Use Preview variables scoped to `develop` for test settings, Production variables for the live site and `.env.local` for local overrides.
-- Keep Vercel Git Previews enabled. [vercel.json](../vercel.json) disables Git production builds on `master`. Keep the dashboard’s production ignore rule during migration. Actions is the sole production deployer.
-- Confirm Actions secrets `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_ORG_ID` and `PERSONAL_ACCESS_TOKEN`. The Vercel token needs project deployment read and deploy access. The repository-scoped bot token needs Contents and Pull requests write access, plus Workflows write when pushing workflow changes. It must be able to trigger CI on the release PR. Never give these credentials to PR checks.
-- Require PRs and the **Verify** check on both long-lived branches once the check is available. Block force pushes and deletion. Restrict the GitHub `production` environment to `master`. Allow the bot to update only its snapshot branch by force. Prevent stale approvals from carrying over after updates.
-- Review and close [old release PR #26](https://github.com/Donkey0322/portfolio/pull/26) without merging. Avoid old manual deploy workflows on legacy branches. Until the migration lands on both branches, their existing workflows still apply.
+- Enable Vercel Git deployments for Preview and Production. Set Ignored Build Step to Automatic and expose system environment variables. The [build command](../vercel.json) writes the production marker from `VERCEL_GIT_COMMIT_SHA` only on `master`. Production builds without valid Git metadata fail.
+- Keep the GitHub Actions secret `PERSONAL_ACCESS_TOKEN` for the release bot. It needs repository Contents and Pull requests write access, plus Workflows write when pushing workflow changes. It must trigger CI on the release PR. Staging uses the built-in GitHub token. This workflow needs no Vercel secrets.
+- Require up-to-date PRs and GitHub Actions **Verify** on both long-lived branches. Block force pushes and deletion. For PRs into `master`, Verify checks the same-repository `automation/release` branch and staged snapshot. The bot needs force-push access on its snapshot branch only.
 
-### First rollout from release/1.6
+### First rollout
 
-The old production squash was `8a52cda`, with `4529926` on `develop`. The planner checks these baselines. If production has moved independently, review the changes before migrating.
+Merge the workflow update into `develop`. Verify the protected Staging site and wait for the generated **Release v2.0.0** PR. Leave legacy PR #26 unmerged. Until the first release lands, avoid legacy deployment workflows and keep existing secrets intact. The planner expects the old production baseline `8a52cda` and develop ancestor `4529926`.
 
-1. Save these edits locally on `release/1.6`. Create a fresh feature branch from that local tip, push it and target **develop**. It already contains the previous develop tip. Do not open a PR directly from the legacy branch to `master`.
-2. Review the Preview and squash merge as `feat: launch the illustrated pond portfolio`. This activates staging automation. Confirm the new domain serves the staged revision and the generated **Release v2.0.0** PR is green.
-3. Merge that release PR only when ready to update production. Check both the homepage and [résumé](https://www.donkeylee.com/resume), then confirm the tag and GitHub Release.
+When ready, merge the verified release PR. Check the homepage, [résumé](https://www.donkeylee.com/resume), production marker and GitHub Release.
 
 ## Recovery
 
 - **Verify failed** — run `pnpm verify` and inspect Playwright artifacts in [Actions](https://github.com/Donkey0322/portfolio/actions).
-- **Staging did not update** — check the Vercel deployment, login protection, branch mapping and Preview variables. Retry the latest `develop` run once the expected commit is ready. The existing PR may still describe the previous commit.
+- **Staging did not update** — for GitHub HTTP 401 or 403, check the staging job’s `deployments: read` permission. For a missing Preview, check the Vercel deployment, login protection, branch mapping and Preview variables. Retry the latest `develop` run once the expected commit is ready. The existing PR may still describe the previous commit.
 - **Release PR failed to update** — check bot token expiry and workflow permissions. Re-run the latest `develop` workflow. A newer production commit requires a fresh candidate.
-- **Deploy failed** — check the merge and Vercel logs. Re-run failed jobs only on the latest approved `master` run. Direct pushes and unrelated PRs fail the deployment gate.
+- **Deploy failed** — inspect the Vercel build logs and retry the latest approved master deployment in Vercel. Re-running Actions alone cannot deploy the site.
 - **Release failed after deployment** — compare the production marker with the Actions SHA. Check domain assignment and tag permissions. Re-run only the failed job. An existing tag pointing elsewhere is rejected.
 - **Live regression** — pause merges, use Vercel’s [Instant Rollback](https://vercel.com/docs/instant-rollback), and ship a fix through `develop` and a new release PR. Promote the verified fix to resume automatic domain assignment. Confirm the production marker and retry the release job. Preserve published tags.

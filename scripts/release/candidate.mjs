@@ -18,8 +18,9 @@ if (command === "prepare") {
   validateCandidate(master, candidate, head);
   appendFileSync(GITHUB_OUTPUT, `candidate=${candidate}\nmaster=${master}\n`);
   const intro = `[Review Staging](https://staging.donkeylee.com) · develop \`${head}\``;
+  const preview = process.env.PREVIEW_URL ? " · [Exact Preview](" + process.env.PREVIEW_URL + ")" : "";
   writeFileSync(join(RUNNER_TEMP, "release-pr.md"),
-    `${intro}\n\n**Merging this PR deploys v${plan.version} to production.**\n\n${plan.notes}\n`);
+    `${intro}${preview}\n\n**Merging this PR deploys v${plan.version} to production.**\n\n${plan.notes}\n`);
 } else if (command === "verify") {
   const base = git("rev-parse", "HEAD^1").trim();
   const { releaseSource } = JSON.parse(git("show", "HEAD:package.json"));
