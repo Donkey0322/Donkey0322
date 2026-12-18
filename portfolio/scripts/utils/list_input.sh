@@ -198,7 +198,7 @@ _list_input() {
   local j
   prompt=$1
   eval _list_options=( '"${'${2}'[@]}"' )
-  
+
   _list_selected_index=0
   _first_keystroke=true
 
