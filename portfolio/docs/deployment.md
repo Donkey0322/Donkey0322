@@ -1,23 +1,24 @@
-# Portfolio migration and releases
+# Releasing the portfolio
 
-## Cutover checklist
+## Prepare and publish
 
-The original [v2.0.0](https://github.com/Donkey0322/portfolio/releases/tag/v2.0.0) remains published in the old repository. Its production commit is `222b11c268e84e5f4fadba0edbdffd462d07df2f` and its development source is `0ba2df1626c4cb3958a5b97d931c571ce098096b`. The import commit joins both histories to the profile history. The new repository runs verification only until explicitly enabled.
+1. Merge site changes into `develop` using Conventional Commit titles. Review [Staging](https://staging.donkeylee.com). Normal pushes run CI without starting a release.
+2. In [Actions → Prepare portfolio release](https://github.com/Donkey0322/Donkey0322/actions/workflows/release.yml), leave the workflow branch on **master** and click **Run workflow**. It always reads the latest develop commit.
+3. Release Please calculates the next version and changelog. A dedicated job fast-forwards develop with a single commit changing only `portfolio/package.json`, the manifest and the changelog. The workflow checks the exact Vercel Preview for that commit and opens one PR from `automation/release` into `master`. Follow the PR link in the run summary.
+4. Check the PR's exact Preview and **Verify**. If GitHub asks to approve workflow runs, approve CI for the reviewed changes. Merge this PR to deploy. Once the [live SHA](https://www.donkeylee.com/deployment.txt) matches master, Actions tags the commit and publishes the [GitHub Release](https://github.com/Donkey0322/Donkey0322/releases).
 
-1. Merge the migration PR with **Create a merge commit** to retain the imported histories. Avoid squash or rebase for this PR. Keep the default branch at `master`. Create `develop` from the resulting merge.
-2. Confirm the profile renders all five SVGs from `profile-cards`. Run the profile workflow manually on master to test updates. It uses the existing `SUMMARY_CARDS_TOKEN` to read statistics and the repository token to write the cards branch. The old images on master remain available for old links.
-3. Require PRs and the GitHub Actions **Verify** check on master and develop. Block force pushes and deletion on both. Allow the release bot to update its own `automation/release` branch. Configure `PERSONAL_ACCESS_TOKEN` in the new repository with Contents and Pull requests write access and Workflows write for workflow changes. Do not expose it to PR jobs.
-4. Before switching production, validate an isolated Preview. Reconnect the existing Vercel project to this repository, set Root Directory to `portfolio`, production branch to master and the protected staging domain to the develop Preview. Keep system environment variables enabled. Exclude profile-cards from Git builds and skip builds for profile-only changes. Check Git integration permissions and both domains. Keep the old project settings available for rollback.
-5. Set the Actions repository variable `PORTFOLIO_RELEASE_ENABLED` to `true` only after cutover. Its absence blocks release automation. Vercel Git deployment is separate and starts on a production branch update once connected. Leave the old repository available until the entire flow has been verified.
+If develop advances during version calculation, the push fails safely. Run the workflow again. If the version is committed but unpublished, rerunning resumes that version without including later features. The next release can include them after this one ships. No eligible commits means no new commit or PR.
 
-## Day-to-day workflow after cutover
+## One-time setup
 
-- Open site PRs against develop. Use Conventional Commit squash titles. Review the Preview and **Verify**. Root profile-only changes target master and skip site tests.
-- The [workflow](../../.github/workflows/portfolio.yml) checks the Vercel bot's Preview for the exact develop SHA. Check [Staging](https://staging.donkeylee.com) and the latest release PR before approving. A failed staging check may leave an older PR open.
-- The [planner](../scripts/release/plan.mjs) counts only portfolio and portfolio workflow commits since the last shipped source. The first boundary is the migration merge. A fix after v2.0.0 yields 2.0.1, a feature yields 2.1.0 and a breaking change yields 3.0.0. Subsequent releases use the production package's releaseSource. Keep develop history intact.
-- Run package commands in `portfolio/` and release automation from the repository root. The candidate copies the staged site and site workflow, regenerates the version and changelog and preserves the rest of master. The release PR must come from this repository's automation/release branch.
-- Merging the release PR triggers Vercel production deployment. GitHub Actions checks the merged PR, current master and [live SHA](https://www.donkeylee.com/deployment.txt) before tagging. A failed post-merge check blocks the GitHub Release only.
+- Install [release.yml](../../.github/workflows/release.yml) on the default branch, master, and merge the implementation into develop. Keep the workflow on master in sync through reviewed infrastructure changes. Select master when dispatching so the protected environment is available.
+- Use the GitHub Actions environment `portfolio-version` with a deployment branch policy allowing only master. Store the private key of a dedicated write-enabled repository deploy key as `PORTFOLIO_VERSION_KEY` in this environment. Only the commit job requests this environment. Any other workflow on master requesting this environment could access it, so review workflow changes carefully.
+- Keep deletion and force-push protection on master and develop. Require PRs and the GitHub Actions **Verify** check on both. Give deploy keys an exception only to the develop PR and required checks rules. GitHub grants this exception to the entire deploy-key category. Audit write keys before adding any others. No master bypass is needed.
+- In Actions settings allow GitHub Actions to create and approve pull requests. This workflow only opens or updates a PR, with no automatic approval or merge. No personal token or Vercel secret is used.
+- Vercel builds the `portfolio` directory. Keep master for production and develop for the protected Staging domain. Keep system environment variables enabled. The production snapshot preserves the root profile files on master.
 
-## Recovery
+## Version rules and recovery
 
-Check [Actions](https://github.com/Donkey0322/Donkey0322/actions) and the Vercel deployment logs. For staging authorization errors check deployments read access. For bot PR failures check token expiry, workflow permissions and the latest develop SHA. Retry production builds in Vercel. Retry tagging only for the current approved master commit once the live SHA matches. For a live regression roll back in Vercel and ship a reviewed fix via develop. Preserve published tags.
+[Release Please](../release-please-config.json) scopes versioning to `portfolio/`. The baseline for [v2.0.0](https://github.com/Donkey0322/portfolio/releases/tag/v2.0.0) is migration merge `b103b9a`. Later releases use the previous production package's `releaseSource`, the pinned develop commit. A fix after 2.0.0 yields 2.0.1, a feature yields 2.1.0 and a breaking change yields 3.0.0.
+
+For a failed version push check the environment, deploy key and develop rules. For a failed Preview check GitHub deployments read permissions and the Vercel build. Retry failed production builds in Vercel. Rerun tagging only on the current master after verifying the live SHA. Roll back regressions in Vercel, preserve published tags and ship a reviewed fix through develop.

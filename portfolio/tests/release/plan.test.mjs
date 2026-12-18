@@ -1,20 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { changelog, git, lastSource, manifest, pkg, promotion, readJson, validateVersion, validateCandidate } from "../../scripts/release/plan.mjs";
+import { buildVersion } from "../../scripts/release/please.mjs";
 
-import { git, nextVersion, releasePlan, validateCandidate } from "../../scripts/release/plan.mjs";
-
-test("the highest impact change in a batch determines the next version", () => {
-  const bump = (...messages) => nextVersion("2.4.9", messages.map(message => ({ message })));
-  assert.equal(bump("fix: spacing", "docs: update contact"), "2.4.10");
-  assert.equal(bump("feat(pond): add a turtle", "fix: spacing"), "2.5.0");
-  assert.equal(bump("feat: rain", "refactor(router)!: rename projects"), "3.0.0");
-  assert.equal(bump("fix: routes\n\nBREAKING CHANGE: remove the gallery"), "3.0.0");
-});
-
-test("one staged tree per release, including a previously squashed production history", t => {
+function history(t) {
   const cwd = process.cwd();
   const dir = mkdtempSync(join(tmpdir(), "portfolio-git-"));
   t.after(() => {
@@ -26,43 +19,103 @@ test("one staged tree per release, including a previously squashed production hi
   git("config", "user.name", "Test");
   git("config", "user.email", "test@example.invalid");
   git("config", "commit.gpgsign", "false");
-  function commit(files, message) {
-    for (const [name, body] of Object.entries(files)) writeFileSync(name, body);
-    git("add", ".");
-    git("commit", "-qm", message);
-    return git("rev-parse", "HEAD").trim();
-  }
   mkdirSync("portfolio");
-  const site = "portfolio/index";
-  const pkg = "portfolio/package.json";
-  const changelog = "portfolio/CHANGELOG.md";
-  const master = commit({
-    [pkg]: JSON.stringify({ version: "2.0.0", releaseSource: "0ba2df1626c4cb3958a5b97d931c571ce098096b" }),
-    [changelog]: "# Changelog\n\n## v2.0.0\n",
-    [site]: "pond",
+  const config = "portfolio/release-please-config.json";
+  const start = commit({
+    [config]: readFileSync(join(cwd, "release-please-config.json")),
+    [pkg]: JSON.stringify({ name: "next", version: "2.0.0", private: true }),
+    [manifest]: '{"portfolio":"2.0.0"}',
+    [changelog]: "# Changelog\n\n## v2.0.0\n\nPrevious version\n",
     "README.md": "profile",
-  }, "feat: import website");
-  const profile = commit({ "README.md": "new profile" }, "feat!: update profile");
-  assert.throws(() => releasePlan(master, profile), /No portfolio changes/);
-  const update = commit({ [site]: "turtle" }, "feat: add a turtle");
-  const combined = releasePlan(master, update);
-  assert.equal(combined.version, "2.1.0");
-  assert.doesNotMatch(combined.notes, /profile|import/);
-  git("switch", "-qc", "candidate");
-  const leak = commit(combined.files, "leak profile edit");
-  assert.throws(() => validateCandidate(master, leak, update));
-  const shipped = commit({ "README.md": "profile" }, "preserve profile");
-  validateCandidate(master, shipped, update);
-  assert.throws(() => releasePlan(shipped, update), /already shipped/);
-  const forged = commit({ [changelog]: "wrong" }, "edit notes");
-  assert.throws(() => validateCandidate(master, forged, update), /Unexpected release/);
-  const extra = commit({ ...combined.files, [site]: "untested" }, "extra code");
-  assert.throws(() => validateCandidate(master, extra, update));
-  git("switch", "-q", "develop");
-  const fix = commit({ [site]: "fixed" }, "fix: mobile view");
-  const second = releasePlan(shipped, fix);
+  }, "feat!: import");
+  const master = commit({ [pkg]: JSON.stringify({version:"2.0.0", releaseSource: start}) }, "production");
+  git("switch", "-qc", "staging", start);
+  return master;
+}
+
+function commit(files, message) {
+  for (const [name, body] of Object.entries(files)) writeFileSync(name, body);
+  git("add", ".");
+  git("commit", "-qm", message);
+  return git("rev-parse", "HEAD").trim();
+}
+
+// Run the actual Release Please planner against a local Git history without API writes.
+function plan(master, tagged = false) {
+  return buildVersion({
+    repository: { owner: "test", repo: "test" },
+    getFileJson: path => readJson("HEAD", path),
+    getFileContentsOnBranch: path => ({parsedContent: git("show", "HEAD:" + path)}),
+    async *releaseIterator() {
+      if (tagged) yield {tagName: "v2.1.0", sha: master, name: "v2.1.0"};
+    },
+    async *tagIterator() {},
+    async *mergeCommitIterator() {
+      for (const sha of git("rev-list", "HEAD").trim().split("\n")) {
+        yield {sha, message: git("show", "-s", "--format=%B", sha),
+          files: git("show", "--format=", "--name-only", sha).trim().split("\n")};
+      }
+    },
+  }, lastSource(master), 100);
+}
+
+test("Release Please skips profile edits and detects a breaking change", async t => {
+  const master = history(t);
+  commit({ "README.md": "user" }, "feat!: profile");
+  assert.equal(await plan(master), undefined);
+  commit({ "portfolio/site": "new" }, "feat!: redesign");
+  assert.equal((await plan(master)).version, "3.0.0");
+});
+
+test("successive releases use the shipped develop SHA and keep profile changes isolated", async t => {
+  const master = history(t);
+  commit({ "portfolio/site": "pond" }, "feat: add koi");
+  const first = await plan(master);
+  assert.equal(first.version, "2.1.0");
+  const approved = commit(first.files, "chore: release v2.1.0");
+  const {metadata, notes} = validateVersion(master, "HEAD^1", approved);
+  assert.match(notes, /add koi/);
+  assert.doesNotMatch(notes, /Previous version/);
+  git("switch", "-qc", "release");
+  const shipped = commit({ [pkg]: metadata }, "production");
+  validateCandidate(master, shipped, approved);
+  const leak = commit({ "README.md": "overwritten" }, "profile");
+  assert.throws(() => validateCandidate(master, leak, approved));
+  git("switch", "-q", "staging");
+  const later = commit({ "portfolio/site": "fixed" }, "fix: mobile layout");
+  assert.throws(() => validateCandidate(master, shipped, later));
+  assert.throws(() => validateVersion(master, approved, later));
+  const second = await plan(shipped, true);
   assert.equal(second.version, "2.1.1");
-  assert.doesNotMatch(second.notes, /add a turtle/);
-  assert.match(second.files[changelog], /2\.1\.1[\s\S]+2\.1\.0/);
-  assert.equal(JSON.parse(second.files[pkg]).releaseSource, fix);
+  const next = commit(second.files, "chore: release v2.1.1");
+  assert.doesNotMatch(promotion(shipped, next).notes, /add koi/);
+  assert.match(second.files[changelog], /mobile layout[\s\S]+add koi/);
+});
+
+test("a retry reuses the version commit and promotes only that snapshot", async t => {
+  const script = join(process.cwd(), "scripts/release/candidate.mjs");
+  const master = history(t);
+  mkdirSync(".github/workflows", {recursive: true});
+  commit({ "portfolio/site": "pond", ".github/workflows/portfolio.yml": "test" }, "fix: initial");
+  const first = await plan(master);
+  const source = commit(first.files, "chore: release v2.0.1");
+  commit({ "portfolio/site": "later" }, "feat: next");
+  git("update-ref", "refs/remotes/origin/master", master);
+  git("update-ref", "refs/remotes/origin/develop", "HEAD");
+  const dir = process.cwd();
+  function run(command) {
+    const output = join(dir, command + ".txt");
+    execFileSync(process.execPath, [script, command], {
+      env: {...process.env, GITHUB_OUTPUT: output, RUNNER_TEMP: dir, SOURCE_SHA: source},
+    });
+    return Object.fromEntries(readFileSync(output, "utf8").trim().split("\n").map(line => line.split("=")));
+  }
+  const retry = run("prepare");
+  assert.equal(retry.push, undefined);
+  assert.equal(retry.source, source);
+  const {candidate} = run("promote");
+  assert.equal(git("show", candidate + ":portfolio/site"), "pond");
+  assert.equal(readJson(candidate, pkg).releaseSource, source);
+  git("switch", "-q", "--detach", candidate);
+  assert.equal(run("verify").tag, "v2.0.1");
 });
