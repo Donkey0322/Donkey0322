@@ -16,7 +16,6 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:release",
     "verify": "pnpm check && pnpm build && pnpm test:e2e:production",
     "test:e2e:production": "E2E_PRODUCTION=1 playwright test",
-    "prepare": "husky",
     "commit": "./scripts/commit/commit.sh",
     "test:release": "node --test tests/release/*.test.mjs"
   },
@@ -48,7 +47,6 @@
     "eslint-config-next": "^15.5.15",
     "eslint-plugin-no-relative-import-paths": "^1.5.5",
     "eslint-plugin-simple-import-sort": "^12.1.1",
-    "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "postcss": "^8.5.14",
     "tailwindcss": "^4.2.4",

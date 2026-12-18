@@ -1,6 +1,6 @@
 import { appendFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { git, releasePlan, validateCandidate } from "./plan.mjs";
+import { git, releasePlan, sitePaths, validateCandidate } from "./plan.mjs";
 
 const { RUNNER_TEMP, GITHUB_OUTPUT } = process.env;
 const head = git("rev-parse", "HEAD").trim();
@@ -9,6 +9,7 @@ let plan;
 if (command === "prepare") {
   const master = git("rev-parse", "origin/master").trim();
   plan = releasePlan(master, head);
+  git("restore", "--source=" + master, "--staged", "--", ".", ...sitePaths.map(p => ":!" + p));
   for (const [path, content] of Object.entries(plan.files)) writeFileSync(path, content);
   git("add", "--", ...Object.keys(plan.files));
 
@@ -23,7 +24,7 @@ if (command === "prepare") {
     `${intro}${preview}\n\n**Merging this PR deploys v${plan.version} to production.**\n\n${plan.notes}\n`);
 } else if (command === "verify") {
   const base = git("rev-parse", "HEAD^1").trim();
-  const { releaseSource } = JSON.parse(git("show", "HEAD:package.json"));
+  const { releaseSource } = JSON.parse(git("show", "HEAD:portfolio/package.json"));
   const develop = git("rev-parse", "origin/develop").trim();
   if (process.env.GITHUB_EVENT_NAME === "pull_request" && develop !== releaseSource) {
     throw new Error("Wait for the release PR to include the latest Staging build.");

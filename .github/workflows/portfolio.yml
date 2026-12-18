@@ -24,33 +24,58 @@ jobs:
     name: Verify
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    outputs:
+      site: ${{ steps.changes.outputs.site }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
+      - name: Detect portfolio changes
+        id: changes
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base=${BEFORE:-HEAD^1}
+          if [[ "$base" != 0000000000000000000000000000000000000000 ]] &&
+             git diff --quiet "$base" HEAD -- portfolio .github/workflows/portfolio.yml; then
+            echo "site=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Only accept same-repository release PRs into master
-        if: github.base_ref == 'master' && (github.head_ref != 'automation/release' || github.event.pull_request.head.repo.full_name != github.repository)
+        if: vars.PORTFOLIO_RELEASE_ENABLED == 'true' && steps.changes.outputs.site == 'true' && github.base_ref == 'master' && (github.head_ref != 'automation/release' || github.event.pull_request.head.repo.full_name != github.repository)
         run: |
           echo "::error::Open feature PRs against develop."
           exit 1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.site == 'true'
         with:
-          node-version-file: .nvmrc
+          package_json_file: portfolio/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.changes.outputs.site == 'true'
+        with:
+          node-version-file: portfolio/.nvmrc
           cache: pnpm
+          cache-dependency-path: portfolio/pnpm-lock.yaml
       - name: Verify the release snapshot
-        if: github.base_ref == 'master' || github.ref == 'refs/heads/master'
-        run: node scripts/release/candidate.mjs verify
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test:e2e:install
-      - run: pnpm verify
+        if: vars.PORTFOLIO_RELEASE_ENABLED == 'true' && steps.changes.outputs.site == 'true' && (github.base_ref == 'master' || github.ref == 'refs/heads/master')
+        run: node portfolio/scripts/release/candidate.mjs verify
+      - if: steps.changes.outputs.site == 'true'
+        working-directory: portfolio
+        run: pnpm install --frozen-lockfile
+      - if: steps.changes.outputs.site == 'true'
+        working-directory: portfolio
+        run: pnpm test:e2e:install
+      - if: steps.changes.outputs.site == 'true'
+        working-directory: portfolio
+        run: pnpm verify
       - name: Save browser diagnostics
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-${{ github.run_attempt }}
-          path: test-results/
+          path: portfolio/test-results/
           if-no-files-found: ignore
           retention-days: 7
 
@@ -60,7 +85,7 @@ jobs:
       contents: read
       deployments: read
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    if: vars.PORTFOLIO_RELEASE_ENABLED == 'true' && needs.verify.outputs.site == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     steps:
@@ -70,12 +95,12 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .nvmrc
+          node-version-file: portfolio/.nvmrc
       - name: Wait for Vercel's develop Preview
         id: preview
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node scripts/release/staging.mjs
+        run: node portfolio/scripts/release/staging.mjs
       - name: Prepare the release snapshot
         id: plan
         env:
@@ -84,19 +109,19 @@ jobs:
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        run: node scripts/release/candidate.mjs prepare
+        run: node portfolio/scripts/release/candidate.mjs prepare
       - name: Open or refresh the release PR
         env:
           GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           CANDIDATE: ${{ steps.plan.outputs.candidate }}
           MASTER: ${{ steps.plan.outputs.master }}
           TAG: ${{ steps.plan.outputs.tag }}
-        run: bash scripts/release/open-pr.sh
+        run: bash portfolio/scripts/release/open-pr.sh
 
   release:
     name: Tag and publish GitHub Release
     needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    if: vars.PORTFOLIO_RELEASE_ENABLED == 'true' && needs.verify.outputs.site == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -109,22 +134,22 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: .nvmrc
+          node-version-file: portfolio/.nvmrc
       - name: Reproduce the release notes
         id: plan
-        run: node scripts/release/candidate.mjs verify
+        run: node portfolio/scripts/release/candidate.mjs verify
       - name: Confirm merged release PR
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/release/authorize.sh
+        run: bash portfolio/scripts/release/authorize.sh
       - name: Wait for the merged commit on the public domain
-        run: bash scripts/release/production.sh
+        run: bash portfolio/scripts/release/production.sh
       - name: Publish once for this exact commit
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.plan.outputs.tag }}
         run: |
-          bash scripts/release/authorize.sh
+          bash portfolio/scripts/release/authorize.sh
           if git show-ref --verify --quiet "refs/tags/$TAG"; then
             test "$(git rev-list -n1 "$TAG")" = "$GITHUB_SHA"
             if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
