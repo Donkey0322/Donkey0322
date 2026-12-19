@@ -249,6 +249,7 @@ export default function Water({ paused, cover, night, gold }: {
 
   return (
     <div data-water="" className={styles.water} aria-hidden="true">
+      {night && <span className={styles.moonReflection} data-moon-reflection="" />}
       <i /><i /><i />
       {night && <i className={styles.inkKoi} data-ink-koi="" />}
       <canvas ref={ref} data-night={night} />

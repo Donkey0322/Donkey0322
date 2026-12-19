@@ -251,16 +251,18 @@
 }
 [data-scene][data-night=true] .brushed { --brush:#d49c52 }
 .moonlight { animation:dusk 1.4s both }
-.moonlight span { position:absolute; width:clamp(70px,11vw,200px); aspect-ratio:1; top:5%; left:44%; background:url(/pond/night.webp) center/contain no-repeat; filter:drop-shadow(0 0 21px #ffd99477) }
-.moonlight span:nth-child(2), .moonlight span:nth-child(3) { background-image:url(/pond/lantern.webp); top:-1%; left:22%; width:clamp(75px,8vw,158px); transform-origin:top; animation:sway 5s ease-in-out infinite alternate }
-.moonlight span:nth-child(3) { left:72%; width:clamp(62px,6vw,120px); animation-delay:-3s }
+.moonlight span {
+  position:absolute; top:-1%; left:22%; width:clamp(75px,8vw,158px); aspect-ratio:1;
+  background:url(/pond/lantern.webp) center/contain no-repeat; filter:drop-shadow(0 0 21px #ffd99477);
+  transform-origin:top; animation:sway 5s ease-in-out infinite alternate;
+}
+.moonlight span:nth-child(2) { left:72%; width:clamp(62px,6vw,120px); animation-delay:-3s }
 .moonlight i { position:absolute; width:4px; aspect-ratio:1; background:#fff8ae; box-shadow:0 0 8px 3px #ffe069aa; border-radius:50%; animation:fireflies 5s ease-in-out infinite alternate }
 @media (max-aspect-ratio:1/1) {
   .pondLife { --shore-x:81%; --shore-y:22%; --size:min(28vw,16vh) }
   .bottle { right:auto; left:2%; bottom:50%; width:min(16vw,10vh) }
-  .moonlight span:first-child { left:67%; top:14%; width:26vw }
-  .moonlight span:nth-child(2) { left:40%; width:14vw }
-  .moonlight span:nth-child(3) { left:48%; width:10vw }
+  .moonlight span:first-child { left:40%; width:14vw }
+  .moonlight span:nth-child(2) { left:48%; width:10vw }
 }
 @media (max-height:510px) and (orientation:landscape) {
   .pondLife { --shore-y:53%; --size:65px }
@@ -270,11 +272,6 @@
 [data-scene][data-paused=true] .pondLife *::after, [data-scene][data-paused=true] .pondNote, [data-scene][data-paused=true] .pondLife * { animation:none!important; transition:none!important }
 .glints { animation:dust 1.5s ease-out both; z-index:5 }
 .glints span { position:absolute; width:4px; background:radial-gradient(closest-side,#fffac7 66%,#edb345) center bottom/4px 6px no-repeat; transform-origin:top; filter:drop-shadow(0 0 4px gold) }
-.moonlight span:first-child::after {
-  content:""; position:absolute; left:6%; top:96%; width:88%; height:75%;
-  background:repeating-linear-gradient(170deg,#ffd38759 1%, transparent 3%,transparent 8%);
-  mask:radial-gradient(ellipse at top,black,transparent 70%); filter:blur(1px);
-}
 @keyframes bob { 50% { translate: 3px -7px; rotate: 2deg } }
 @keyframes arrive { from { transform: scale(1.22); opacity: 0 } }
 @keyframes twinkle { to { transform: rotate(64deg) scale(1.8) } }
