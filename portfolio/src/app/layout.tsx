@@ -1,9 +1,8 @@
-import { headers } from "next/headers";
+import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 
 import type { Metadata, Viewport } from "next";
 
-import Analytics from "@/components/track/Analytics";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/script";
 import { SeasonProvider } from "@/providers/season";
 
@@ -72,20 +71,11 @@ export const viewport: Viewport = {
   ],
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const header = await headers();
-  const city = header.get("Analytics-City") ?? "";
-  const flag = header.get("Analytics-Flag") ?? "";
-  const countryRegion = header.get("Analytics-CountryRegion") ?? "";
-  const latitude = header.get("Analytics-Latitude") ?? "";
-  const longitude = header.get("Analytics-Longitude") ?? "";
-  const time = header.get("Analytics-Time") ?? "";
-  const host = header.get("host") ?? "";
-
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -99,14 +89,7 @@ export default async function RootLayout({
       </head>
       <body>
         <SeasonProvider>{children}</SeasonProvider>
-        <Analytics
-          city={`${flag} ${city}`.trim()}
-          countryRegion={countryRegion}
-          latitude={latitude}
-          longitude={longitude}
-          time={time}
-          host={host}
-        />
+        <Analytics />
       </body>
     </html>
   );
