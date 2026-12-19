@@ -35,3 +35,15 @@
 [data-scene][data-night=true] .water canvas { position:relative }
 [data-scene][data-night=true] .water i { opacity:.78 }
 [data-scene][data-night=true] .water:has([data-ready]) i { display:none }
+
+[data-scene][data-night=true] .water .inkKoi {
+  left: 40%;
+  top: 45%;
+  --tilt: 119deg;
+  width: min(20vmax, 36vmin);
+  background-image: url("/pond/ink.webp");
+  opacity: 1;
+}
+@media (max-aspect-ratio: 1/1) {
+  [data-scene][data-night=true] .water .inkKoi { left: 71%; top: 37% }
+}

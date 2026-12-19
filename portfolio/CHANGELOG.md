@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.1.0](https://github.com/Donkey0322/Donkey0322/compare/v2.0.4...v2.1.0) (2026-12-19)
+
+
+### Features
+
+* **portfolio:** swim the golden koi through the exploration pond ([#14](https://github.com/Donkey0322/Donkey0322/issues/14)) ([60d9f60](https://github.com/Donkey0322/Donkey0322/commit/60d9f60ccbb86ffbd4a141fd031e0955c8baac62))
+
 ## [2.0.4](https://github.com/Donkey0322/Donkey0322/compare/v2.0.3...v2.0.4) (2026-12-19)
 
 

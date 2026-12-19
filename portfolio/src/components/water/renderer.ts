@@ -14,13 +14,20 @@ varying vec2 uv;
 uniform sampler2D pond, koi;
 #ifdef COVER
 uniform sampler2D waves, lettering;
+#else
+uniform sampler2D gold, inkSprite;
+uniform vec4 goldPose;
+uniform vec3 goldBeat;
+uniform vec4 inkPose;
+uniform vec3 inkBeat;
+uniform float shimmerTime;
 #endif
 uniform float moon;
 uniform vec2 scale;
 uniform vec4 poses[3]; // center (water coordinates), heading, body length
 uniform vec3 motion[3]; // tail beat, signed bend, opacity
 
-vec3 swim(vec3 water, vec2 p, vec4 pose, vec3 move) {
+vec3 swim(vec3 water, vec2 p, vec4 pose, vec3 move, sampler2D sprite) {
   vec2 axis = vec2(cos(pose.z), sin(pose.z));
   vec2 local = (p - pose.xy) * scale / pose.w;
   if (dot(local, local) > .34) return water;
@@ -31,11 +38,38 @@ vec3 swim(vec3 water, vec2 p, vec4 pose, vec3 move) {
   st.y -= tail * tail * (sin(move.x + u * 6.) * .092 + move.y * .11);
   st.y *= 1.5;
   st += .5;
-  vec4 pigment = texture2D(koi, st);
-  float shade = texture2D(koi, st - vec2(.014, .085)).a;
+  vec4 pigment = texture2D(sprite, st);
+  float shade = texture2D(sprite, st - vec2(.014, .085)).a;
   water *= 1. - .145 * shade * move.z;
   return mix(water, pigment.rgb, pigment.a * move.z);
 }
+
+#ifndef COVER
+float glint(vec2 local, vec2 position, float phase) {
+  vec2 d = abs(local - position);
+  float pulse = smoothstep(.60, .985, cos(2.2 * shimmerTime + phase));
+  float rays = exp(-d.x * 29. - d.y * 190.) + exp(-d.y * 29. - d.x * 190.);
+  float core = exp(-dot(d,d) * 700.);
+  return pulse * (.72 * rays + .24 * core);
+}
+
+vec3 gildedKoi(vec3 water, vec2 p) {
+  vec2 axis = vec2(cos(goldPose.z), sin(goldPose.z));
+  vec2 offset = (p - goldPose.xy) * scale / goldPose.w;
+  if (dot(offset, offset) > .65) return water;
+  vec2 local = vec2(dot(offset, axis), dot(offset, vec2(-axis.y, axis.x)));
+  vec2 halo = (local + vec2(.04,0.)) * vec2(2.05,3.7);
+  float aura = (1. - smoothstep(.0, 1.32, length(halo))) * (.31 + .037 * cos(shimmerTime * 1.5));
+  water = mix(water, vec3(1.,.74,.29), aura);
+  water += vec3(.12,.081,.027) * (1. - smoothstep(0.,.72,length(halo)));
+  water = swim(water, p, goldPose, goldBeat, gold);
+
+  float sparks = glint(local, vec2(.26, -.10), .0)
+               + glint(local, vec2(-.27, .13), 2.09)
+               + glint(local, vec2(.02, -.21), 4.18);
+  return mix(water, vec3(1.,.975,.81), clamp(sparks, 0., .94));
+}
+#endif
 
 void main() {
 #ifdef COVER
@@ -60,7 +94,11 @@ void main() {
     * smoothstep(.07, .13, 1. - scene.x + .72 * (1. - scene.y));
 #endif
   vec3 surface = color;
-  for (int i=0; i<3; i++) color = swim(color, p, poses[i], motion[i]);
+  for (int i=0; i<3; i++) color = swim(color, p, poses[i], motion[i], koi);
+#ifndef COVER
+  if (moon > .01 && inkBeat.z > .01) color = swim(color, p, inkPose, inkBeat, inkSprite);
+  if (goldBeat.z > 0.) color = gildedKoi(color, p);
+#endif
   color = mix(surface, color, depth);
 #ifdef COVER
   // The lettering and the fish share the same refracted coordinates.
@@ -75,7 +113,9 @@ void main() {
   gl_FragColor = vec4(color, 1.);
 }`;
 
-// Only the small normal map and the three fish poses change each frame.
+interface FishFrame { pose: Float32Array; beat: Float32Array }
+
+// Only the small normal map and the active fish poses change each frame.
 export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi: HTMLImageElement, cover: boolean) {
   const program = gl.createProgram();
   const buffer = gl.createBuffer();
@@ -114,8 +154,13 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
   const night = uniform("moon");
   const poses = uniform("poses[0]");
   const motion = uniform("motion[0]");
+  const goldPose = uniform("goldPose");
+  const goldBeat = uniform("goldBeat");
+  const inkPose = uniform("inkPose");
+  const inkBeat = uniform("inkBeat");
+  const shimmerTime = uniform("shimmerTime");
   const target = gl.TEXTURE_2D;
-  const sources = cover ? ["pond", "koi", "lettering", "waves"] : ["pond", "koi"];
+  const sources = cover ? ["pond", "koi", "lettering", "waves"] : ["pond", "koi", "gold", "inkSprite"];
   for (const [unit, name] of sources.entries()) {
     const texture = gl.createTexture();
     if (!texture) {
@@ -131,10 +176,17 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
     gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.uniform1i(uniform(name), unit);
     if (unit < 2) gl.texImage2D(target, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, unit ? koi : pond);
+    if (!cover && unit >= 2) {
+      gl.texImage2D(target, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    }
   }
 
   return {
     dispose,
+    loadAccent(kind: "gold" | "ink", image: HTMLImageElement) {
+      gl.activeTexture(kind === "gold" ? gl.TEXTURE2 : gl.TEXTURE3);
+      gl.texImage2D(target, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    },
     resize(grid: Waves | null, sx: number, sy: number, title: HTMLCanvasElement | null) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform2f(scale, sx, sy);
@@ -144,11 +196,23 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
       gl.activeTexture(gl.TEXTURE3);
       gl.texImage2D(target, 0, gl.RGBA, grid.width, grid.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     },
-    draw(grid: Waves | null, fish: Float32Array, beats: Float32Array, moon: number) {
+    draw(
+      grid: Waves | null, fish: Float32Array, beats: Float32Array, moon: number, time: number,
+      gold: FishFrame | undefined, ink: FishFrame | undefined,
+    ) {
       if (night) gl.uniform1f(night, moon);
       if (grid) gl.texSubImage2D(target, 0, 0, 0, grid.width, grid.height, gl.RGBA, gl.UNSIGNED_BYTE, grid.normals());
       gl.uniform4fv(poses, fish);
       gl.uniform3fv(motion, beats);
+      if (ink) {
+        gl.uniform4fv(inkPose, ink.pose);
+        gl.uniform3fv(inkBeat, ink.beat);
+      }
+      if (gold) {
+        gl.uniform1f(shimmerTime, time);
+        gl.uniform4fv(goldPose, gold.pose);
+        gl.uniform3fv(goldBeat, gold.beat);
+      } else if (!cover) gl.uniform3f(goldBeat, 0, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
   };
