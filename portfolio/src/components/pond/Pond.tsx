@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { Selection } from "@/components/journal/Journal";
+import type { GoldInteraction } from "@/components/water/goldKoi";
 
 import { Discoveries, useDiscoveries } from "@/components/discoveries/discoveries";
 import Explore from "@/components/explore/Explore";
@@ -39,6 +40,7 @@ export default function Pond() {
   const [phase, setPhase] = useState<"cover" | "reveal" | null>(null);
   const [paused, setPaused] = useState(true);
   const root = useRef<HTMLElement>(null);
+  const gold = useRef<GoldInteraction | null>(null);
   const { explore, selection } = route;
   const fromExplore = useRef(false);
   const destination = useRef("");
@@ -111,7 +113,7 @@ export default function Pond() {
           root.current?.style.setProperty("--tap-y", y + "px");
         }}>
         <section className={styles.scene} id="hero" aria-label={explore ? "Explore the pond" : "Welcome"} inert={!!phase}>
-          <Water night={explore && pond.night} paused={paused} cover={!explore} />
+          <Water gold={gold} night={explore && pond.night} paused={paused} cover={!explore} />
           <div className={styles.seasonWash} />
           <div className={styles.drift} aria-hidden="true">
             {Array.from({ length: explore ? 18 : 10 }, (_, i) => (
@@ -127,7 +129,7 @@ export default function Pond() {
                 <h1><a href="#hero" aria-label="Back to home"><KoiArrow back /> {PROFILE.alias} Lee</a></h1>
                 <SeasonPicker explore />
               </header>
-              <Explore paused={paused} busy={!!selection || !!phase} />
+              <Explore gold={gold} paused={paused} busy={!!selection || !!phase} />
               <footer>
                 <a className={`${stationery.stampLink} inline-flex items-center`} href="/resume"><Stamp motif="resume" />Résumé</a>
                 <a className={`${stationery.stampLink} inline-flex items-center`} href="#contact"><Stamp motif="email" />Contact</a>

@@ -1,4 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import type { GoldInteraction, GoldVisit } from "@/components/water/goldKoi";
 
 import { usePond } from "@/components/discoveries/discoveries";
 import Passport from "@/components/discoveries/Passport";
@@ -36,15 +39,19 @@ function Letter({ close }: { close: () => void }) {
   </dialog>;
 }
 
-export default function Explore({ paused, busy }: { paused: boolean; busy: boolean }) {
+export default function Explore({ paused, busy, gold }: {
+  paused: boolean; busy: boolean; gold: RefObject<GoldInteraction | null>;
+}) {
   const { discover, night, found } = usePond();
   const [hidden, hide] = useState(false);
   const [bottle, drift] = useState(false);
   const [passport, toggle] = useState(false);
   const [letter, read] = useState(false);
-  const [feeds, feed] = useState(0);
+  const feeds = useRef(0);
   const [glints, sparkle] = useState<{x: number; y: number} | null>(null);
-  const [visitor, visit] = useState(false);
+  const goldButton = useRef<HTMLButtonElement>(null);
+  const [goldArtFailed, setGoldArtFailed] = useState(false);
+  const [visitor, visit] = useState<GoldVisit | null>(null);
   const unlocked = found.includes("gold");
   const active = !paused && !busy && !hidden && !letter && !passport;
   useEffect(() => {
@@ -59,10 +66,21 @@ export default function Explore({ paused, busy }: { paused: boolean; busy: boole
     return () => clearTimeout(arrival);
   }, [active]);
   useEffect(() => {
-    if (!active || unlocked || feeds >= 3) return;
-    const timer = window.setTimeout(() => visit(!visitor), visitor ? 16000 : 30000 + Math.random() * 16000);
+    if (!active || unlocked || visitor) return;
+    const timer = window.setTimeout(() => visit(current => current ?? { food: null }), 30000 + Math.random() * 16000);
     return () => clearTimeout(timer);
-  }, [active, unlocked, feeds, visitor]);
+  }, [active, unlocked, visitor]);
+
+  useLayoutEffect(() => {
+    const button = goldButton.current;
+    if (!visitor || unlocked || !button) return;
+    gold.current = {
+      visit: visitor,
+      button,
+      canSwim: active,
+    };
+    return () => { gold.current = null; };
+  }, [active, gold, unlocked, visitor]);
   useEffect(() => { if (busy) { read(false); toggle(false); } }, [busy]);
   const [food, setFood] = useState<{ x: number; y: number; id: number } | null>(null);
   return (
@@ -70,7 +88,15 @@ export default function Explore({ paused, busy }: { paused: boolean; busy: boole
       <button data-feed="" className={`${styles.feed} text-center absolute inset-0 w-full h-full`} aria-label="Feed the koi" onClick={(event) => {
         const x = event.detail ? event.clientX : innerWidth * 0.42;
         const y = event.detail ? event.clientY : innerHeight * 0.54;
-        feed(count => count + 1);
+        feeds.current++;
+        if (!unlocked && (visitor || feeds.current >= 3)) {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const foodPoint = event.detail
+            ? { x: (x - bounds.left) / bounds.width, y: (y - bounds.top) / bounds.height }
+            : { x: 0.42, y: 0.54 };
+          if (visitor) visitor.food = foodPoint;
+          else visit({ food: foodPoint });
+        }
         setFood({ x, y, id: event.timeStamp });
       }}>
         <span>Feed the koi</span>
@@ -96,16 +122,18 @@ export default function Explore({ paused, busy }: { paused: boolean; busy: boole
         </div> : <SeasonPlay active={active} />}
         {(bottle || paused) && <button className={styles.bottle} aria-label="Read the message in a bottle"
           onClick={() => { drift(true); discover("bottle"); read(true); }} />}
-        {!unlocked && (visitor || feeds >= 3) &&
-          <button className={styles.gold} aria-label="Catch the golden koi" onClick={e => {
+        {!unlocked && visitor &&
+          <button type="button" ref={goldButton} className={styles.gold} aria-label="Catch the golden koi"
+            disabled={busy || hidden || letter || passport}
+            onClick={e => {
               const box = e.currentTarget.getBoundingClientRect();
               if (active) sparkle({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
+              visit(null);
               discover("gold");
-            }}
-            style={food ? {
-              left: Math.max(20, Math.min(77, food.x / innerWidth * 100)) + "%",
-              top: Math.max(16, Math.min(83, food.y / innerHeight * 100)) + "%",
-            } : undefined}><i /></button>}
+            }}>
+            <Image src={goldArtFailed ? "/pond/koi.webp" : "/pond/gold.webp"} alt="" fill unoptimized
+              className={goldArtFailed ? styles.goldTint : undefined} onError={() => setGoldArtFailed(true)} />
+          </button>}
       </div>
       <Passport open={passport && !busy} toggle={toggle} />
       {letter && !busy && <Letter close={() => read(false)} />}
