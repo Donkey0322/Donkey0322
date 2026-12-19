@@ -113,7 +113,7 @@
   background: #b36427;
   border-radius: 45%;
   box-shadow: inset 2px 2px 2px #fadc95,1px 3px 2px #31210666;
-  animation: scatter 2.1s ease-out both;
+  animation: scatter 6s ease-out both;
 }
 .popUp em {
   position: absolute;
@@ -256,9 +256,9 @@
 @keyframes twinkle { to { transform: rotate(64deg) scale(1.8) } }
 @keyframes scatter {
   from { transform: translateY(-1px) scale(0) }
-  17% { transform: translateY(-40px) scale(1.25) }
-  80% { transform: translateY(-28px) scale(1) }
-  to { transform: translateY(-15px) scale(0) }
+  7% { transform: translateY(-33px) scale(1.1); opacity: 1 }
+  78% { transform: translateY(-30px) scale(0.9); opacity: 0.9 }
+  to { transform: translateY(-26px) scale(0.3); opacity: 0 }
 }
 @keyframes label-pop { from { scale: .2; rotate: -10deg } 70% { scale: 1.2 } }
 @keyframes unroll { from { opacity: 0; transform: scaleY(.65) rotate(-3deg) } }
