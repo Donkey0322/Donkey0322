@@ -1,6 +1,6 @@
 {
   "name": "next",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -21,9 +21,6 @@
   },
   "dependencies": {
     "@vercel/analytics": "^1.4.1",
-    "@vercel/functions": "^1.5.1",
-    "date-fns": "^4.1.0",
-    "date-fns-tz": "^3.2.0",
     "next": "^15.5.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
@@ -54,5 +51,5 @@
     "vitest": "^4.1.5"
   },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387",
-  "releaseSource": "35a48b2f3e5800201345ef61c793db2c607ece15"
+  "releaseSource": "2e932f0640126f7a4be083b32ec74810dbc5d881"
 }

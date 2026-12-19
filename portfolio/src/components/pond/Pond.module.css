@@ -5,7 +5,6 @@
   --tap-x: 50vw;
   --tap-y: 50vh;
   --label: clamp(24px, min(2.85vw, 4.4vh), 56px);
-  font-family: Georgia, "Times New Roman", serif;
   color: #302516;
   height: 100vh;
   height: 100dvh;
@@ -57,7 +56,7 @@
   pointer-events: none;
 }
 .pond header > * { pointer-events: auto }
-.pond h1 { font-size: clamp(22px, 2.15vw, 40px); letter-spacing: -.04em; font-weight: 500 }
+.pond h1 { font-size: clamp(22px, 2.15vw, 40px); font-family: var(--font-display); letter-spacing: -.025em; font-weight: 500 }
 .pond footer :is(a,button):hover, .pond h1 a:hover { color: var(--accent) }
 .pond footer {
   bottom: max(1.5%, env(safe-area-inset-bottom));
@@ -101,8 +100,7 @@
 [data-scene="cover"] .drift { opacity: .62 }
 [data-scene="cover"] .drift i { scale: .6 }
 .pond header nav, .pond[data-scene="cover"] footer {
-  font-family: "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
-  letter-spacing: .035em;
+  letter-spacing: .01em;
 }
 .pond header nav {
   font-size: clamp(14px, 1.36vw, 24px);
@@ -123,7 +121,7 @@
   bottom: max(1.5%, env(safe-area-inset-bottom));
   width: 44px;
   height: 46px;
-  font: 19px Georgia,serif;
+  font-size: 19px;
   color: #372f21;
   text-shadow: 0 0 7px #fff,0 0 10px #fff;
 }

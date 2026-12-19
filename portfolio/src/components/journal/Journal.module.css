@@ -68,10 +68,10 @@
   border-left: 1px solid #93582232;
 }
 .inkCopy { animation: turn .36s ease-out }
+.journal :is(h2,h3) { font-family: var(--font-display); font-weight: 500 }
 .journal h2 {
-  font-weight: 500;
   font-size: clamp(32px, 3.65vw, 55px);
-  letter-spacing: -.045em;
+  letter-spacing: -.025em;
   line-height: 1.1;
   margin: .3em 0 .55em;
   text-wrap: balance;
@@ -80,7 +80,7 @@
 .journal h3 { font-size: 1.35em; line-height: 1.15; margin: 1em 0 .3em }
 .journal p, .journal ul { margin: .75em 0 }
 .journal li { list-style: disc; margin: .4em 0 .4em 1.2em }
-.journal :is(small,.stack) { color: #6e4c37; font: 500 .78em/1.7 system-ui,sans-serif }
+.journal :is(small,.stack) { color: #6e4c37; font: 500 .78em/1.7 var(--font-copy) }
 .journal a, .inkLinks button, .journal summary {
   text-decoration: underline;
   text-decoration-color: #72583399;

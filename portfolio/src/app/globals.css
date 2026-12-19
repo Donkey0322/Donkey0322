@@ -44,6 +44,7 @@
 
   body {
     margin: 0;
+    font-family: var(--font-copy);
     min-height: 100vh;
     overflow-x: hidden;
     transition: background-color 600ms ease, color 600ms ease;
