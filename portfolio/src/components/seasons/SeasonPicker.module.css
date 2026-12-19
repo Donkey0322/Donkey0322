@@ -1,5 +1,5 @@
 [data-scene] :is(header,footer):has(.picker) { z-index: 6 }
-[data-scene] .picker { position: relative; pointer-events: auto; font: 500 clamp(15px,1.4vw,22px)/1.15 Georgia,serif; letter-spacing: 0 }
+[data-scene] .picker { position: relative; pointer-events: auto; font: 500 clamp(15px,1.4vw,22px)/1.15 var(--font-copy); letter-spacing: 0 }
 [data-scene] .picker button { width: auto; display: flex; align-items: center; gap: 9px; min-height: 46px; white-space: nowrap; justify-content: start }
 .picker button i { width: 1.7em; aspect-ratio: 1; background: center/contain no-repeat; filter: drop-shadow(0 1px 2px #41271022) }
 .picker button:hover i { rotate: -12deg; scale: 1.1 }

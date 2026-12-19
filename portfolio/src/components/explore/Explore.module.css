@@ -23,9 +23,11 @@
 }
 [data-scene][data-open] .objects { transform: scale(1.09); opacity: .46 }
 .brushed {
+  font-family: var(--font-display);
+  font-weight: 500;
   font-size: var(--label);
   line-height: 1.3;
-  letter-spacing: -.035em;
+  letter-spacing: -.025em;
   text-shadow: 0 0 8px #fff4dd, 0 0 16px #fff4dd;
 }
 .brushed:hover, .book:hover .brushed { color: var(--accent) }
@@ -97,7 +99,7 @@
   left: 50%;
   bottom: 3%;
   transform: translateX(-50%);
-  font: italic clamp(15px,1.45vw,24px) Georgia,serif;
+  font: italic clamp(15px,1.45vw,24px) var(--font-copy);
   text-shadow: 0 0 6px #fff, 0 0 10px #fffaee;
 }
 .feed span::before, .feed span::after { content: "✧"; display: inline-block; margin: 0 .45em; color: #865014 }
@@ -115,7 +117,7 @@
 }
 .popUp em {
   position: absolute;
-  font: italic clamp(14px,1.25vw,22px) Georgia,serif;
+  font: italic clamp(14px,1.25vw,22px) var(--font-copy);
   color: #4a3823;
   white-space: nowrap;
   padding: .45em .9em;
@@ -212,7 +214,7 @@
 .pondNote { width:min(420px,86vw); rotate:-3deg; overflow:visible; animation:unroll .36s }
 .pondNote div { padding:9%; background:linear-gradient(175deg,transparent 48%,#90653215 49.7%,#fff5 50%,transparent 56%) }
 .pondNote small { letter-spacing:.2em; text-transform:uppercase; color:var(--accent) }
-.pondNote p { margin:1em 0; font:italic 24px/1.4 "Bradley Hand",Georgia,serif }
+.pondNote p { margin:1em 0; font:italic 24px/1.4 "Bradley Hand",var(--font-copy) }
 .pondNote button { text-decoration:underline; text-underline-offset:4px; padding:10px }
 .gold { top:54%; left:41%; width:clamp(110px,14vw,235px); aspect-ratio:1.7; z-index:3; animation:swim-in 1.8s ease-out both; filter:drop-shadow(0 0 9px #fff59c) }
 .gold i { position:absolute; inset:-40% 0; background:url(/pond/gold.webp) center/contain no-repeat; pointer-events:none; animation:bob 3s ease-in-out infinite }
@@ -275,7 +277,7 @@
   left: 5%;
   padding: .42em .9em;
   transform: rotate(5deg);
-  font: 650 clamp(10px, min(1vw, 1.6vh), 17px)/1.2 system-ui, sans-serif;
+  font: 650 clamp(10px, min(1vw, 1.6vh), 17px)/1.2 var(--font-copy);
   color: #fff7de;
   letter-spacing: .035em;
   background: #983b26 url("/pond/paper.webp") center / 340px;

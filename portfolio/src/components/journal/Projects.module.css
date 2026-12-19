@@ -9,7 +9,7 @@
   letter-spacing: .055em;
   text-transform: uppercase;
 }
-.hint { font: 600 clamp(12px, 1.08vw, 16px)/1.3 system-ui, sans-serif; color: #75442a }
+.hint { font: 600 clamp(12px, 1.08vw, 16px)/1.3 var(--font-copy); color: #75442a }
 button.hint:enabled { text-decoration: underline; text-underline-offset: .25em }
 .frog, .city {
   position: absolute;
@@ -26,7 +26,7 @@ button.hint:enabled { text-decoration: underline; text-underline-offset: .25em }
   inset: auto 0 0;
   padding: 2em .3em .7em;
   background: linear-gradient(transparent, #1a110be6);
-  font: 600 clamp(14px, 1.3vw, 18px)/1.35 system-ui, sans-serif;
+  font: 600 clamp(14px, 1.3vw, 18px)/1.35 var(--font-copy);
   text-align: center;
   color: #fffae9;
   text-shadow: 0 1px 3px #20130c;

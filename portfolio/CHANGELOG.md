@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/Donkey0322/Donkey0322/compare/v2.0.2...v2.0.3) (2026-12-19)
+
+
+### Fixes
+
+* **portfolio:** keep standard analytics on Vercel Hobby ([#9](https://github.com/Donkey0322/Donkey0322/issues/9)) ([2fd4e20](https://github.com/Donkey0322/Donkey0322/commit/2fd4e20655cb90a9930be8bfb69713a81abccb93))
+
 ## [2.0.2](https://github.com/Donkey0322/Donkey0322/compare/v2.0.1...v2.0.2) (2026-12-18)
 
 
