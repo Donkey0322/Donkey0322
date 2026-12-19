@@ -3,7 +3,8 @@
   color: var(--ink);
   background: #fcf3df url("/pond/cover.jpg") center / cover;
   min-height: 100dvh;
-  font: 400 17px/1.5 Georgia,"Times New Roman",serif;
+  font-size: 17px;
+  line-height: 1.5;
   padding-bottom: 72px;
 }
 .resumeRoom::before {
@@ -43,14 +44,16 @@
 }
 .signatureSticker:hover { transform: translateY(-6%) rotate(7deg) scale(1.1) }
 .resumeRoom h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
   font-size: clamp(38px,4.35vw,65px);
-  letter-spacing: -.055em;
+  letter-spacing: -.025em;
   line-height: 1.16;
   margin: 0;
 }
 .resumeRoom h1 span {
   display: block;
-  font: 600 13px/2 system-ui,sans-serif;
+  font: 600 13px/2 var(--font-copy);
   text-transform: uppercase;
   color: #983c24;
   letter-spacing: .23em;

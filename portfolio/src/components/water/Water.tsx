@@ -230,7 +230,10 @@ export default function Water({ paused, cover, night }: { paused: boolean; cover
       stop?.();
       if (canvas) delete canvas.dataset.ready;
     }
-    void Promise.all([pond.decode(), koi.decode()]).then(start).catch(() => {
+    // Keep the HTML title visible until the canvas can paint with the same fonts.
+    const ready = [pond.decode(), koi.decode()];
+    if (cover) ready.push(document.fonts.ready.then(() => undefined));
+    void Promise.all(ready).then(start).catch(() => {
       // The painted CSS scene remains usable if image decoding fails.
     });
     canvas.addEventListener("webglcontextlost", lost);
