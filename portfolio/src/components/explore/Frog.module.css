@@ -9,6 +9,7 @@
   width: 32%;
   aspect-ratio: 2.02;
   padding-bottom: 3%;
+  font-family: var(--font-display);
   font-size: clamp(16px, min(1.9vw, 3vh), 40px);
   background: center / contain no-repeat;
   filter: drop-shadow(1px 5px 3px #383c2e6b);
@@ -39,7 +40,7 @@
 .frog .jump { animation: leap .65s both }
 .frog em {
   position: absolute;
-  font: italic clamp(14px,1.25vw,22px) Georgia,serif;
+  font: italic clamp(14px,1.25vw,22px) var(--font-copy);
   color: #4a3823;
   white-space: nowrap;
   padding: .45em .9em;

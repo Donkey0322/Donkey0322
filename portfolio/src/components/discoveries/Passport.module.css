@@ -17,8 +17,8 @@
 }
 .passport[open] { animation:unfold .48s both }
 .passport>div { padding:20px 4% 30px }
-.passport h2 { font:italic clamp(25px,3vw,40px) Georgia,serif; color:#863422; margin:5px auto .6em }
-.closePassport { top:6px; right:5px; width:44px; height:44px; font:32px/1 Georgia,serif }
+.passport h2 { font:500 clamp(25px,3vw,40px) var(--font-display); color:#863422; margin:5px auto .6em }
+.closePassport { top:6px; right:5px; width:44px; height:44px; font:32px/1 var(--font-copy) }
 .spread { grid-template-rows:repeat(3,1fr); grid-template-columns:1fr 1fr; grid-auto-flow:column; background:linear-gradient(90deg,transparent 46%,#65412319 49.9%,#fff5 50%,#7735120c 51%,transparent 54%); border-block:1px solid #af805744 }
 .imprint { gap:6%; padding:5% 6%; text-align:left }
 .imprint[data-earned=false] .seal, .collectedSeasons [data-earned=false] { filter:grayscale(1); opacity:.24 }
