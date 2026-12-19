@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.4](https://github.com/Donkey0322/Donkey0322/compare/v2.0.3...v2.0.4) (2026-12-19)
+
+
+### Fixes
+
+* **portfolio:** refine koi swimming and feeding ([#12](https://github.com/Donkey0322/Donkey0322/issues/12)) ([7099c45](https://github.com/Donkey0322/Donkey0322/commit/7099c4551ea767b3c057e47f06ea734cd310d0e9))
+
 ## [2.0.3](https://github.com/Donkey0322/Donkey0322/compare/v2.0.2...v2.0.3) (2026-12-19)
 
 
