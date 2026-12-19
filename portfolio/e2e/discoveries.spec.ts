@@ -126,8 +126,9 @@ test("a golden visitor brings moonlight with motion on", async ({ page }, info) 
   const feed = page.getByRole("button", { name: "Feed the koi" });
   for (let i=0; i<3; i++) await feed.click({position: {x:405,y:430}});
   const gold = page.getByRole("button", { name: "Catch the golden koi" });
-  await gold.focus();
   await expect(gold).toBeInViewport();
+  await expect(gold).toBeVisible();
+  await gold.focus();
   await page.screenshot({ path: info.outputPath("gold.png") });
   await gold.press("Enter");
   await expect(page.locator("[data-moonlight]")).toBeVisible();

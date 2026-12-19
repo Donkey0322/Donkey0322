@@ -201,14 +201,13 @@
 .feed { touch-action: none }
 [data-scene] .feed:focus-visible { outline-offset: -5px }
 .pondLife { --shore-x: 6%; --shore-y: 55%; --size: clamp(80px,10vw,175px) }
-.bottle, .gold {
+.bottle {
   position: absolute; background: center/contain no-repeat;
   filter: drop-shadow(1px 5px 3px #39201246);
 }
-.gold { left:var(--shore-x); top:var(--shore-y); translate:-50% -50% }
 .bottle { width:clamp(62px,7vw,130px); aspect-ratio:1; right:27%; bottom:9%; background-image:url(/pond/bottle.webp); animation:float-in 2.4s ease-out both }
-.bottle::after, .gold::after { position:absolute; content:"✦"; top:20%; left:36%; font-size:24px; color:white; text-shadow:0 0 6px #fac753; animation: sparkle 2s infinite }
-.bottle:is(:hover,:focus-visible), .gold:is(:hover,:focus-visible) { scale:1.1 }
+.bottle::after { position:absolute; content:"✦"; top:20%; left:36%; font-size:24px; color:white; text-shadow:0 0 6px #fac753; animation: sparkle 2s infinite }
+.bottle:is(:hover,:focus-visible) { scale:1.1 }
 .pondNote { color:#3e2919; background:var(--paper); box-shadow:0 16px 42px #17141744; padding:0; border:none }
 .pondNote::backdrop { background:#182f3754; backdrop-filter:blur(3px) }
 .pondNote { width:min(420px,86vw); rotate:-3deg; overflow:visible; animation:unroll .36s }
@@ -216,11 +215,36 @@
 .pondNote small { letter-spacing:.2em; text-transform:uppercase; color:var(--accent) }
 .pondNote p { margin:1em 0; font:italic 24px/1.4 "Bradley Hand",var(--font-copy) }
 .pondNote button { text-decoration:underline; text-underline-offset:4px; padding:10px }
-.gold { top:54%; left:41%; width:clamp(110px,14vw,235px); aspect-ratio:1.7; z-index:3; animation:swim-in 1.8s ease-out both; filter:drop-shadow(0 0 9px #fff59c) }
-.gold i { position:absolute; inset:-40% 0; background:url(/pond/gold.webp) center/contain no-repeat; pointer-events:none; animation:bob 3s ease-in-out infinite }
-.gold:hover { animation-play-state:paused }
-.gold:focus-visible, .gold:focus-visible i { animation:none }
-.gold::after { color:#fffcce; top:10%; left:61% }
+.gold {
+  position: absolute;
+  left: 42%;
+  top: 48%;
+  width: clamp(100px, 18vmin, 185px);
+  height: max(44px, 8vmin);
+  translate: -50% -50%;
+  z-index: 3;
+  border-radius: 50%;
+}
+.gold img {
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 0 7px #ffc051bb) drop-shadow(0 0 12px #f7bc4870);
+}
+.gold .goldTint { filter: sepia(1) saturate(2.2) drop-shadow(0 0 9px #ffc051bb) }
+.gold:focus-visible { outline: 2px solid #915b18; outline-offset: 4px }
+.gold:disabled { pointer-events: none }
+[data-scene]:has(canvas[data-gold-ready]) .gold {
+  left: var(--fish-x, 42%);
+  top: var(--fish-y, 48%);
+  width: var(--fish-length, 100px);
+  height: max(44px, calc(var(--fish-length, 100px) * .42));
+  rotate: var(--fish-angle, 0rad);
+}
+[data-scene]:has(canvas[data-gold-ready]) .gold img { display: none }
+[data-scene]:has(canvas[data-gold-ready]) .gold:not([data-in-water]) { visibility: hidden }
+@media (max-aspect-ratio: 1/1) {
+  .gold { left: 54%; top: 42% }
+}
 [data-scene][data-night=true] .feed span::before, [data-scene][data-night=true] .feed span::after { color:#ffda89 }
 [data-scene][data-night=true] .prints .brushed, [data-scene][data-night=true] .feed span, [data-scene][data-night=true] .feed span::before, [data-scene][data-night=true] .feed span::after {
   color:#fff4cf; text-shadow:0 1px 5px #0f172e,0 0 12px #061735;
@@ -264,7 +288,6 @@
 @keyframes unroll { from { opacity: 0; transform: scaleY(.65) rotate(-3deg) } }
 @keyframes float-in { from { transform:translate(65%,150%) rotate(80deg) } 65% { transform:translate(-8%,0) rotate(-12deg) } }
 @keyframes sparkle { 50% { scale:.05; rotate:80deg } }
-@keyframes swim-in { from { transform:translate(-105vw,-8vh) rotate(-9deg) } 65% { transform:translate(-13vw,3vh) rotate(12deg) } }
 @keyframes dusk { from { opacity:0 } }
 @keyframes sway { from { rotate:-7deg } to { rotate:8deg } }
 @keyframes fireflies { from { opacity:0 } 60% { opacity:1 } to { transform: translate(35px,-38px); opacity:.15 } }

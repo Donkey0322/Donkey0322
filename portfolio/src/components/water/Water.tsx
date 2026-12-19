@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type RefObject, useEffect, useRef } from "react";
 
-import { createKoiMotion } from "@/components/water/koiMotion";
+import { createGoldKoi, type GoldInteraction } from "@/components/water/goldKoi";
+import { createKoiMotion, createMoonKoi } from "@/components/water/koiMotion";
 import { renderer } from "@/components/water/renderer";
 import { Waves } from "@/components/water/waves";
 
@@ -30,11 +31,15 @@ function lettering(view: HTMLCanvasElement) {
   return title;
 }
 
-function animate(canvas: HTMLCanvasElement, gpu: NonNullable<ReturnType<typeof renderer>>, cover: boolean) {
+function animate(
+  canvas: HTMLCanvasElement, gpu: NonNullable<ReturnType<typeof renderer>>, cover: boolean,
+  gold: RefObject<GoldInteraction | null>, accents: { gold: boolean; ink: boolean },
+) {
   const koi = createKoiMotion(cover, canvas.clientHeight > canvas.clientWidth);
   const { poses, beats } = koi;
+  const ink = cover ? undefined : createMoonKoi();
   let grid: Waves | null = null;
-  let sx = 1, sy = 1;
+  let sx = 1, sy = 1, unit = 1;
   let time = 0, wake = 0, accumulator = 0;
   let last = performance.now();
   let pending: Point | null = null;
@@ -62,8 +67,34 @@ function animate(canvas: HTMLCanvasElement, gpu: NonNullable<ReturnType<typeof r
     if (grid) updateWater(dt, grid);
     const targetLight = canvas.dataset.night === "true" ? 1 : 0;
     moon += (targetLight - moon) * Math.min(1, dt * 3);
-    gpu.draw(grid, poses, beats, moon);
+    if (moon > 0.01) ink?.step(dt, sx, sy, moon);
+    gpu.draw(grid, poses, beats, moon, time, updateGold(dt), accents.ink ? ink : undefined);
     frameId = requestAnimationFrame(frame);
+  }
+
+  function updateGold(dt: number) {
+    const interaction = gold.current;
+    if (cover || !accents.gold) return;
+    if (!canvas.hasAttribute("data-gold-ready")) {
+      // Keep a keyboard-focused fallback stable until the user leaves it.
+      const button = interaction?.button;
+      if (button && button === document.activeElement && button.matches(":focus-visible")) return;
+      canvas.dataset.goldReady = "true";
+    }
+    if (!interaction) return;
+    const { visit, button, canSwim } = interaction;
+    const swimmer = visit.swimmer ??= createGoldKoi(sx, sy);
+    // Give keyboard users time to activate the moving button.
+    const focused = button === document.activeElement && button.matches(":focus-visible");
+    if (canSwim && !focused) swimmer.step(dt, sx, sy, visit.food);
+    const [x, y, angle, length] = swimmer.pose;
+    button.style.setProperty("--fish-x", x * 100 + "%");
+    button.style.setProperty("--fish-y", y * 100 + "%");
+    button.style.setProperty("--fish-angle", angle + "rad");
+    button.style.setProperty("--fish-length", length * unit + "px");
+    // Hide the hit area while the fish is still entering or mostly out of view.
+    button.toggleAttribute("data-in-water", x > 0.065 && x < 0.935 && y > 0.10 && y < 0.90);
+    return swimmer;
   }
 
   function updateWater(dt: number, grid: Waves) {
@@ -98,7 +129,7 @@ function animate(canvas: HTMLCanvasElement, gpu: NonNullable<ReturnType<typeof r
     const factor = Math.min(devicePixelRatio, 2, 2000 / Math.max(w, h));
     canvas.width = Math.round(w * factor);
     canvas.height = Math.round(h * factor);
-    const unit = Math.min(Math.max(w, h), Math.min(w, h) * 1.85);
+    unit = Math.min(Math.max(w, h), Math.min(w, h) * 1.85);
     sx = w / unit;
     sy = h / unit;
     grid = cover ? new Waves(w / h) : null;
@@ -153,7 +184,9 @@ function animate(canvas: HTMLCanvasElement, gpu: NonNullable<ReturnType<typeof r
   };
 }
 
-export default function Water({ paused, cover, night }: { paused: boolean; cover: boolean; night: boolean }) {
+export default function Water({ paused, cover, night, gold }: {
+  paused: boolean; cover: boolean; night: boolean; gold: RefObject<GoldInteraction | null>;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -163,19 +196,38 @@ export default function Water({ paused, cover, night }: { paused: boolean; cover
     let disposed = false;
     let stop: (() => void) | undefined;
     const pond = new Image(), koi = new Image();
+    const accents = cover ? [] : (["gold", "ink"] as const).map(kind => {
+      const sprite = new Image();
+      sprite.src = `/pond/${kind}.webp`;
+      return { kind, image: sprite.decode().then(() => sprite, () => null) };
+    });
+    let currentGPU: ReturnType<typeof renderer>;
     pond.src = cover ? "/pond/cover.jpg" : "/pond/pond.webp";
     koi.src = "/pond/koi.webp";
     function start() {
       if (disposed || !gl || !canvas || gl.isContextLost()) return;
       const gpu = renderer(gl, pond, koi, cover);
       if (!gpu) return;
-      stop = animate(canvas, gpu, cover);
+      currentGPU = gpu;
+      const ready = { gold: false, ink: false };
+      stop = animate(canvas, gpu, cover, gold, ready);
       canvas.dataset.ready = "true";
+      for (const accent of accents) {
+        void accent.image.then(image => {
+          if (!image || disposed || currentGPU !== gpu || gl.isContextLost()) return;
+          gpu.loadAccent(accent.kind, image);
+          ready[accent.kind] = true;
+        });
+      }
     }
     function lost(event: Event) {
       event.preventDefault();
       stop?.();
-      if (canvas) delete canvas.dataset.ready;
+      currentGPU = undefined;
+      if (canvas) {
+        delete canvas.dataset.ready;
+        delete canvas.dataset.goldReady;
+      }
     }
     // Keep the HTML title visible until the canvas can paint with the same fonts.
     const ready = [pond.decode(), koi.decode()];
@@ -189,14 +241,16 @@ export default function Water({ paused, cover, night }: { paused: boolean; cover
       disposed = true;
       stop?.();
       delete canvas.dataset.ready;
+      delete canvas.dataset.goldReady;
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.removeEventListener("webglcontextrestored", start);
     };
-  }, [paused, cover]);
+  }, [paused, cover, gold]);
 
   return (
     <div data-water="" className={styles.water} aria-hidden="true">
       <i /><i /><i />
+      {night && <i className={styles.inkKoi} data-ink-koi="" />}
       <canvas ref={ref} data-night={night} />
     </div>
   );
