@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
+import { createKoiMotion } from "@/components/water/koiMotion";
 import { renderer } from "@/components/water/renderer";
 import { Waves } from "@/components/water/waves";
 
@@ -30,87 +31,34 @@ function lettering(view: HTMLCanvasElement) {
 }
 
 function animate(canvas: HTMLCanvasElement, gpu: NonNullable<ReturnType<typeof renderer>>, cover: boolean) {
-  const fish = [
-    { x: 0.60, y: 0.16, angle: 2.9, length: 0.19, speed: 0.052, alpha: 0.82 },
-    { x: 0.88, y: 0.80, angle: 2.65, length: 0.21, speed: 0.063, alpha: 0.9 },
-    { x: 0.34, y: 0.57, angle: -1, length: 0.245, speed: 0.056, alpha: 0.98 },
-  ].map((f, i) => ({ ...f, heading: f.angle, phase: i * 2.5, seed: i * 3.1 + 0.3 }));
-  if (cover) {
-    const portrait = canvas.clientHeight > canvas.clientWidth;
-    const start = [
-      { x: portrait ? .27 : .15, y: portrait ? .31 : .49, angle: -1.32, length: .29 },
-      { x: .8, y: .8, angle: 2.65, length: .32 },
-      { x: .66, y: .22, angle: 3.48, length: .17 },
-    ];
-    fish.forEach((f, i) => Object.assign(f, start[i], { heading: start[i].angle }));
-  }
-  const poses = new Float32Array(12);
-  const beats = new Float32Array(9);
+  const koi = createKoiMotion(cover, canvas.clientHeight > canvas.clientWidth);
+  const { poses, beats } = koi;
   let grid: Waves | null = null;
   let sx = 1, sy = 1;
   let time = 0, wake = 0, accumulator = 0;
   let last = performance.now();
-  let target: Point | null = null;
-  let attraction = 0;
   let pending: Point | null = null;
   let trail: Point | null = null;
   let frameId = 0;
   let moon = canvas.dataset.night === "true" ? 1 : 0;
   const drops: (Point & { at: number })[] = [];
 
-  function swim(dt: number) {
-    time += dt;
-    attraction = Math.max(0, attraction - dt);
-    wake -= dt;
-    fish.forEach((f, i) => {
-      const t = time + f.seed;
-      let heading = f.heading + 0.63 * Math.sin(t * 0.43) + 0.48 * Math.sin(time * 0.17 + f.seed * 2);
-      let speed = 0.9 + 0.25 * Math.sin(t * 0.8) + Math.max(0, Math.sin(t * 0.57)) ** 8;
-      // One fish loops back through open water while the others can leave the pond.
-      if (i === 2 && cover) {
-        // Let one of the koi circle the name even when both larger fish leave.
-        const x = 0.5 + 0.33 * Math.cos(time * 0.21 + 1.05);
-        const y = 0.5 - 0.3 * Math.sin(time * 0.21 + 1.05);
-        heading = Math.atan2((y - f.y) * sy, (x - f.x) * sx);
-      } else if (i === 2) {
-        const narrow = sx < 1;
-        const x = narrow ? 0.47 + 0.30 * Math.sin(time * 0.28) : 0.46 + 0.11 * Math.sin(time * 0.43);
-        const y = narrow ? 0.36 + 0.08 * Math.sin(time * 0.42) : 0.43 + 0.24 * Math.sin(time * 0.34);
-        heading = Math.atan2((y - f.y) * sy, (x - f.x) * sx);
-      }
-      if (target && attraction > 0) {
-        const dx = (target.x - f.x) * sx;
-        const dy = (target.y - f.y) * sy;
-        if (Math.hypot(dx, dy) > f.length * 0.55) {
-          heading = Math.atan2(dy, dx);
-          speed += attraction * 0.65;
-        }
-      }
-      const delta = heading - f.angle;
-      const turn = Math.atan2(Math.sin(delta), Math.cos(delta)) * 2.2;
-      f.angle += turn * dt;
-      f.phase += dt * (4.3 + speed * 2.5);
-      const vx = Math.cos(f.angle) / sx;
-      const vy = Math.sin(f.angle) / sy;
-      f.x += vx * f.speed * speed * dt;
-      f.y += vy * f.speed * speed * dt;
-      // The full tail must clear the frame before the fish re-enters.
-      const mx = f.length * 0.6 / sx, my = f.length * 0.6 / sy;
-      if (f.x > 1 + mx) f.x = -mx;
-      if (f.x < -mx) f.x = 1 + mx;
-      if (f.y > 1 + my) f.y = -my;
-      if (f.y < -my) f.y = 1 + my;
-      if (wake <= 0) grid?.drop(f.x - vx * f.length * 0.35, f.y - vy * f.length * 0.35, 0.065);
-      poses.set([f.x, f.y, f.angle, f.length], i * 4);
-      beats.set([f.phase, turn, f.alpha], i * 3);
-    });
-    if (wake <= 0) wake = 0.18;
-  }
-
   function frame(now: number) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    swim(dt);
+    time += dt;
+    koi.step(dt, sx, sy);
+    wake -= dt;
+    if (grid && wake <= 0) {
+      for (let i = 0; i < poses.length; i += 4) {
+        const x = poses[i], y = poses[i + 1], angle = poses[i + 2], length = poses[i + 3];
+        if (x >= 0 && x <= 1 && y >= 0 && y <= 1) {
+          grid.drop(x - Math.cos(angle) * length * 0.35 / sx,
+            y - Math.sin(angle) * length * 0.35 / sy, 0.065);
+        }
+      }
+      wake = 0.18;
+    }
     if (grid) updateWater(dt, grid);
     const targetLight = canvas.dataset.night === "true" ? 1 : 0;
     moon += (targetLight - moon) * Math.min(1, dt * 3);
@@ -171,17 +119,16 @@ function animate(canvas: HTMLCanvasElement, gpu: NonNullable<ReturnType<typeof r
     const p = point(event);
     if (!cover) return;
     if (event.target instanceof Element && event.target.closest("[data-enter]")) {
-      target = p;
-      attraction = 3;
+      koi.attract(p, 3);
     }
     for (const delay of [0, 0.16, 0.34]) drops.push({ ...p, at: time + delay });
   }
 
   function feed(event: MouseEvent) {
     if (!(event.target instanceof Element) || !event.target.closest("[data-feed]")) return;
-    target = event.detail ? { x: event.clientX / canvas.clientWidth, y: event.clientY / canvas.clientHeight }
+    const point = event.detail ? { x: event.clientX / canvas.clientWidth, y: event.clientY / canvas.clientHeight }
       : { x: 0.42, y: 0.54 };
-    attraction = 4;
+    koi.attract(point);
   }
 
   const observer = new ResizeObserver(resize);

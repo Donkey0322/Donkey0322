@@ -18,7 +18,7 @@ uniform sampler2D waves, lettering;
 uniform float moon;
 uniform vec2 scale;
 uniform vec4 poses[3]; // center (water coordinates), heading, body length
-uniform vec3 motion[3]; // tail beat, turning rate, opacity
+uniform vec3 motion[3]; // tail beat, signed bend, opacity
 
 vec3 swim(vec3 water, vec2 p, vec4 pose, vec3 move) {
   vec2 axis = vec2(cos(pose.z), sin(pose.z));
@@ -26,9 +26,10 @@ vec3 swim(vec3 water, vec2 p, vec4 pose, vec3 move) {
   if (dot(local, local) > .34) return water;
   vec2 st = vec2(dot(local, axis), dot(local, vec2(-axis.y, axis.x)));
   float u = st.x + .5;
-  float tail = pow(clamp(1. - u, 0., 1.), 2.1);
-  st.y -= tail * (sin(move.x - u * 5.5) * .072 + clamp(move.y, -1., 1.) * .075);
-  st.y *= 1.5 + .05 * sin(move.x * .8 + u * 12.);
+  float tail = clamp((.83 - u) / .83, 0., 1.);
+  // Keep the head steady while the bend travels back through the body.
+  st.y -= tail * tail * (sin(move.x + u * 6.) * .092 + move.y * .11);
+  st.y *= 1.5;
   st += .5;
   vec4 pigment = texture2D(koi, st);
   float shade = texture2D(koi, st - vec2(.014, .085)).a;
