@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/Donkey0322/Donkey0322/compare/v2.1.0...v2.2.0) (2026-12-20)
+
+
+### Features
+
+* **portfolio:** reflect the moon across the night pond ([#16](https://github.com/Donkey0322/Donkey0322/issues/16)) ([4004544](https://github.com/Donkey0322/Donkey0322/commit/4004544b4b3db5989f2f0cb37e111c663968a5f2))
+
 ## [2.1.0](https://github.com/Donkey0322/Donkey0322/compare/v2.0.4...v2.1.0) (2026-12-19)
 
 
