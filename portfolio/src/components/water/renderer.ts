@@ -55,16 +55,22 @@ vec3 reflectMoon(vec3 water, vec2 p, float light) {
   float y = local.y + .004 * sin(local.x * 38. + t * .8);
   float drift = .010 * sin(y * 78. - t * .9) + .005 * sin(y * 150. + t * 1.2);
   float x = local.x + drift;
-  float core = 1. - smoothstep(.22, 1.12, length(vec2(x / .052, y / .041)));
+  vec2 disk = vec2(x / .058, y / .053);
+  float core = 1. - smoothstep(.73, 1.04, length(disk));
+  // Broad lunar maria stay visible between the moving ribbons of light.
+  float westernSea = 1. - smoothstep(.34, 1., length((disk + vec2(.27,.20)) * vec2(2.4,3.4)));
+  float easternSea = 1. - smoothstep(.25, 1., length((disk - vec2(.22,-.34)) * vec2(3.,4.1)));
+  float surfaceTone = 1. - .39 * max(westernSea, easternSea);
   float wash = 1. - smoothstep(.03, 1., length(vec2(local.x / .17, (local.y - .035) / .15)));
   float bands = .5 + .5 * sin(330. * y - t * 1.9 + .75 * sin(x * 31. + t));
-  bands *= bands * bands;
+  float ribbons = bands * bands * bands;
   float width = .066 + .042 * smoothstep(-.05,.12,y) + .018 * sin(150. * y + t * 1.6);
   float streaks = (1. - smoothstep(.20,1.,abs(x) / width))
-                * (1. - smoothstep(.016,.142,abs(y - .026))) * bands;
+                * (1. - smoothstep(.025,.142,abs(y - .034))) * ribbons;
   float gaps = .63 + .37 * sin(x * 62. + y * 75. + t * 1.3);
-  float reflection = .12 * wash + core * (.13 + .36 * bands) + .42 * streaks * gaps;
-  return mix(water, vec3(1.,.88,.65), light * min(reflection,.72));
+  float diskLight = core * surfaceTone * (.42 + .34 * bands);
+  float reflection = .10 * wash + diskLight + .31 * streaks * gaps * (1. - core);
+  return mix(water, vec3(1.,.89,.67), light * min(reflection,.82));
 }
 
 float glint(vec2 local, vec2 position, float phase) {

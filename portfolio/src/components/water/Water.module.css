@@ -49,6 +49,20 @@
   mask: radial-gradient(ellipse 35% 30% at 51% 40%, black, #0005 58%, transparent 98%),
         radial-gradient(ellipse 45% 46% at 49% 50%, #0007, transparent 95%);
 }
+.moonReflection::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 53%;
+  aspect-ratio: 1.08;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse at 35% 44%, #8d825474 0, transparent 35%),
+              radial-gradient(ellipse at 64% 30%, #a2935f81 0, transparent 26%),
+              radial-gradient(ellipse, #fff2c7d9 42%, #eed6a390 61%, transparent 73%);
+  mask-image: repeating-linear-gradient(177deg, #0009 0 4%, #000 6% 15%, #0008 19%);
+  border-radius: 50%;
+}
 .water:has(canvas[data-ready]) .moonReflection { display: none }
 @media (max-aspect-ratio: 1/1) {
   .moonReflection { left: 76%; top: 30.5%; width: 39vw }
