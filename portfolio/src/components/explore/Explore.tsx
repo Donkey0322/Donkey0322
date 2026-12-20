@@ -121,7 +121,16 @@ export default function Explore({ paused, busy, gold }: {
             left: (i * 43 % 96) + "%", top: (i * i * 7.6 % 96) + "%", animationDelay: -i * .9 + "s" }} />)}
         </div> : <SeasonPlay active={active} />}
         {(bottle || paused) && <button className={styles.bottle} aria-label="Read the message in a bottle"
-          onClick={() => { drift(true); discover("bottle"); read(true); }} />}
+          onClick={event => {
+            event.currentTarget.focus({ preventScroll: true });
+            drift(true);
+            discover("bottle");
+            read(true);
+          }}>
+          <span className={styles.bottleWake} aria-hidden="true"><i /><i /></span>
+          <span className={styles.bottleReflection} aria-hidden="true" />
+          <span className={styles.bottleGlass} aria-hidden="true" />
+        </button>}
         {!unlocked && visitor &&
           <button type="button" ref={goldButton} className={styles.gold} aria-label="Catch the golden koi"
             disabled={busy || hidden || letter || passport}

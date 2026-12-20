@@ -4,6 +4,7 @@ import Script from "next/script";
 
 import type { Metadata, Viewport } from "next";
 
+import { CurtainNavigation } from "@/components/navigation/CurtainLink";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/script";
 import { SeasonProvider } from "@/providers/season";
 
@@ -100,7 +101,7 @@ export default function RootLayout({
     <html lang="en" className={`${fraunces.variable} ${sourceSans.variable}`} suppressHydrationWarning>
       <head>
         {/* Sets the season palette before paint to avoid a palette flash on
-            first load when the user has previously chosen a non-default season. */}
+            first load based on the visitor’s date or saved choice. */}
         <Script
           id="season-boot"
           strategy="beforeInteractive"
@@ -108,7 +109,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <SeasonProvider>{children}</SeasonProvider>
+        <SeasonProvider><CurtainNavigation>{children}</CurtainNavigation></SeasonProvider>
         <Analytics />
       </body>
     </html>
