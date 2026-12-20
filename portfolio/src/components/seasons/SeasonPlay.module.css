@@ -1,47 +1,284 @@
-.play, .dragonfly {
-  position: absolute; background: center/contain no-repeat;
+/* These panels are crops of fixed terrain, with their right and bottom edges offscreen. */
+.shore {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: min(37vw, 49vh, 500px);
+  aspect-ratio: 1.5;
+  pointer-events: none;
+}
+.shoreBank, .shoreGround {
+  position: absolute;
+  inset: 0;
+}
+.shoreBank {
+  background: var(--bank-art) center / 100% 100% no-repeat;
+  filter: drop-shadow(-1px -1px 1px var(--wet-edge))
+    drop-shadow(-4px -3px 4px var(--shallow-water));
+}
+/* The dry-ground shape blocks the pool's feed button. Branches and leaves can overhang water. */
+.shoreGround {
+  clip-path: var(--dry-ground);
+  pointer-events: auto;
+}
+.hotspot {
+  position: absolute;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 48%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.hotspot:focus-visible { outline: 2px dashed #70583ecc; outline-offset: 3px }
+.spring {
+  --bank-art: url("/pond/spring-bank.webp");
+  --wet-edge: #625a4270;
+  --shallow-water: #64846952;
+  --dry-ground: polygon(100% 54%, 85% 61%, 70% 70%, 54% 81%, 46% 87%, 42% 94%, 43% 100%, 100% 100%);
+}
+.blossomHotspot { left: 18%; top: 40%; width: 41%; height: 24%; transform: rotate(-19deg) }
+.petals, .petals i, .springRing { position: absolute }
+.petals { inset: 0; pointer-events: none }
+.petals i {
+  width: 3.1%;
+  height: 5.2%;
+  background: linear-gradient(150deg, #fff2e5, #e77f98);
+  border-radius: 91% 12% 60% 38%;
+  opacity: 0;
+  animation: petal-drop 2.8s ease-out both;
+}
+.springRing {
+  left: 16%;
+  top: 82%;
+  width: 24%;
+  aspect-ratio: 3;
+  border: 1px solid #fff7dddd;
+  border-radius: 50%;
+  opacity: 0;
+  animation: water-ring 1.9s 1.18s ease-out both;
+}
+.summer {
+  width: min(35vw, 48vh, 490px);
+  --bank-art: url("/pond/summer-bank.webp");
+  --wet-edge: #54644066;
+  --shallow-water: #59885b43;
+  --dry-ground: polygon(100% 29%, 92% 46%, 91% 68%, 86% 81%, 78% 90%, 67% 100%, 100% 100%);
+}
+.lotusPad {
+  position: absolute;
+  left: 19%;
+  top: 57%;
+  width: 45%;
+  height: 36%;
+  background: url("/pond/summer-pad.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(2px 3px 4px #47664262);
+  transform-origin: right center;
+}
+.summer[data-landed=true] .lotusPad { animation: pad-dip .72s ease-out both }
+.lotusHotspot { left: 24%; top: 60%; width: 37%; height: 31% }
+.dragonfly {
+  position: absolute;
+  left: 40%;
+  top: 73%;
+  width: clamp(27px, 16%, 70px);
+  aspect-ratio: 1;
+  background: url("/pond/dragonfly.webp") center / contain no-repeat;
+  translate: -50% -50%;
+  transform: translate(35%, -75%) rotate(25deg);
+  transition: left .82s, top .82s, transform .74s;
   filter: drop-shadow(1px 5px 3px #39201246);
+  animation: hover-bug 2.1s infinite ease-in-out;
 }
-.play, .dragonfly { left:var(--shore-x); top:var(--shore-y); translate:-50% -50% }
-.play { width:var(--size); aspect-ratio:1; transition:scale .3s }
-.play:hover { scale:1.05 }
-.branch span, .shaking i { position:absolute; display:block }
-.branch span { inset:0; background:url(/pond/branch.webp) center/contain no-repeat; transform-origin:left; scale:1.26 }
-.shaking { animation:shake .55s }
-.shaking i { width:12%; height:8%; border-radius:98% 6% 82% 23%; background:linear-gradient(135deg,#fff6ee,#f3959b); animation: shower 3s ease-out both; pointer-events:none }
-.pad { background-image:url(/pond/pad.webp); width:calc(var(--size)*.77); rotate:19deg }
-.pad::after { content:""; position:absolute; inset:50% 48% -12% -10%; background:url(/pond/summer.webp) center/contain no-repeat; rotate:-28deg }
-.dragonfly { width:clamp(50px,5.5vw,92px); aspect-ratio:1;
-  background-image:url(/pond/dragonfly.webp); rotate:33deg;
-  transition: left .84s,top .84s,transform .75s; animation: hover-bug 2.1s infinite ease-in-out;
-  transform: translate(45%,-110%); z-index: 1;
+.dragonfly[style] { transform: rotate(15deg) }
+.summer[data-landed=true] .dragonfly { transform: rotate(-15deg); animation: none }
+.lotusRoot {
+  position: absolute;
+  left: 65%;
+  top: 79%;
+  width: 18%;
+  aspect-ratio: 1.68;
+  rotate: -13deg;
+  background: url("/pond/shore-root.webp") center / contain no-repeat;
+  filter: blur(.4px) saturate(.64);
+  opacity: .32;
+  transition: opacity .65s;
 }
-.dragonfly[style] { transform:none }
-.dragonfly[data-landed=true] { transform:none; animation:none; rotate:-15deg }
-.leaves { width:max(116px,var(--size)) }
-.maple, .fan { position:absolute; background:center/contain no-repeat; pointer-events:auto }
-[data-scene] .maple { width:40%; aspect-ratio:1; background-image:url(/pond/autumn.webp); touch-action:none; cursor:grab; transition:left .4s,top .4s,rotate .4s }
-.leaf0 { left:2%; top:43%; rotate:-50deg }
-.leaf1 { left:26%; top:0 }
-.leaf2 { left:64%; top:38%; rotate:59deg }
-.maple[data-fit=true] { left:30%; top:28%; pointer-events:none; transform-origin:50% 94% }
-.fan { background-image:url(/pond/fan.webp); animation:unroll .45s }
-.fan ~ .maple { display:none }
-[data-scene] .ice button:first-child { position:absolute; width:100%; top:15%; left:0; touch-action:none; border-radius:60% 44% 54% 36%; overflow:hidden; background:#80a9b9 url(/pond/koi.webp) center/contain no-repeat; border:2px solid white; cursor:crosshair }
-.ice canvas { width:100%; display:block }
-.ice button:last-child { position:absolute; width:44px; aspect-ratio:1; bottom:-11%; right:0; background:url(/pond/winter.webp) center/78% no-repeat; filter:drop-shadow(0 0 2px white) }
-@media (max-aspect-ratio:1/1) {
-  .branch { scale:-1 1 }
-  .branch:hover { scale:-1.05 1.05 }
-  .dragonfly:not([style])[data-landed=false] { transform:translate(-10%,-70%) }
+.summer[data-landed=true] .lotusRoot { opacity: .55 }
+.lotusRing {
+  position: absolute;
+  left: 17%;
+  top: 70%;
+  width: 50%;
+  aspect-ratio: 2.75;
+  border: 1px solid #fff8d9;
+  border-radius: 50%;
+  opacity: 0;
+  animation: water-ring 1.45s .22s ease-out both;
 }
-[data-scene][data-paused=true] .shaking i { margin-top:30% }
-@keyframes unroll { from { opacity: 0; transform: scaleY(.65) rotate(-3deg) } }
-@keyframes shake { 30% { rotate:-9deg } 65% { rotate:6deg } }
-@keyframes shower {
-  from { opacity:0 } 10% { opacity:1 }
-  45% { transform: translate(6vw,9vh) rotate(240deg) }
-  75%,95% { opacity: .9; transform: translate(3vw,14vh) rotate(380deg) }
-  to { transform:translate(4vw,14vh) rotate(400deg); opacity:0 }
+
+/* The painted bank bleeds through the right and bottom of the viewport. */
+.autumn {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: min(39vw, 53vh, 530px);
+  aspect-ratio: 1.5;
+  pointer-events: none;
 }
-@keyframes hover-bug { 50% { scale:.88 1; margin-top:-6px; rotate:12deg } }
+.autumnBank, .autumnWaterline, .autumnGround {
+  position: absolute;
+  inset: 0;
+}
+.autumnBank {
+  background: url("/pond/autumn-bank.webp") center / 100% 100% no-repeat;
+  filter: drop-shadow(-1px -1px 1px #65543861)
+    drop-shadow(-4px -3px 3px #8d8a514f) drop-shadow(-9px -7px 7px #77816446);
+}
+.autumnWaterline i {
+  position: absolute;
+  width: 23%;
+  height: 9%;
+  border-top: 1px solid #fff7dc;
+  border-radius: 50%;
+  opacity: .48;
+}
+.autumnWaterline i:first-child { left: 3%; top: 89%; rotate: -14deg }
+.autumnWaterline i:last-child { left: 21%; top: 71%; width: 18%; rotate: -33deg }
+
+/* Feeding still works in the adjacent water and stops at the dry bank. */
+.autumnGround {
+  clip-path: polygon(100% 22%, 84% 31%, 77% 42%, 67% 47%, 58% 57%, 46% 67%, 34% 75%, 24% 81%, 15% 88%, 13% 91%, 22% 96%, 18% 100%, 100% 100%);
+  pointer-events: auto;
+}
+.autumnClearing {
+  position: absolute;
+  left: 65.7%;
+  top: 55.8%;
+  width: 36%;
+  aspect-ratio: 1.56;
+  translate: -50% -50%;
+}
+.hedgehog, .autumnLeaves, .autumnBrush { position: absolute }
+.hedgehog {
+  inset: 8% 18% 6%;
+  background: url("/pond/autumn-hedgehog.webp") center bottom / contain no-repeat;
+  filter: drop-shadow(1px 3px 2px #381d0a8c);
+  opacity: 0;
+  transform: translateY(8%);
+  transition: opacity .24s, transform .38s ease-out;
+}
+.autumn[data-revealed=true] .hedgehog { opacity: 1; transform: none }
+.autumnLeaves {
+  inset: 0;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 2px 1px #68432255);
+  transition: transform .54s ease-out, opacity .44s;
+}
+.leavesTop {
+  z-index: 2;
+  background-image: url("/pond/autumn-leaves-top.webp");
+  transform: translate(2%, -10%) rotate(-6deg);
+  --brushed: translate(37%, -30%) rotate(26deg) scale(.55);
+}
+.leavesMiddle {
+  z-index: 1;
+  background-image: url("/pond/autumn-leaves-middle.webp");
+  transform: translate(-10%, 9%) rotate(-11deg) scale(.88);
+  --brushed: translate(-33%, 35%) rotate(-23deg) scale(.63);
+}
+.leavesBottom {
+  background-image: url("/pond/autumn-leaves-bottom.webp");
+  transform: translate(9%, 8%) rotate(6deg) scale(.9);
+  --brushed: translate(35%, 37%) rotate(18deg) scale(.62);
+}
+.autumnLeaves[data-cleared=true] { transform: var(--brushed); opacity: 0 }
+.autumnBrush {
+  z-index: 3;
+  inset: 6% 10%;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.autumnBrush:hover { box-shadow: inset 0 0 12px #ffffd527 }
+[data-scene][data-paused=true] .autumnClearing * { transition: none }
+@media (max-aspect-ratio: 1/1) {
+  .autumn { width: min(67vw, 35vh) }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .autumn { width: 50vh }
+}
+
+.winter {
+  --bank-art: url("/pond/winter-bank.webp");
+  --wet-edge: #59738b66;
+  --shallow-water: #b1daeb62;
+  --dry-ground: polygon(100% 19%, 82% 26%, 68% 34%, 54% 39%, 42% 49%, 31% 56%, 20% 66%, 12% 74%, 0 90%, 0 100%, 100% 100%);
+}
+.snowClearing {
+  position: absolute;
+  left: 66%;
+  top: 48%;
+  width: 39%;
+  height: 61%;
+  translate: -50% -50%;
+}
+.snowBody, .snowHead, .snowDust, .snowman, .snowContact { position: absolute }
+.snowContact {
+  inset: 77% 12% 8%;
+  background: radial-gradient(ellipse, #5770925c, transparent 72%);
+}
+.snowBody, .snowHead {
+  border-radius: 48% 51% 43% 46%;
+  background: radial-gradient(ellipse at 35% 27%, #fffdf7 24%, #e5eef8 47%, #bdcfe2 65%, #919fba 95%);
+  box-shadow: 1px 5px 6px #40516d48;
+  animation: snow-roll .62s ease-out both;
+}
+.snowBody { left: 21%; bottom: 12%; width: 57%; aspect-ratio: 1.07 }
+.snowHead { left: 30%; bottom: 48%; width: 38%; aspect-ratio: 1.07 }
+.snowman {
+  inset: 0 0 11%;
+  background: url("/pond/winter-snowman.webp") center bottom / contain no-repeat;
+  opacity: 0;
+}
+.winter[data-snow-step="3"] .snowman { opacity: 1; animation: snow-finish .55s ease-out both }
+.snowDust {
+  left: 13%;
+  bottom: 3%;
+  width: 74%;
+  height: 28%;
+  background: radial-gradient(circle at 10% 48%, white 1%, transparent 5%),
+    radial-gradient(circle at 28% 35%, white 2%, transparent 6%),
+    radial-gradient(circle at 70% 28%, white 2%, transparent 6%),
+    radial-gradient(circle at 87% 76%, white 2%, transparent 6%);
+  animation: snow-dust .82s ease-out both;
+}
+.snowHotspot { left: 51%; top: 34%; width: 31%; height: 41% }
+.winter[data-snow-step="0"] .snowHotspot { left: 31%; top: 61%; width: 27%; height: 28% }
+
+@media (max-aspect-ratio: 1/1) {
+  .shore { width: min(65vw, 34vh) }
+  .shore.summer { width: min(62vw, 32vh) }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .shore { width: 50vh }
+}
+[data-scene][data-paused=true] .petals { visibility: hidden }
+[data-scene][data-paused=true] .snowDust, [data-scene][data-paused=true] .lotusRing { visibility: hidden }
+@keyframes petal-drop {
+  0% { opacity: 0 }
+  13%, 78% { opacity: .94 }
+  62% { transform: translate(-160%, 365%) rotate(137deg) }
+  100% { transform: translate(-350%, 620%) rotate(248deg); opacity: 0 }
+}
+@keyframes water-ring {
+  0% { opacity: 0; transform: scale(.52) }
+  24% { opacity: .77 }
+  100% { opacity: 0; transform: scale(1.25) }
+}
+@keyframes hover-bug { 50% { scale: .9 1; margin-top: -4px } }
+@keyframes pad-dip { 40% { transform: translateY(2%) rotate(-.7deg) } }
+@keyframes snow-roll { from { transform: translateX(-100%) rotate(-95deg) scale(.7) } }
+@keyframes snow-finish { from { transform: translateY(-4%) } 55% { transform: translateY(2%) } }
+@keyframes snow-dust { from { opacity: .8; scale: .55 } to { opacity: 0; scale: 1.32 } }

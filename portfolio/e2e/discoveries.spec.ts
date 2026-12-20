@@ -21,11 +21,19 @@ for (const phone of [false, true]) {
         await expect(picker).toHaveAccessibleName("Season: " + scene);
       }
       const capture = async (name: string) => {
+        if (["spring", "summer", "autumn", "winter"].includes(name)) {
+          await page.evaluate(() => {
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+          });
+        }
         await page.screenshot({ path: info.outputPath(name + ".png") });
       };
       await page.goto("/#explore");
       await expect(button("Call the dragonfly")).toBeVisible();
       await expect(button("Open Pond Passport")).toHaveCount(0);
+      const header = page.locator('[data-scene="explore"] header');
+      await expect(header.getByRole("link", { name: "Résumé" })).toHaveAttribute("href", "/resume");
+      await expect(header.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "#contact");
       await picker.click();
       await expect(button("Switch to Moonlit Night")).toHaveCount(0);
       await capture("menu");
@@ -37,16 +45,39 @@ for (const phone of [false, true]) {
       await press("Release the dragonfly");
       await choose("Spring");
       await press("Shake the cherry blossoms");
+      await capture("spring");
       await choose("Autumn");
-      for (const leaf of [1,2,3]) await press("Place maple leaf " + leaf);
-      await expect(button("Scatter the leaves")).toBeVisible();
+      const autumn = page.locator('[data-season-play="autumn"]');
+      const hedgehog = autumn.locator("[data-autumn-hedgehog]");
+      await expect(hedgehog).toHaveCSS("opacity", "0");
+      const dryBank = await autumn.evaluate(element => {
+        const bounds = element.getBoundingClientRect();
+        return {
+          x: bounds.left + bounds.width * 0.94,
+          y: bounds.top + bounds.height * 0.91,
+        };
+      });
+      if (phone) await page.touchscreen.tap(dryBank.x, dryBank.y);
+      else await page.mouse.click(dryBank.x, dryBank.y);
+      await expect(autumn.locator("[data-cleared=true]")).toHaveCount(0);
+      for (let i = 0; i < 3; i++) await press("Brush aside the leaves");
+      await expect(button("Cover the hedgehog")).toBeVisible();
+      await expect(hedgehog).toHaveCSS("opacity", "1");
+      await expect(autumn.getByRole("status")).toHaveText("A hedgehog is hiding in the leaves.");
+      await capture("autumn");
       await choose("Winter");
-      await press("Draw on the frost");
-      await press("Clear the frost");
+      const roll = button("Roll a snowball");
+      if (phone) await roll.tap();
+      else await roll.press("Space");
+      await press("Stack the snowballs");
+      await press("Wrap the snowman's scarf");
+      await expect(button("Build another snowman")).toBeVisible();
+      await capture("winter");
       for (let i = 0; i < 3; i++) await press("Make the frog jump");
       await press("Read the message in a bottle");
       await expect(page.getByRole("dialog")).toContainText("résumé");
       await press("Fold it back");
+      await expect(button("Read the message in a bottle")).toBeFocused();
       await press("Read the message in a bottle");
       await expect(page.getByRole("dialog")).toContainText("office");
       await press("Fold it back");

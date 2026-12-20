@@ -3,6 +3,12 @@
 [data-scene] .picker button { width: auto; display: flex; align-items: center; gap: 9px; min-height: 46px; white-space: nowrap; justify-content: start }
 .picker button i { width: 1.7em; aspect-ratio: 1; background: center/contain no-repeat; filter: drop-shadow(0 1px 2px #41271022) }
 .picker button:hover i { rotate: -12deg; scale: 1.1 }
+.seasonName, .shortNight { font: inherit }
+.shortNight { display: none }
+@media (max-width: 440px) {
+  [data-scene="explore"] .seasonName[data-long-night] { display: none }
+  [data-scene="explore"] .shortNight { display: inline }
+}
 .currentSeason span { width: .45em; height: .45em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; margin: 0 4px 4px }
 .currentSeason[aria-expanded=true] span { rotate: -135deg; margin-top: 8px }
 .dismissPicker { cursor: default }

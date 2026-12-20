@@ -127,13 +127,17 @@ export default function Pond() {
             <>
               <header>
                 <h1><a href="#hero" aria-label="Back to home"><KoiArrow back /> {PROFILE.alias} Lee</a></h1>
-                <SeasonPicker explore />
+                <div className={styles.exploreActions}>
+                  <a className={stationery.stampLink} href="/resume" aria-label="Résumé">
+                    <Stamp motif="resume" /><span className={styles.linkText}>Résumé</span>
+                  </a>
+                  <a className={stationery.stampLink} href="#contact" aria-label="Contact">
+                    <Stamp motif="email" /><span className={styles.linkText}>Contact</span>
+                  </a>
+                  <SeasonPicker explore />
+                </div>
               </header>
               <Explore gold={gold} paused={paused} busy={!!selection || !!phase} />
-              <footer>
-                <a className={`${stationery.stampLink} inline-flex items-center`} href="/resume"><Stamp motif="resume" />Résumé</a>
-                <a className={`${stationery.stampLink} inline-flex items-center`} href="#contact"><Stamp motif="email" />Contact</a>
-              </footer>
             </>
           ) : <Cover />}
           <button className={`${styles.motion} absolute`} onClick={() => setPaused(!paused)}
