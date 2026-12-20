@@ -68,8 +68,10 @@ for (const phone of [false, true]) {
       await page.reload();
       await expect(picker).toHaveAccessibleName("Season: Moonlit Night");
       await expect(page.locator("html")).toHaveAttribute("data-season", "winter");
+      await expect(page.locator("[data-moon-reflection]")).toBeVisible();
       await capture("moon");
       await choose("Spring");
+      await expect(page.locator("[data-moon-reflection]")).toHaveCount(0);
       await choose("Moonlit Night");
       await press("Open Pond Passport");
       await expect(page.locator("[data-imprint][data-earned=true]")).toHaveCount(6);

@@ -116,7 +116,7 @@ export default function Explore({ paused, busy, gold }: {
           {Array.from({length:28}, (_,i) => <span key={i} style={{ rotate:i*137+"deg", height:(6+i%7*2)+"vmin" }} />)}
         </div>}
         {night ? <div data-moonlight="" className={`${styles.moonlight} absolute inset-0 pointer-events-none`} aria-hidden="true">
-          <span /><span /><span />
+          <span /><span />
           {Array.from({length: 24}, (_, i) => <i key={i} style={{
             left: (i * 43 % 96) + "%", top: (i * i * 7.6 % 96) + "%", animationDelay: -i * .9 + "s" }} />)}
         </div> : <SeasonPlay active={active} />}
