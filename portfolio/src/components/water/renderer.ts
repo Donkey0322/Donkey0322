@@ -45,6 +45,34 @@ vec3 swim(vec3 water, vec2 p, vec4 pose, vec3 move, sampler2D sprite) {
 }
 
 #ifndef COVER
+vec3 reflectMoon(vec3 water, vec2 p, float light) {
+  // A pale center breaks into horizontal streaks as it spreads across the pond.
+  vec2 center = scale.x < scale.y ? vec2(.76,.305) : vec2(.46,.37);
+  vec2 local = (p - center) * scale;
+  if (abs(local.x) > .19 || abs(local.y) > .20) return water;
+
+  float t = shimmerTime;
+  float y = local.y + .004 * sin(local.x * 38. + t * .8);
+  float drift = .010 * sin(y * 78. - t * .9) + .005 * sin(y * 150. + t * 1.2);
+  float x = local.x + drift;
+  vec2 disk = vec2(x / .058, y / .053);
+  float core = 1. - smoothstep(.73, 1.04, length(disk));
+  // Broad lunar maria stay visible between the moving ribbons of light.
+  float westernSea = 1. - smoothstep(.34, 1., length((disk + vec2(.27,.20)) * vec2(2.4,3.4)));
+  float easternSea = 1. - smoothstep(.25, 1., length((disk - vec2(.22,-.34)) * vec2(3.,4.1)));
+  float surfaceTone = 1. - .39 * max(westernSea, easternSea);
+  float wash = 1. - smoothstep(.03, 1., length(vec2(local.x / .17, (local.y - .035) / .15)));
+  float bands = .5 + .5 * sin(330. * y - t * 1.9 + .75 * sin(x * 31. + t));
+  float ribbons = bands * bands * bands;
+  float width = .066 + .042 * smoothstep(-.05,.12,y) + .018 * sin(150. * y + t * 1.6);
+  float streaks = (1. - smoothstep(.20,1.,abs(x) / width))
+                * (1. - smoothstep(.025,.142,abs(y - .034))) * ribbons;
+  float gaps = .63 + .37 * sin(x * 62. + y * 75. + t * 1.3);
+  float diskLight = core * surfaceTone * (.42 + .34 * bands);
+  float reflection = .10 * wash + diskLight + .31 * streaks * gaps * (1. - core);
+  return mix(water, vec3(1.,.89,.67), light * min(reflection,.82));
+}
+
 float glint(vec2 local, vec2 position, float phase) {
   vec2 d = abs(local - position);
   float pulse = smoothstep(.60, .985, cos(2.2 * shimmerTime + phase));
@@ -92,6 +120,7 @@ void main() {
   float depth = smoothstep(.94, 1.15, bank)
     * smoothstep(.01, .09, scene.x + .65 * (1. - scene.y))
     * smoothstep(.07, .13, 1. - scene.x + .72 * (1. - scene.y));
+  if (moon > .01) color = reflectMoon(color, p, moon * depth);
 #endif
   vec3 surface = color;
   for (int i=0; i<3; i++) color = swim(color, p, poses[i], motion[i], koi);
@@ -208,8 +237,8 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
         gl.uniform4fv(inkPose, ink.pose);
         gl.uniform3fv(inkBeat, ink.beat);
       }
+      if (gold || moon > 0.01) gl.uniform1f(shimmerTime, time);
       if (gold) {
-        gl.uniform1f(shimmerTime, time);
         gl.uniform4fv(goldPose, gold.pose);
         gl.uniform3fv(goldBeat, gold.beat);
       } else if (!cover) gl.uniform3f(goldBeat, 0, 0, 0);

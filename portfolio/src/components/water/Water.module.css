@@ -13,25 +13,61 @@
   aspect-ratio: 1.5;
   transform: translate(-50%, -50%) rotate(var(--tilt));
 }
-.water i:first-child { left: 32%; top: 57%; --tilt: -56deg }
-.water i:nth-child(2) { left: 60%; top: 15%; --tilt: 160deg; width: min(18vmax, 31vmin) }
-.water i:nth-child(3) { left: 86%; top: 78%; --tilt: 135deg }
+.water i:first-of-type { left: 32%; top: 57%; --tilt: -56deg }
+.water i:nth-of-type(2) { left: 60%; top: 15%; --tilt: 160deg; width: min(18vmax, 31vmin) }
+.water i:nth-of-type(3) { left: 86%; top: 78%; --tilt: 135deg }
 @media (max-aspect-ratio: 1/1) {
   .water { background-size: 165% 100%; background-position: 22% center }
-  .water i:first-child { left: 19%; top: 47% }
-  .water i:nth-child(2) { left: 79%; top: 23% }
+  .water i:first-of-type { left: 19%; top: 47% }
+  .water i:nth-of-type(2) { left: 79%; top: 23% }
 }
 .water canvas[data-ready] { opacity: 1 }
 [data-scene="cover"] .water { background: url("/pond/cover.jpg") center / 100% 100% }
-[data-scene="cover"] .water i:first-child { left: 15%; top: 49%; --tilt: -77deg; width: min(29vmax,48vmin) }
-[data-scene="cover"] .water i:nth-child(2) { left: 66%; top: 22%; --tilt: 196deg; width: min(17vmax,31vmin) }
-[data-scene="cover"] .water i:nth-child(3) { left: 80%; top: 80%; --tilt: 151deg; width: min(32vmax,49vmin) }
+[data-scene="cover"] .water i:first-of-type { left: 15%; top: 49%; --tilt: -77deg; width: min(29vmax,48vmin) }
+[data-scene="cover"] .water i:nth-of-type(2) { left: 66%; top: 22%; --tilt: 196deg; width: min(17vmax,31vmin) }
+[data-scene="cover"] .water i:nth-of-type(3) { left: 80%; top: 80%; --tilt: 151deg; width: min(32vmax,49vmin) }
 @media (max-width: 850px) {
-  [data-scene="cover"] .water i:first-child { left: 25%; top: 29% }
+  [data-scene="cover"] .water i:first-of-type { left: 25%; top: 29% }
 }
 [data-scene][data-night=true] .water::before {
   content:""; position:absolute; inset:0; background:linear-gradient(145deg,#0c123ce6,#124365bd 50%,#030f35e6)
 }
+.moonReflection {
+  position: absolute;
+  left: 46%;
+  top: 37%;
+  width: min(23vw, 35vh);
+  aspect-ratio: 1.12;
+  translate: -50% -40%;
+  background: radial-gradient(ellipse at 50% 45%, #d2bd8b45, #b9a98320 32%, transparent 66%);
+}
+.moonReflection::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(179deg, transparent 0 7%, #fff0c5a3 8%, #d3b6776b 9%, transparent 12%);
+  mask: radial-gradient(ellipse 35% 30% at 51% 40%, black, #0005 58%, transparent 98%),
+        radial-gradient(ellipse 45% 46% at 49% 50%, #0007, transparent 95%);
+}
+.moonReflection::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 53%;
+  aspect-ratio: 1.08;
+  translate: -50% -50%;
+  background: radial-gradient(ellipse at 35% 44%, #8d825474 0, transparent 35%),
+              radial-gradient(ellipse at 64% 30%, #a2935f81 0, transparent 26%),
+              radial-gradient(ellipse, #fff2c7d9 42%, #eed6a390 61%, transparent 73%);
+  mask-image: repeating-linear-gradient(177deg, #0009 0 4%, #000 6% 15%, #0008 19%);
+  border-radius: 50%;
+}
+.water:has(canvas[data-ready]) .moonReflection { display: none }
+@media (max-aspect-ratio: 1/1) {
+  .moonReflection { left: 76%; top: 30.5%; width: 39vw }
+}
+
 [data-scene][data-night=true] .water canvas { position:relative }
 [data-scene][data-night=true] .water i { opacity:.78 }
 [data-scene][data-night=true] .water:has([data-ready]) i { display:none }
