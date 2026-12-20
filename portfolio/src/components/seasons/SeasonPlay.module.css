@@ -1,3 +1,7 @@
+/* The seasonal water wash is drawn underneath the shore. Match its softer
+   palette here while preserving the artwork's own colors and transparency. */
+.shore, .autumn { filter: var(--shore-grade) }
+
 /* These panels are crops of fixed terrain, with their right and bottom edges offscreen. */
 .shore {
   position: absolute;
@@ -31,6 +35,7 @@
 }
 .hotspot:focus-visible { outline: 2px dashed #70583ecc; outline-offset: 3px }
 .spring {
+  --shore-grade: saturate(.77) contrast(.94) brightness(1.025);
   --bank-art: url("/pond/spring-bank.webp");
   --wet-edge: #625a4270;
   --shallow-water: #64846952;
@@ -58,6 +63,7 @@
   animation: water-ring 1.9s 1.18s ease-out both;
 }
 .summer {
+  --shore-grade: saturate(.76) hue-rotate(8deg) contrast(.93) brightness(1.025);
   width: min(35vw, 48vh, 490px);
   --bank-art: url("/pond/summer-bank.webp");
   --wet-edge: #54644066;
@@ -118,6 +124,7 @@
 
 /* The painted bank bleeds through the right and bottom of the viewport. */
 .autumn {
+  --shore-grade: saturate(.76) contrast(.92) brightness(1.025);
   position: absolute;
   right: -3px;
   bottom: -3px;
@@ -211,6 +218,7 @@
 }
 
 .winter {
+  --shore-grade: saturate(.88) contrast(.94) brightness(1.015);
   --bank-art: url("/pond/winter-bank.webp");
   --wet-edge: #59738b66;
   --shallow-water: #b1daeb62;
