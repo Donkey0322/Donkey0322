@@ -202,7 +202,7 @@ export default function Water({ paused, cover, night, gold }: {
       return { kind, image: sprite.decode().then(() => sprite, () => null) };
     });
     let currentGPU: ReturnType<typeof renderer>;
-    pond.src = cover ? "/pond/cover.jpg" : "/pond/pond.webp";
+    pond.src = cover ? "/pond/cover.jpg" : "/pond/explore-pond.webp";
     koi.src = "/pond/koi.webp";
     function start() {
       if (disposed || !gl || !canvas || gl.isContextLost()) return;

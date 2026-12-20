@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/Donkey0322/Donkey0322/compare/v2.2.0...v2.3.0) (2026-12-20)
+
+
+### Features
+
+* **portfolio:** rebuild the seasonal pond shore ([#18](https://github.com/Donkey0322/Donkey0322/issues/18)) ([fab1163](https://github.com/Donkey0322/Donkey0322/commit/fab116313c309fc53cd8e9a774d652a18a76865c))
+
 ## [2.2.0](https://github.com/Donkey0322/Donkey0322/compare/v2.1.0...v2.2.0) (2026-12-20)
 
 

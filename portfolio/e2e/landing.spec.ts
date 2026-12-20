@@ -37,11 +37,22 @@ test.describe("Landing page", () => {
     await expect(journal.getByRole("heading", { name: "Appier" })).toBeVisible();
   });
 
+  test("uses the calendar season until a visitor makes a choice", async ({ page }) => {
+    const html = page.locator("html");
+    for (const [month, season] of [["01", "Winter"], ["04", "Spring"], ["07", "Summer"], ["10", "Autumn"], ["12", "Winter"]]) {
+      await page.clock.setFixedTime(new Date(`2026-${month}-15T12:00:00Z`));
+      await page.goto("/");
+      await expect(html).toHaveAttribute("data-season", season.toLowerCase());
+      await expect(page.getByRole("button", { name: "Season: " + season })).toBeVisible();
+    }
+  });
+
   test("season switcher persists the chosen palette across reloads", async ({
     page,
   }) => {
+    await page.clock.setFixedTime(new Date("2026-12-15T12:00:00Z"));
     await page.goto("/");
-
+    await expect(page.getByRole("button", { name: "Season: Winter" })).toBeVisible();
     await page.getByRole("button", { name: /^season:/i }).click();
     await page.getByRole("button", { name: /switch to autumn/i }).click();
 
@@ -74,11 +85,27 @@ test("contact stamps open the same résumé on a narrow screen", async ({ page }
   await page.goto("/#contact");
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator("[data-motif]")).toHaveCount(4);
+  const curtain = page.locator("[data-page-curtain]");
   await dialog.getByRole("link", { name: "Résumé" }).click();
+  await expect(curtain.locator("[data-opening=false]")).toBeVisible();
   await expect(page).toHaveURL(/\/resume$/);
+  await expect(curtain).toHaveCount(0);
   await expect(page.locator("[aria-label='Résumé preview'] canvas").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Explore the pond" })).toHaveAttribute("href", "/#explore");
   expect(await page.locator("main").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.getByRole("link", { name: "Explore the pond" }).click();
+  await expect(curtain.locator("[data-opening=false]")).toBeVisible();
+  await expect(page).toHaveURL(/#explore$/);
+  await expect(curtain).toHaveCount(0);
+  await expect(page.locator("[data-scene=explore]")).toBeFocused();
+});
+
+test("reduced motion opens the résumé without sliding doors", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#explore");
+  await page.getByRole("link", { name: "Résumé" }).click();
+  await expect(page).toHaveURL(/\/resume$/);
+  await expect(page.locator("[data-page-curtain]")).toHaveCount(0);
 });
 
 for (const width of [1280, 390]) {

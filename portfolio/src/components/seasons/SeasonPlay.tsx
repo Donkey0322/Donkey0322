@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { PointerEvent } from "react";
-
 import { usePond } from "@/components/discoveries/discoveries";
 import { useSeason } from "@/providers/season";
 
@@ -10,33 +8,43 @@ import styles from "@/components/seasons/SeasonPlay.module.css";
 function Blossom() {
   const { discover } = usePond();
   const [bloom, shake] = useState(0);
-  return <button className={`${styles.play} ${styles.branch}`} aria-label="Shake the cherry blossoms"
-    onClick={() => { shake(bloom + 1); discover("spring"); }}>
-    <span key={bloom} className={bloom ? styles.shaking : ""}>
-      {bloom > 0 && Array.from({ length: 18 }, (_, i) =>
-        <i key={i} style={{ left: (i * 29 % 85) + "%", top: (i * 17 % 55) + "%",
-          animationDelay: i * .038 + "s", animationDuration: 1.8 + i % 4 * .45 + "s" }} />)}
-    </span>
-  </button>;
+  return <div className={`${styles.shore} ${styles.spring}`} data-season-play="spring">
+    <span className={styles.shoreBank} data-shore-bank="" aria-hidden="true" />
+    <span className={styles.shoreGround} data-shore-ground="" aria-hidden="true" />
+    <button type="button" className={`${styles.hotspot} ${styles.blossomHotspot}`} aria-label="Shake the cherry blossoms"
+      onClick={() => { shake(bloom + 1); discover("spring"); }} />
+    {bloom > 0 && <span key={`petals-${bloom}`} className={styles.petals} aria-hidden="true">
+      {Array.from({ length: 12 }, (_, i) =>
+        <i key={i} style={{ left: (19 + i * 29 % 36) + "%", top: (40 + i * 17 % 19) + "%",
+          animationDelay: i * .05 + "s", animationDuration: 2.1 + i % 4 * .35 + "s" }} />)}
+      <b className={styles.springRing} />
+    </span>}
+  </div>;
 }
 
 function Dragonfly({ active }: { active: boolean }) {
   const { discover } = usePond();
   const [landed, land] = useState(false);
   const fly = useRef<HTMLSpanElement>(null);
+  const shore = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const insect = fly.current;
+    const stage = shore.current;
     const frog = document.querySelector<HTMLElement>("[data-frog]");
-    if (!active || landed || !insect || !frog) return;
+    if (!active || landed || !insect || !frog || !stage) return;
     let rest = 0, escape = 0, hunting = false;
+    const place = (x: number, y: number) => {
+      const bounds = stage.getBoundingClientRect();
+      insect.style.left = (x - bounds.left) + "px";
+      insect.style.top = (y - bounds.top) + "px";
+    };
     function follow(event: globalThis.PointerEvent) {
       if (event.pointerType !== "mouse" || hunting) return;
       clearTimeout(rest);
       const { clientX: x, clientY: y, target } = event;
       if (!(target instanceof Element && target.closest("[data-feed]"))) return;
       rest = window.setTimeout(() => {
-        insect?.style.setProperty("left", Math.min(innerWidth - 32, x + 22) + "px");
-        insect?.style.setProperty("top", Math.max(42, y - 22) + "px");
+        place(Math.min(innerWidth - 32, x + 22), Math.max(42, y - 22));
       }, 500);
     }
     function hunt() {
@@ -44,8 +52,7 @@ function Dragonfly({ active }: { active: boolean }) {
       hunting = true;
       clearTimeout(rest);
       const box = frog.getBoundingClientRect();
-      insect.style.left = box.left + box.width * 1.45 + "px";
-      insect.style.top = box.top - 8 + "px";
+      place(box.left + box.width * 1.45, box.top - 8);
       frog.dataset.hunting = "";
       escape = window.setTimeout(() => {
         insect.removeAttribute("style");
@@ -64,96 +71,74 @@ function Dragonfly({ active }: { active: boolean }) {
       window.removeEventListener("pointermove", follow);
     };
   }, [landed, active]);
-  return <>
-    <button className={`${styles.play} ${styles.pad}`} aria-label={landed ? "Release the dragonfly" : "Call the dragonfly"}
+  return <div ref={shore} className={`${styles.shore} ${styles.summer}`} data-season-play="summer" data-landed={landed}>
+    <span className={styles.lotusRoot} aria-hidden="true" />
+    <span className={styles.shoreBank} data-shore-bank="" aria-hidden="true" />
+    <span className={styles.shoreGround} data-shore-ground="" aria-hidden="true" />
+    <span className={styles.lotusPad} data-lotus-pad="" aria-hidden="true" />
+    {landed && <span className={styles.lotusRing} aria-hidden="true" />}
+    <button type="button" className={`${styles.hotspot} ${styles.lotusHotspot}`}
+      aria-label={landed ? "Release the dragonfly" : "Call the dragonfly"}
       onClick={() => { land(!landed); discover("summer"); }} />
-    <span ref={fly} aria-hidden="true" className={`${styles.dragonfly} pointer-events-none`} data-landed={landed} />
-  </>;
-}
-
-function AutumnFan() {
-  const { discover } = usePond();
-  const [leaves, place] = useState<number[]>([]);
-  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
-  function fit(i: number) {
-    if (leaves.includes(i)) return;
-    if (leaves.length === 2) discover("autumn");
-    place([...leaves, i]);
-  }
-  return <div className={`${styles.play} ${styles.leaves} pointer-events-none`}>
-    {leaves.length === 3 && <button aria-label="Scatter the leaves" className={`${styles.fan} inset-0`}
-      onPointerDown={() => { drag.current = null; }} onClick={e => { if (!e.detail || !drag.current?.moved) place([]); }} />}
-    {[0, 1, 2].map(i => <button key={i} data-fit={leaves.includes(i)} disabled={leaves.includes(i)}
-      aria-label={"Place maple leaf " + (i + 1)}
-      onPointerDown={e => {
-        drag.current = { x: e.clientX, y: e.clientY, moved: false };
-        e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerMove={e => {
-        const start = drag.current;
-        if (!start || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-        const x = e.clientX - start.x, y = e.clientY - start.y;
-        if (Math.hypot(x,y) > 5) start.moved = true;
-        e.currentTarget.style.translate = x + "px " + y + "px";
-      }}
-      onPointerUp={e => {
-        const box = e.currentTarget.parentElement?.getBoundingClientRect();
-        e.currentTarget.style.translate = "";
-        if (drag.current?.moved && box && Math.hypot(e.clientX - box.left - box.width / 2, e.clientY - box.top - box.height / 2) < box.width * .43) fit(i);
-      }}
-      onPointerCancel={e => { drag.current = null; e.currentTarget.style.translate = ""; }}
-      onClick={e => { if (!e.detail || !drag.current?.moved) fit(i); }}
-      className={`${styles.maple} ${[styles.leaf0, styles.leaf1, styles.leaf2][i]}`} />)}
+    <span ref={fly} aria-hidden="true" className={styles.dragonfly} />
   </div>;
 }
 
-function Frost() {
+const leafLayers = [styles.leavesTop, styles.leavesMiddle, styles.leavesBottom];
+
+function AutumnLeaves() {
   const { discover } = usePond();
-  const ice = useRef<HTMLCanvasElement>(null);
-  const moved = useRef(false);
-  function reset() {
-    const ctx = ice.current?.getContext("2d");
-    if (!ctx) return;
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0,0,320,220);
-    const wash = ctx.createLinearGradient(0, 0, 220, 210);
-    wash.addColorStop(0, "#fff");
-    wash.addColorStop(.5, "#bddbeaee");
-    wash.addColorStop(1, "#ffffffcf");
-    ctx.fillStyle = wash;
-    ctx.fillRect(0,0,320,220);
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.lineCap = "round";
-    ctx.lineWidth = 23;
-  }
-  useEffect(reset, []);
-  function draw(event: PointerEvent<HTMLButtonElement>, start: boolean) {
-    const ctx = ice.current?.getContext("2d");
-    if (!ctx) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - box.left) * 320 / box.width;
-    const y = (event.clientY - box.top) * 220 / box.height;
-    if (start) {
-      event.currentTarget.setPointerCapture(event.pointerId);
-      moved.current = false;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-    } else if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      ctx.lineTo(x, y);
-      ctx.stroke();
-      if (!moved.current) discover("winter");
-      moved.current = true;
+  const [cleared, brush] = useState(0);
+  const revealed = cleared === leafLayers.length;
+
+  function uncover() {
+    if (revealed) {
+      brush(0);
+      return;
     }
+    if (cleared === leafLayers.length - 1) discover("autumn");
+    brush(cleared + 1);
   }
-  return <div className={`${styles.play} ${styles.ice}`}>
-    <button aria-label="Draw on the frost" onPointerDown={e => draw(e,true)} onPointerMove={e => draw(e,false)}
-      onClick={e => {
-        if (e.detail && moved.current) return;
-        const ctx = ice.current?.getContext("2d");
-        ctx?.fill(new Path2D("M75 75L121 107Q190 42 258 110Q190 170 121 113L75 151Q96 110 75 75Z"));
-        discover("winter");
-      }}><canvas ref={ice} width="320" height="220" /></button>
-    <button aria-label="Clear the frost" onClick={reset} />
+
+  return <div className={styles.autumn} data-season-play="autumn" data-revealed={revealed}>
+    <span className={styles.autumnWaterline} aria-hidden="true"><i /><i /></span>
+    <span className={styles.autumnBank} data-autumn-bank="" aria-hidden="true" />
+    <span className={styles.autumnGround} aria-hidden="true" />
+    <div className={styles.autumnClearing}>
+      <span className={styles.hedgehog} data-autumn-hedgehog="" aria-hidden="true" />
+      {leafLayers.map((layer, index) => (
+        <span key={layer} className={`${styles.autumnLeaves} ${layer}`}
+          data-cleared={index < cleared} aria-hidden="true" />
+      ))}
+      <button type="button" className={`${styles.hotspot} ${styles.autumnBrush}`}
+        aria-label={revealed ? "Cover the hedgehog" : "Brush aside the leaves"} onClick={uncover} />
+    </div>
+    <span role="status" className="sr-only">{revealed ? "A hedgehog is hiding in the leaves." : ""}</span>
+  </div>;
+}
+
+const snowActions = ["Roll a snowball", "Stack the snowballs", "Wrap the snowman's scarf", "Build another snowman"];
+
+function BuildSnowman() {
+  const { discover } = usePond();
+  const [step, setStep] = useState(0);
+  const finished = step === 3;
+  function build() {
+    if (step === 2) discover("winter");
+    setStep((step + 1) % snowActions.length);
+  }
+  return <div className={`${styles.shore} ${styles.winter}`} data-season-play="winter" data-snow-step={step}>
+    <span className={styles.shoreBank} data-shore-bank="" aria-hidden="true" />
+    <span className={styles.shoreGround} data-shore-ground="" aria-hidden="true" />
+    <div className={styles.snowClearing}>
+      {step > 0 && <span className={styles.snowContact} aria-hidden="true" />}
+      {step > 0 && !finished && <i className={styles.snowBody} aria-hidden="true" />}
+      {step === 2 && <i className={styles.snowHead} aria-hidden="true" />}
+      <span className={styles.snowman} aria-hidden="true" />
+      {step > 0 && <span key={step} className={styles.snowDust} aria-hidden="true" />}
+    </div>
+    <button type="button" className={`${styles.hotspot} ${styles.snowHotspot}`} aria-label={snowActions[step]} onClick={build} />
+    <span role="status" className="sr-only">{finished ? "The snowman is wearing a red scarf." : ""}</span>
   </div>;
 }
 
@@ -162,7 +147,7 @@ export default function SeasonPlay({ active }: { active: boolean }) {
   switch (season) {
     case "spring": return <Blossom />;
     case "summer": return <Dragonfly active={active} />;
-    case "autumn": return <AutumnFan />;
-    case "winter": return <Frost />;
+    case "autumn": return <AutumnLeaves />;
+    case "winter": return <BuildSnowman />;
   }
 }

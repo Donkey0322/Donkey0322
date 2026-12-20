@@ -45,7 +45,9 @@ export default function SeasonPicker({ explore = false }: { explore?: boolean })
       <button className={`${styles.currentSeason} relative`} ref={trigger} aria-label={"Season: " + scenes[active]}
         aria-expanded={open} onClick={() => toggle(!open)}>
         <i style={{ backgroundImage: "url(/pond/" + active + ".webp)" }} />
-        {scenes[active]}<span aria-hidden="true" />
+        <b className={styles.seasonName} data-long-night={active === "night" || undefined}>{scenes[active]}</b>
+        {active === "night" && <b className={styles.shortNight}>Night</b>}
+        <span aria-hidden="true" />
       </button>
       {open && <div className={`${styles.seasonList} absolute`} role="group" aria-label="Season" ref={list}>
         {options.map(id => (

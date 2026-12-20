@@ -200,14 +200,58 @@
 }
 .feed { touch-action: none }
 [data-scene] .feed:focus-visible { outline-offset: -5px }
-.pondLife { --shore-x: 6%; --shore-y: 55%; --size: clamp(80px,10vw,175px) }
 .bottle {
-  position: absolute; background: center/contain no-repeat;
-  filter: drop-shadow(1px 5px 3px #39201246);
+  position: absolute;
+  left: 42%;
+  top: 48%;
+  width: clamp(56px, 7vw, 122px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  animation: bottle-arrive 1.7s ease-out both;
+  border-radius: 50%;
 }
-.bottle { width:clamp(62px,7vw,130px); aspect-ratio:1; right:27%; bottom:9%; background-image:url(/pond/bottle.webp); animation:float-in 2.4s ease-out both }
-.bottle::after { position:absolute; content:"✦"; top:20%; left:36%; font-size:24px; color:white; text-shadow:0 0 6px #fac753; animation: sparkle 2s infinite }
-.bottle:is(:hover,:focus-visible) { scale:1.1 }
+.bottle :is(span, i), .bottle::after { pointer-events: none }
+.bottleGlass, .bottleReflection {
+  position: absolute;
+  inset: 0;
+  background: url(/pond/bottle.webp) center / contain no-repeat;
+}
+.bottleGlass {
+  mask-image: linear-gradient(#000 0 57%, #000d 75%, #0007 92%, transparent);
+  filter: drop-shadow(1px 4px 3px #16444c36);
+  animation: bottle-bob 4.2s ease-in-out infinite;
+}
+.bottleReflection {
+  opacity: .34;
+  transform: translate(-9%, 54%) scaleY(-.64) skewX(-16deg);
+  filter: blur(1px) saturate(.74);
+  mask-image: repeating-linear-gradient(180deg, #000a 0 6%, transparent 9% 13%);
+}
+.bottleWake {
+  position: absolute;
+  inset: 57% -24% 5% -31%;
+  rotate: -13deg;
+  background: radial-gradient(ellipse, #afd6b52d, transparent 69%);
+}
+.bottleWake i, .bottle::after {
+  position: absolute;
+  border-radius: 50%;
+  border-bottom: 1px solid #fff8dc94;
+}
+.bottleWake i {
+  inset: 8% 14%;
+  box-shadow: 0 1px 4px #315b573d;
+  animation: bottle-wake 3.8s ease-out infinite;
+}
+.bottleWake i:nth-child(2) { animation-delay: -1.9s }
+.bottle::after {
+  content: "";
+  inset: 62% 4% 19%;
+  rotate: -11deg;
+  opacity: .62;
+}
+.bottle:is(:hover,:focus-visible) .bottleGlass { filter: drop-shadow(0 2px 6px #eaf9e0c4) }
+.bottle:focus-visible { outline-offset: 3px }
 .pondNote { color:#3e2919; background:var(--paper); box-shadow:0 16px 42px #17141744; padding:0; border:none }
 .pondNote::backdrop { background:#182f3754; backdrop-filter:blur(3px) }
 .pondNote { width:min(420px,86vw); rotate:-3deg; overflow:visible; animation:unroll .36s }
@@ -259,16 +303,14 @@
 .moonlight span:nth-child(2) { left:72%; width:clamp(62px,6vw,120px); animation-delay:-3s }
 .moonlight i { position:absolute; width:4px; aspect-ratio:1; background:#fff8ae; box-shadow:0 0 8px 3px #ffe069aa; border-radius:50%; animation:fireflies 5s ease-in-out infinite alternate }
 @media (max-aspect-ratio:1/1) {
-  .pondLife { --shore-x:81%; --shore-y:22%; --size:min(28vw,16vh) }
-  .bottle { right:auto; left:2%; bottom:50%; width:min(16vw,10vh) }
+  .bottle { left: 35%; top: 42%; width: clamp(52px, 16vw, 86px) }
   .moonlight span:first-child { left:40%; width:14vw }
   .moonlight span:nth-child(2) { left:48%; width:10vw }
 }
 @media (max-height:510px) and (orientation:landscape) {
-  .pondLife { --shore-y:53%; --size:65px }
-  .bottle { bottom:4%; right:34% }
+  .bottle { left: 38%; top: 47%; width: max(48px, 12vh) }
 }
-.pondLife[data-rest=true] *, .pondLife[data-rest=true] *::after { animation-play-state:paused!important }
+.pondLife[data-rest=true] *, .pondLife[data-rest=true] *::before, .pondLife[data-rest=true] *::after { animation-play-state:paused!important }
 [data-scene][data-paused=true] .pondLife *::after, [data-scene][data-paused=true] .pondNote, [data-scene][data-paused=true] .pondLife * { animation:none!important; transition:none!important }
 .glints { animation:dust 1.5s ease-out both; z-index:5 }
 .glints span { position:absolute; width:4px; background:radial-gradient(closest-side,#fffac7 66%,#edb345) center bottom/4px 6px no-repeat; transform-origin:top; filter:drop-shadow(0 0 4px gold) }
@@ -283,8 +325,16 @@
 }
 @keyframes label-pop { from { scale: .2; rotate: -10deg } 70% { scale: 1.2 } }
 @keyframes unroll { from { opacity: 0; transform: scaleY(.65) rotate(-3deg) } }
-@keyframes float-in { from { transform:translate(65%,150%) rotate(80deg) } 65% { transform:translate(-8%,0) rotate(-12deg) } }
-@keyframes sparkle { 50% { scale:.05; rotate:80deg } }
+@keyframes bottle-arrive {
+  from { opacity: 0; transform: translate(18%, -13%) rotate(9deg) }
+}
+@keyframes bottle-bob {
+  50% { transform: translateY(3%) rotate(-3deg) }
+}
+@keyframes bottle-wake {
+  from { opacity: .82; transform: translate(10%, -3%) scale(.46) }
+  to { opacity: 0; transform: translate(-22%, 18%) scale(1.32) }
+}
 @keyframes dusk { from { opacity:0 } }
 @keyframes sway { from { rotate:-7deg } to { rotate:8deg } }
 @keyframes fireflies { from { opacity:0 } 60% { opacity:1 } to { transform: translate(35px,-38px); opacity:.15 } }
