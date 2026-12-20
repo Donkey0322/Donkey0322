@@ -8,7 +8,9 @@ import type { GoldInteraction } from "@/components/water/goldKoi";
 import { Discoveries, useDiscoveries } from "@/components/discoveries/discoveries";
 import Explore from "@/components/explore/Explore";
 import Journal from "@/components/journal/Journal";
-import { Cover, Curtain } from "@/components/pond/Cover";
+import CurtainLink from "@/components/navigation/CurtainLink";
+import { Cover } from "@/components/pond/Cover";
+import Curtain from "@/components/pond/Curtain";
 import SeasonPicker from "@/components/seasons/SeasonPicker";
 import { KoiArrow, Stamp } from "@/components/shared/Stationery";
 import Water from "@/components/water/Water";
@@ -128,9 +130,9 @@ export default function Pond() {
               <header>
                 <h1><a href="#hero" aria-label="Back to home"><KoiArrow back /> {PROFILE.alias} Lee</a></h1>
                 <div className={styles.exploreActions}>
-                  <a className={stationery.stampLink} href="/resume" aria-label="Résumé">
+                  <CurtainLink className={stationery.stampLink} href="/resume" aria-label="Résumé">
                     <Stamp motif="resume" /><span className={styles.linkText}>Résumé</span>
-                  </a>
+                  </CurtainLink>
                   <a className={stationery.stampLink} href="#contact" aria-label="Contact">
                     <Stamp motif="email" /><span className={styles.linkText}>Contact</span>
                   </a>

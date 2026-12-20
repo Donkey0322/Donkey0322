@@ -35,6 +35,8 @@
 }
 .hotspot:focus-visible { outline: 2px dashed #70583ecc; outline-offset: 3px }
 .spring {
+  width: min(43vw, 57vh, 575px);
+  aspect-ratio: 1.72;
   --shore-grade: saturate(.77) contrast(.94) brightness(1.025);
   --bank-art: url("/pond/spring-bank.webp");
   --wet-edge: #625a4270;
@@ -64,7 +66,8 @@
 }
 .summer {
   --shore-grade: saturate(.76) hue-rotate(8deg) contrast(.93) brightness(1.025);
-  width: min(35vw, 48vh, 490px);
+  width: min(42vw, 57vh, 555px);
+  aspect-ratio: 1.72;
   --bank-art: url("/pond/summer-bank.webp");
   --wet-edge: #54644066;
   --shallow-water: #59885b43;
@@ -267,10 +270,12 @@
 
 @media (max-aspect-ratio: 1/1) {
   .shore { width: min(65vw, 34vh) }
-  .shore.summer { width: min(62vw, 32vh) }
+  .shore.spring { width: min(70vw, 37vh) }
+  .shore.summer { width: min(69vw, 36vh) }
 }
 @media (max-height: 510px) and (orientation: landscape) {
   .shore { width: 50vh }
+  .shore:is(.spring, .summer) { width: 55vh }
 }
 [data-scene][data-paused=true] .petals { visibility: hidden }
 [data-scene][data-paused=true] .snowDust, [data-scene][data-paused=true] .lotusRing { visibility: hidden }

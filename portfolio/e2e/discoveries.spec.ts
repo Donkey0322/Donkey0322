@@ -28,6 +28,7 @@ for (const phone of [false, true]) {
         }
         await page.screenshot({ path: info.outputPath(name + ".png") });
       };
+      await page.clock.setFixedTime(new Date("2026-07-15T12:00:00Z"));
       await page.goto("/#explore");
       await expect(button("Call the dragonfly")).toBeVisible();
       await expect(button("Open Pond Passport")).toHaveCount(0);
