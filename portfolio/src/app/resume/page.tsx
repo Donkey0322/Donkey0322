@@ -1,7 +1,6 @@
-import Link from "next/link";
-
 import type { Metadata } from "next";
 
+import CurtainLink from "@/components/navigation/CurtainLink";
 import ClientResume from "@/components/resume/ClientResume";
 import { KoiArrow, Postage } from "@/components/shared/Stationery";
 import { PROFILE } from "@/lib/site/profile";
@@ -17,10 +16,10 @@ export const metadata: Metadata = {
 
 export default function ResumePage() {
   return (
-    <main className={`${styles.resumeRoom} isolate`}>
+    <main tabIndex={-1} className={`${styles.resumeRoom} isolate`}>
       <nav className={`${styles.resumeNav} justify-between`} aria-label="Portfolio">
-        <Link href="/"><KoiArrow back /> Home</Link>
-        <Link href="/#explore">Explore the pond <KoiArrow /></Link>
+        <CurtainLink href="/"><KoiArrow back /> Home</CurtainLink>
+        <CurtainLink href="/#explore">Explore the pond <KoiArrow /></CurtainLink>
       </nav>
       <div className={`${styles.resumeDesk} grid grid-cols-[37%_1fr] items-start gap-[4%] max-[821px]:block`}>
         <aside className="sticky top-[5vh] text-center max-[821px]:static max-[821px]:grid max-[821px]:grid-cols-[29%_1fr] max-[821px]:items-center">

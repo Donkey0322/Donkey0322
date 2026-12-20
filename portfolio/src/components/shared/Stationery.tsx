@@ -1,3 +1,4 @@
+import CurtainLink from "@/components/navigation/CurtainLink";
 import { PROFILE } from "@/lib/site/profile";
 
 import styles from "@/components/shared/Stationery.module.css";
@@ -12,10 +13,12 @@ export function Postage({ resume = true }: { resume?: boolean }) {
   return (
     <nav data-postage="" className={`${styles.postage} flex justify-center`} aria-label="Contact links">
       {PROFILE.contact.map(({ label, kind, href }) => {
-        if (!resume && kind === "resume") return null;
+        if (kind === "resume") {
+          return resume ? <CurtainLink key={kind} href="/resume"><Stamp motif={kind} />{label}</CurtainLink> : null;
+        }
         const external = kind === "github" || kind === "linkedin";
         return (
-          <a key={kind} href={kind === "resume" ? "/resume" : href}
+          <a key={kind} href={href}
             target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>
             <Stamp motif={kind} />
             {label}

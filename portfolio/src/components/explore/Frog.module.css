@@ -97,7 +97,7 @@
   .frog .jump em { opacity: 1 }
 }
 @media (max-aspect-ratio: 1/1) {
-  .stones { left: 4%; width: min(83vw, 50vh); bottom: 12% }
+  .stones { left: 5%; width: min(53vw, 44vh); bottom: 12% }
   .step { font-size: clamp(16px, 3.9vw, 29px) }
 }
 @media (max-height: 510px) and (orientation: landscape) {

@@ -75,6 +75,32 @@
 }
 .pond footer a, .pond footer button { display: flex; gap: 8px; align-items: center; min-height: 44px }
 .pond footer button { width: 44px; justify-content: center }
+.pond header .exploreActions {
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1.7vw, 32px);
+  pointer-events: none;
+}
+.exploreActions > * { pointer-events: auto }
+.exploreActions > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: clamp(15px, 1.3vw, 23px);
+  font-weight: 500;
+}
+.exploreActions > a:hover { color: var(--accent) }
+@media (max-width: 680px) {
+  .exploreActions .linkText { display: none }
+  .exploreActions > a { gap: 0 }
+  .pond header .exploreActions { gap: 0 }
+}
+@media (max-width: 355px) {
+  .pond[data-scene="explore"] header h1 svg { display: none }
+}
 .pond[data-open] :is(header,footer) { opacity: .35 }
 .pond[data-paused="true"] .drift i { animation-play-state: paused }
 @media (max-aspect-ratio: 1/1) {
@@ -141,7 +167,6 @@
 @media (max-width: 380px) {
   .pond header nav { font-size: 12px }
   .pond[data-scene="explore"] header h1 { font-size: 16px }
-  .pond[data-scene="explore"] footer { font-size: 14px; gap: 9px }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .pond[data-scene="cover"] footer > span { display: none }
