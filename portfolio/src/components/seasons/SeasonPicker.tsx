@@ -40,8 +40,13 @@ export default function SeasonPicker({ explore = false }: { explore?: boolean })
       }
     }} onBlur={event => {
       if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) toggle(false);
+    }} onMouseDown={event => {
+      // WebKit can focus the pond instead of a tapped button before its click fires.
+      if (open && event.button === 0 && event.target instanceof Element && event.target.closest(`button, .${styles.dismissPicker}`)) {
+        event.preventDefault();
+      }
     }}>
-      {open && <div className={`${styles.dismissPicker} fixed inset-0`} aria-hidden="true" onClick={close} onPointerDown={e => e.preventDefault()} />}
+      {open && <div className={`${styles.dismissPicker} fixed inset-0`} aria-hidden="true" onClick={close} />}
       <button className={`${styles.currentSeason} relative`} ref={trigger} aria-label={"Season: " + scenes[active]}
         aria-expanded={open} onClick={() => toggle(!open)}>
         <i style={{ backgroundImage: "url(/pond/" + active + ".webp)" }} />
