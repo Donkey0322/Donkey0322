@@ -4,8 +4,9 @@ import type { AnimationEvent } from "react";
 
 import { usePond } from "@/components/discoveries/discoveries";
 import { type DragonflyPhase, useDragonflyFlight } from "@/components/seasons/DragonflyFlight";
-import { grassSeedOrigins, PerchedBird, Reflection, Silvergrass } from "@/components/seasons/SeasonIllustrations";
+import { grassSeedOrigins, Reflection, Silvergrass } from "@/components/seasons/SeasonIllustrations";
 import { SurfaceEffects, useAmbientDrops, useSeasonSurface, useSeasonTimer } from "@/components/seasons/SeasonSurface";
+import WinterBird from "@/components/seasons/WinterBird";
 import { useSeason } from "@/providers/season";
 
 import styles from "@/components/seasons/SeasonPlay.module.css";
@@ -242,105 +243,6 @@ function AutumnBreeze({ active, paused }: Motion) {
         gust(true);
         seeds(true);
       }} />
-  </div>;
-}
-
-type BirdInteraction = "idle" | "react" | "falling" | "settle";
-
-// Each patch sits on existing snow in the visible branch artwork.
-const snowPatches = [[.58,.46], [.15,.66], [.285,.48], [.44,.47]];
-
-function WinterBird({ active, paused }: Motion) {
-  const { discover, found } = usePond();
-  const surface = useSeasonSurface(active);
-  const [phase, setPhase] = useState<BirdInteraction>("idle");
-  const started = useRef(0);
-  const [curious, setCurious] = useState(false);
-  const { stage } = surface;
-
-  useEffect(() => {
-    const reset = () => {
-      started.current = 0;
-      setPhase("idle");
-      setCurious(false);
-    };
-    if (!active) reset();
-    window.addEventListener("resize", reset);
-    return () => window.removeEventListener("resize", reset);
-  }, [active]);
-
-  function award() {
-    if (!found.includes("winter")) discover("winter");
-  }
-
-  function releaseSnow() {
-    if (!stage.current) return;
-    const scene = stage.current.getBoundingClientRect();
-    const heights = [24, 19, 25, 22];
-    const drops = Array.from(stage.current.querySelectorAll("[data-snow-source]")).flatMap((patch, i) => {
-      const box = patch.getBoundingClientRect();
-      const fromX = (box.x + box.width / 2 - scene.x) * 100 / scene.width;
-      const fromY = (box.y + box.height / 2 - scene.y) * 100 / scene.height;
-      const options = [7 + i, 12 + i, 3 + i, -3];
-      const landingY = Math.min(94, fromY + heights[i]);
-      const drift = options.find(offset => document.elementFromPoint(
-        scene.x + scene.width * (fromX - offset) / 100, scene.y + scene.height * landingY / 100,
-      )?.closest("[data-feed]"));
-      if (drift === undefined && i !== 0) return [];
-      return [{
-        kind: i === 0 ? "snow-clump" as const : "snow" as const,
-        fromX, fromY, x: fromX - (drift ?? 5), y: landingY,
-        duration: [635, 720, 560, 795][i], delay: [0, 35, 80, 118][i],
-        touchesWater: drift !== undefined,
-      }];
-    });
-    setPhase("falling");
-    surface.emit(drops);
-  }
-
-  function splash() {
-    if (phase !== "falling") return;
-    award();
-    setPhase("settle");
-  }
-
-  function perch(reflected: boolean) {
-    return <div className={styles.perch}>
-      <i className={styles.pineBack} />
-      <i className={styles.snowBranch}>
-        {snowPatches.map(([x, y], i) => <b key={i} className={styles.snowPatch}
-          data-snow-source={reflected ? undefined : ""}
-          style={{ left: x * 100 + "%", top: y * 100 + "%" }} />)}
-      </i>
-      <i className={styles.perchContact} />
-      <PerchedBird active={active} started={started} curious={curious} reflected={reflected} />
-    </div>;
-  }
-
-  useSeasonTimer(phase, phase === "react" ? 295 : undefined, active, releaseSnow);
-  useSeasonTimer(phase, phase === "settle" ? (paused ? 680 : 1070) : undefined, active || paused, () => {
-    started.current = 0;
-    setPhase("idle");
-  });
-
-  return <div ref={stage} className={`${styles.shore} ${styles.winter}`} data-season-play="winter" data-bird={phase}>
-    <i className={styles.ice} aria-hidden="true" />
-    <div className={styles.perchShadow} aria-hidden="true" />
-    <Reflection>{perch(true)}</Reflection>
-    <div className={styles.world} aria-hidden="true">{perch(false)}</div>
-    <SurfaceEffects {...surface} onSnowImpact={splash} />
-    {paused && phase === "settle" && <i className={styles.quietRipple} aria-hidden="true" />}
-    <button type="button" className={`${styles.hotspot} ${styles.birdHotspot}`}
-      aria-label="Greet the bird" aria-disabled={phase !== "idle"}
-      onPointerEnter={event => { if (active && event.pointerType === "mouse") setCurious(true); }}
-      onPointerLeave={() => setCurious(false)}
-      onClick={() => {
-        if (phase !== "idle") return;
-        if (!active) { award(); setPhase("settle"); return; }
-        started.current = performance.now();
-        setPhase("react");
-      }} />
-    <span role="status" className="sr-only">{phase === "settle" ? "Snow falls from the branch and ripples across the pond." : ""}</span>
   </div>;
 }
 

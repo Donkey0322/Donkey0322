@@ -13,7 +13,7 @@
   position: absolute;
   inset: 0;
 }
-.world i, .reflection i, .bird, .bird b {
+.world i, .reflection i {
   position: absolute;
   background-position: center;
   background-repeat: no-repeat;
@@ -112,20 +112,14 @@
   transform: rotate(-9deg);
 }
 .impact[data-kind=seed] b { width: clamp(15px, 5.5cqw, 34px); opacity: 0 }
-.impact[data-kind=snow] i, .impact[data-kind=water] i {
+.impact[data-kind=water] i {
   border-radius: 50%;
   width: clamp(3px, 1.45cqw, 7px);
   aspect-ratio: 1;
   background: #fdfeffde;
   box-shadow: 0 0 3px #cee9f8cc;
 }
-.impact[data-kind=snow] i {
-  border-radius: 58% 40% 61% 22%;
-  background: linear-gradient(149deg, #fffdf5 22%, #e4eff1ce 55%, #c1dee4b8);
-  box-shadow: 1px 1px 1px #325d7238;
-  animation-duration: var(--fall-time), 210ms;
-}
-.impact[data-kind=snow] b, .impact[data-kind=water] b {
+.impact[data-kind=water] b {
   width: clamp(12px, 7.5cqw, 40px);
   box-shadow: 0 0 0 1px #e8f4ed51;
 }
@@ -143,46 +137,6 @@
   opacity: 0;
   animation: season-ring 1140ms calc(var(--fall-delay) + var(--fall-time)) ease-out both;
 }
-
-.impact[data-kind=snow-clump] i {
-  width: clamp(10px, 3.45cqw, 20px);
-  aspect-ratio: 1.12;
-  margin: 0;
-  translate: -50% -50%;
-  border-radius: 55% 64% 37% 45%;
-  clip-path: polygon(4% 51%, 18% 24%, 45% 11%, 66% 19%, 76% 33%, 91% 41%, 96% 63%, 73% 86%, 49% 94%, 19% 79%);
-  background: radial-gradient(ellipse at 31% 23%, #fffff8 23%, #dfeff3 48%, #80abbd 88%);
-  animation: season-fall var(--fall-time) var(--fall-delay) cubic-bezier(.36,.04,.67,.55) both,
-    snow-melt 220ms calc(var(--fall-delay) + var(--fall-time)) ease-out forwards;
-}
-.impact[data-kind=snow-clump] b {
-  width: clamp(34px, 17.6cqw, 94px);
-  border-color: #f3fdfbe8;
-  border-bottom-color: #578493b0;
-  box-shadow: 0 0 3px 2px #d7f0f171, inset 0 -.5px 3px #6a96a433;
-}
-.impact[data-kind=snow-clump] b::before,
-.impact[data-kind=snow-clump] b::after {
-  position: absolute;
-  content: "";
-  inset: -28% -11%;
-  border: 1px solid #f0fbf98c;
-  border-bottom-color: #76a5a760;
-  border-radius: 49% 52% 48% 50%;
-  opacity: .78;
-}
-.impact[data-kind=snow-clump] b::after { inset: -59% -23%; opacity: .49 }
-.impact[data-kind=snow-clump] em {
-  position: absolute;
-  width: clamp(10px, 3.1cqw, 19px);
-  height: clamp(7px, 2.5cqh, 12px);
-  translate: -50% -78%;
-  background: radial-gradient(ellipse at center, #f9ffff 5%, #dfedf4e0 42%, transparent 76%);
-  clip-path: polygon(0 100%, 13% 50%, 34% 77%, 44% 5%, 59% 78%, 76% 43%, 100% 100%);
-  animation: snow-plip .31s calc(var(--fall-delay) + var(--fall-time)) both;
-}
-@keyframes snow-plip { from { opacity: 0; scale: .34 } 38% { opacity: .91 } to { opacity: 0; scale: 1.45 .55 } }
-@keyframes snow-melt { to { opacity: 0; scale: .78 .28 } }
 
 .spring {
   width: min(38vw, 54vh, 555px);
@@ -411,62 +365,6 @@
 .floatingLeaves i:nth-child(2) { left: 51%; top: 52%; animation-delay: -2s; scale: .84; --gust-leaf: 1.17 }
 .floatingLeaves i:nth-child(3) { left: 7%; top: 62%; animation-delay: -4s; scale: .6; opacity: .74; --gust-leaf: .55 }
 
-.winter {
-  width: min(39vw, 59vh, 564px);
-  --reflect-x: -4%;
-  --reflect-y: 111.5%;
-  --reflect-opacity: .48;
-  --reflect-skew: -5deg;
-  --reflect-scale: -.43;
-  --reflect-center: 72% 53%;
-  --reflect-blur: 1.55px;
-  --reflect-saturation: .49;
-}
-.winter .reflection { mix-blend-mode: normal }
-.ice {
-  position: absolute;
-  inset: 32% -16% -5% 39%;
-  background: url("/pond/seasons/winter-ice.webp") right bottom / contain no-repeat;
-  opacity: .45;
-}
-.perchShadow {
-  position: absolute;
-  inset: 74% 4% 5% 27%;
-  background: radial-gradient(ellipse at 70% 35%, #4d7f8f32, transparent 69%);
-  filter: blur(7px);
-}
-.perch {
-  position: absolute;
-  inset: 0;
-  translate: 0 4.1cqh;
-  transform-origin: 99% 45%;
-  animation: perch-idle 9.3s ease-in-out infinite alternate;
-}
-.winter:not([data-bird=idle]) .perch { animation: perch-snow 1.36s ease-out both }
-.snowBranch {
-  left: 25%; top: 35%; width: 82%; height: 38%;
-  background-image: url("/pond/seasons/v3-snow-perch.webp");
-  transform-origin: 62% 46%;
-}
-.winter:not([data-bird=idle]) .snowBranch { animation: twig-rebound 1.22s .095s ease-out both }
-.snowPatch {
-  position: absolute;
-  width: 1.8cqw;
-  height: .85cqh;
-  translate: -50% -50%;
-  border-radius: 65% 55% 51% 39%;
-  background: radial-gradient(ellipse at 49% 47%, #fcfdf8e8, #dbeaedb5 43%, transparent 72%);
-  transition: opacity .58s ease-out;
-}
-.winter:is([data-bird=falling],[data-bird=settle]) .snowPatch { opacity: 0; transition: opacity .07s ease-out }
-.pineBack {
-  left: 84%; top: 31%; width: 23%; height: 18%;
-  background-image: url("/pond/seasons/v4-snow-needles.webp");
-  opacity: .69;
-  filter: blur(.3px);
-  transform-origin: 98% 32%;
-  rotate: 3deg;
-}
 .quietRipple {
   position: absolute; left: 27%; top: 84%; width: 15%;
   aspect-ratio: 3.4; border: 1px solid #f0faffcf; border-radius: 50%;
@@ -474,40 +372,6 @@
 }
 .spring .quietRipple { left: 26%; top: 79%; border-color: #fce7e4b9 }
 .autumn .quietRipple { left: 37%; top: 81%; border-color: #faefcdbd }
-.perchContact {
-  left: 72%; top: 52%; width: 9%; height: 2.4%;
-  background: radial-gradient(ellipse, #455c6055, transparent 68%);
-  filter: blur(1px);
-}
-.bird {
-  left: 67.7%; top: 36.05%; width: 21.8%;
-  aspect-ratio: 368 / 244;
-  background: url("/pond/seasons/bird-idle.webp") center / 92% 100% no-repeat;
-}
-.bird:has(canvas[data-painted]) { background-image: none }
-.bird canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bird i {
-  left: 19.5%; top: 27.5%; width: 3.4%; height: 4.3%;
-  translate: -50% -50%;
-  opacity: 0;
-  background: radial-gradient(ellipse, #c6b8a6 46%, #e7dfd0 61%, transparent 73%);
-  animation: bird-blink 8.3s infinite;
-}
-.birdHotspot { left: 60%; top: 29%; width: 34%; height: 38% }
-@keyframes perch-idle { from { rotate: -.25deg } to { rotate: .26deg } }
-@keyframes perch-snow {
-  8% { rotate: -.38deg }
-  24% { rotate: -1.65deg }
-  45% { rotate: .92deg }
-  63% { rotate: -.28deg }
-  82% { rotate: .13deg }
-}
-@keyframes twig-rebound {
-  21% { rotate: -1.28deg }
-  47% { rotate: .78deg }
-  70% { rotate: -.23deg }
-}
-
 @media (max-aspect-ratio: 1/1) {
   .shore { width: min(66vw, 32vh); bottom: -4px }
   .summer { width: min(62vw, 31vh) }
@@ -544,4 +408,3 @@
 @keyframes pad-edge { from { scale: .99; opacity: .45 } to { scale: 1.035; opacity: .65 } }
 @keyframes pad-land { 42% { translate: 0 3.3%; rotate: 2.1deg } 76% { translate: 0 -.7%; rotate: -.5deg } }
 @keyframes leaf-drift { to { translate: -8cqw 3cqh; rotate: 52deg } }
-@keyframes bird-blink { 0%, 78%, 81%, 100% { opacity: 0 } 79%, 80% { opacity: 1 } }

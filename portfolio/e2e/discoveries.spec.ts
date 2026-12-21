@@ -192,38 +192,29 @@ test("autumn gust and winter snow impact award progress only after the active mo
   await button("Season: Autumn").dispatchEvent("click");
   await button("Switch to Winter").dispatchEvent("click");
   const greet = button("Greet the bird");
-  await greet.dispatchEvent("pointermove", { pointerType: "mouse", clientX: 1000 });
+  const bird = page.locator("[data-bird]");
+  await expect(bird.locator("canvas")).toHaveAttribute("data-painted", "");
+  await greet.dispatchEvent("pointerenter", { pointerType: "mouse" });
   await expect(greet).toBeEnabled();
   expect(await found()).not.toContain("winter");
-  await greet.press("Enter");
-  await expect(greet).toBeDisabled();
-  expect(await found()).not.toContain("winter");
-  await greet.dispatchEvent("click");
-  await page.clock.runFor(335);
-  await expect(page.locator("[data-bird]")).toHaveAttribute("data-bird", "falling");
-  expect(await found()).not.toContain("winter");
-  await expect(page.locator("[data-kind=snow-clump] [data-season-ripple]")).toHaveCount(1);
-  const finishFall = () => page.locator("[data-kind=snow-clump] i").last().evaluate(drop => {
-    const fall = drop.getAnimations().find(animation =>
-      animation instanceof CSSAnimation && animation.animationName.includes("season-fall"));
-    if (!fall) throw new Error("Missing main snow fall animation");
-    fall.finish();
-  });
-  await finishFall();
-  await expect(page.locator("[data-bird]")).toHaveAttribute("data-bird", "settle");
-  await expect.poll(found).toContain("winter");
-  await page.clock.runFor(1100);
-  await expect(greet).toBeEnabled();
+
+  for (let round = 0; round < 2; round++) {
+    await greet.press("Enter");
+    await expect(bird).toHaveAttribute("data-bird", "react");
+    await expect(greet).toBeDisabled();
+    await greet.dispatchEvent("click");
+    await page.clock.runFor(740);
+    await expect(bird).toHaveAttribute("data-bird", "falling");
+    expect((await found()).filter(season => season === "winter")).toHaveLength(round);
+    await page.clock.runFor(285);
+    await expect(bird).toHaveAttribute("data-bird", "settle");
+    await expect.poll(found).toContain("winter");
+    await page.clock.runFor(1270);
+    await expect(greet).toBeEnabled();
+    expect((await found()).filter(season => season === "winter")).toHaveLength(1);
+  }
   await expect(button("Offer a berry")).toHaveCount(0);
   await expect(button("Let it fly")).toHaveCount(0);
-  await greet.press("Enter");
-  await expect(greet).toBeDisabled();
-  await page.clock.runFor(335);
-  await finishFall();
-  await expect(page.locator("[data-bird]")).toHaveAttribute("data-bird", "settle");
-  await page.clock.runFor(1100);
-  await expect(greet).toBeEnabled();
-  expect((await found()).filter(season => season === "winter")).toHaveLength(1);
   await page.reload();
   await expect.poll(found).toEqual(expect.arrayContaining(["autumn", "winter"]));
 });

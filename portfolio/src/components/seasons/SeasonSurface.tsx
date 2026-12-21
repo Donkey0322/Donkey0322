@@ -4,7 +4,7 @@ import type { CSSProperties, PointerEvent } from "react";
 
 import styles from "@/components/seasons/SeasonPlay.module.css";
 
-type ParticleKind = "petal" | "seed" | "snow" | "water" | "snow-clump";
+type ParticleKind = "petal" | "seed" | "water";
 
 export interface Drop {
   kind: ParticleKind;
@@ -76,9 +76,7 @@ export function useSeasonSurface(active: boolean) {
   return { stage, bursts, emit, calm, wind, windLevel, release, clear };
 }
 
-export function SurfaceEffects({ bursts, release, onSnowImpact }:
-  Pick<ReturnType<typeof useSeasonSurface>, "bursts" | "release"> &
-  { onSnowImpact?: () => void }) {
+export function SurfaceEffects({ bursts, release }: Pick<ReturnType<typeof useSeasonSurface>, "bursts" | "release">) {
   return <div className={styles.surfaceEffects} aria-hidden="true">
     {bursts.map(({ id, drops }) => {
       const duration = Math.max(...drops.map(drop => drop.duration + (drop.delay ?? 0))) + 2200;
@@ -91,11 +89,8 @@ export function SurfaceEffects({ bursts, release, onSnowImpact }:
             "--fall-y": (fromY - y) + "cqh", "--fall-time": duration + "ms",
             "--fall-delay": delay + "ms", "--fall-turn": (index % 2 ? 135 : -150) + "deg",
           } as CSSProperties}>
-            <i onAnimationEnd={kind === "snow-clump" ? event => {
-              if (event.animationName.includes("season-fall")) onSnowImpact?.();
-            } : undefined} />
+            <i />
             {(touchesWater ?? kind !== "seed") && <b data-season-ripple="" />}
-            {kind === "snow-clump" && <em />}
           </span>
         ))}
       </span>;

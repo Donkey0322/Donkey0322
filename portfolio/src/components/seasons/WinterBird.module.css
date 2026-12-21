@@ -1,0 +1,61 @@
+.scene[data-season-play="winter"] { width: min(39vw, 59vh, 564px) }
+
+.art, .fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scene:has(.art[data-painted]) .fallback { visibility: hidden }
+
+.ice {
+  position: absolute;
+  inset: 32% -16% -5% 39%;
+  background: url("/pond/seasons/winter-ice.webp") right bottom / contain no-repeat;
+  opacity: .45;
+}
+
+.pine {
+  position: absolute;
+  left: 84%; top: 35.1%; width: 23%; height: 18%;
+  background: url("/pond/seasons/v4-snow-needles.webp") center / 100% 100% no-repeat;
+  opacity: .69;
+  filter: blur(.3px);
+  transform-origin: 98% 32%;
+  rotate: 3deg;
+}
+
+.fallback i {
+  position: absolute;
+  background: center / 100% 100% no-repeat;
+}
+.fallback i:first-child {
+  left: 25%; top: 39.1%; width: 82%; height: 38%;
+  background-image: url("/pond/seasons/v3-snow-perch.webp");
+}
+.fallback i:last-child {
+  left: 68.6%; top: 40.15%; width: 20%;
+  aspect-ratio: 120.2 / 86.7;
+  background-image: url("/pond/seasons/bird-idle.webp");
+}
+
+.hotspot { left: 60%; top: 29%; width: 34%; height: 38% }
+
+.quietRipple {
+  position: absolute;
+  left: 69%; top: 83%; width: 14%;
+  aspect-ratio: 3.8;
+  border: 1px solid #f4fffddd;
+  border-bottom-color: #57849396;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #e5f7fa45;
+  pointer-events: none;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .scene[data-season-play="winter"] { width: min(66vw, 32vh) }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .scene[data-season-play="winter"] { width: 53vh }
+}
