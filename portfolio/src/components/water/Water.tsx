@@ -47,19 +47,11 @@ function animate(
   let frameId = 0;
   let moon = canvas.dataset.night === "true" ? 1 : 0;
   const drops: (Point & { at: number })[] = [];
-  const water = canvas.parentElement;
-  let seen: number | null = null;
-
   function frame(now: number) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     time += dt;
     koi.step(dt, sx, sy);
-    if (seen !== koi.curiousKoi) {
-      seen = koi.curiousKoi;
-      if (seen === null) delete canvas.dataset.curiousKoi;
-      else canvas.dataset.curiousKoi = String(seen);
-    }
     wake -= dt;
     if (grid && wake <= 0) {
       for (let i = 0; i < poses.length; i += 4) {
@@ -133,7 +125,6 @@ function animate(
   function resize() {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    koi.stopLooking();
     const factor = Math.min(devicePixelRatio, 2, 2000 / Math.max(w, h));
     canvas.width = Math.round(w * factor);
     canvas.height = Math.round(h * factor);
@@ -170,18 +161,8 @@ function animate(
     koi.attract(point);
   }
 
-  function surfaceImpact(event: Event) {
-    const { detail } = event as CustomEvent<Point | null>;
-    if (!detail || canvas.dataset.night === "true") {
-      koi.stopLooking();
-      return;
-    }
-    koi.lookAt(detail, sx, sy);
-  }
-
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  if (!cover) water?.addEventListener("pond:curiosity", surfaceImpact);
   resize();
 
   frameId = requestAnimationFrame(frame);
@@ -192,8 +173,6 @@ function animate(
   window.addEventListener("pointercancel", leave);
   return () => {
     observer.disconnect();
-    water?.removeEventListener("pond:curiosity", surfaceImpact);
-    delete canvas.dataset.curiousKoi;
     window.removeEventListener("click", feed);
     cancelAnimationFrame(frameId);
     window.removeEventListener("pointermove", move);

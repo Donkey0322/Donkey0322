@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
-import type { ReactNode } from "react";
+import type { AnimationEvent } from "react";
 
 import { usePond } from "@/components/discoveries/discoveries";
 import { type DragonflyPhase, useDragonflyFlight } from "@/components/seasons/DragonflyFlight";
-import { PerchedBird, Silvergrass } from "@/components/seasons/SeasonIllustrations";
+import { grassSeedOrigins, PerchedBird, Reflection, Silvergrass } from "@/components/seasons/SeasonIllustrations";
 import { SurfaceEffects, useAmbientDrops, useSeasonSurface, useSeasonTimer } from "@/components/seasons/SeasonSurface";
 import { useSeason } from "@/providers/season";
 
@@ -12,15 +12,16 @@ import styles from "@/components/seasons/SeasonPlay.module.css";
 
 interface Motion { active: boolean; paused: boolean }
 
-function Reflection({ children }: { children: ReactNode }) {
-  return <div className={styles.reflection} aria-hidden="true">{children}</div>;
-}
+const blossomTips = [[.085,.115], [.24,.51], [.414,.441], [.595,.29], [.15,.87], [.33,.76]];
 
-function CherryBoughs() {
+function CherryBoughs({ sources = false }: { sources?: boolean }) {
   return <>
     <i className={styles.cherryBack} />
-    <i className={styles.cherryHigh} />
     <i className={styles.cherryLow} />
+    <i className={styles.cherryHigh}>
+      {sources && blossomTips.map(([x,y], i) => <b key={i} data-blossom-tip=""
+        className={styles.blossomTip} style={{ left: x * 100 + "%", top: y * 100 + "%" }} />)}
+    </i>
   </>;
 }
 
@@ -29,45 +30,73 @@ function Blossom({ active, paused }: Motion) {
   const surface = useSeasonSurface(active);
   const [shaking, shake] = useState(false);
 
-  function petals(count: number, direction = -1) {
-    const flowers = [[40,55], [54,47], [67,37], [75,34], [55,57], [70,60], [88,54], [66,77], [87,70]];
-    const spread = count < 4 ? Math.floor(performance.now() / 260) : 0;
-    surface.emit(Array.from({ length: count }, (_, i) => {
-      const [fromX, fromY] = flowers[(i + spread) % flowers.length];
-      return { kind: "petal", fromX, fromY, x: fromX + direction * (count > 3 ? 10 + i % 5 * 3 : 5 + i * 3),
-        y: Math.min(96, fromY + 21 + i * 7 % 17), duration: 780 + i % 5 * 145, delay: 30 + i * 59 };
+  function petals(full: boolean) {
+    const scene = surface.stage.current?.getBoundingClientRect();
+    if (!scene) return;
+    const tips = Array.from(surface.stage.current?.querySelectorAll("[data-blossom-tip]") ?? []);
+    const sources = full ? tips : [tips[Math.floor(performance.now() / 490) % tips.length]];
+    surface.emit(sources.flatMap((tip, i) => {
+      if (!tip) return [];
+      const origin = tip.getBoundingClientRect();
+      const fromX = (origin.x - scene.x) * 100 / scene.width;
+      const fromY = (origin.y - scene.y) * 100 / scene.height;
+      const y = Math.min(94, fromY + (full ? 25 + i * 5 % 13 : 24));
+      const offsets = full ? [20 + (i * 4) % 13, 31, 11, 39] : [11, 16, 22];
+      const nearWater = offsets.find(offset => document.elementFromPoint(
+        scene.x + scene.width * (fromX - offset) / 100, scene.y + scene.height * y / 100,
+      )?.closest("[data-feed]"));
+      const x = fromX - (nearWater ?? offsets[0]);
+      return [{ kind: "petal" as const, fromX, fromY, x, y, touchesWater: nearWater !== undefined,
+        accent: full && (i === 1 || i === 4),
+        duration: full ? 735 + (i * 157) % 475 : 1340, delay: full ? i * 67 : 0 }];
     }));
   }
 
-  useAmbientDrops(active, 6900, () => { if (!shaking) petals(2); });
-  useSeasonTimer("shake", shaking ? (paused ? 0 : 1300) : undefined, active || paused, () => shake(false));
+  useEffect(() => {
+    const reset = () => shake(false);
+    if (!active) reset();
+    window.addEventListener("resize", reset);
+    return () => window.removeEventListener("resize", reset);
+  }, [active]);
 
-  return <div ref={surface.stage} className={`${styles.shore} ${styles.spring}`} data-season-play="spring" data-shaking={shaking}>
+  useAmbientDrops(active, 7100, () => { if (!shaking) petals(false); });
+  useSeasonTimer("shake-release", shaking ? 126 : undefined, active, () => petals(true));
+  useSeasonTimer("shake", shaking ? (active ? 1770 : 680) : undefined, active || paused, () => shake(false));
+
+  return <div ref={surface.stage} className={`${styles.shore} ${styles.spring}`} data-season-play="spring" data-shaking={shaking && active}>
     <div className={styles.canopyShadow} aria-hidden="true" />
     <Reflection><CherryBoughs /></Reflection>
-    <div className={styles.world} aria-hidden="true"><CherryBoughs /></div>
+    <div className={styles.world} aria-hidden="true"><CherryBoughs sources /></div>
     <SurfaceEffects {...surface} />
+    {paused && shaking && <i className={styles.quietRipple} aria-hidden="true" />}
     <button type="button" className={`${styles.hotspot} ${styles.blossomHotspot}`}
       aria-label="Shake the cherry blossoms" aria-disabled={shaking}
-      onPointerMove={event => surface.wind(event, direction => { if (!shaking) petals(2, direction); })}
+      onPointerMove={event => surface.wind(event)}
       onPointerLeave={surface.calm}
       onClick={() => {
         if (shaking) return;
         if (!found.includes("spring")) discover("spring");
-        if (active) { shake(true); petals(9); }
+        if (active || paused) shake(true);
       }} />
   </div>;
 }
 
-function LilyPads({ reflected = false }: { reflected?: boolean }) {
-  return <>
-    <i className={`${styles.lily} ${styles.lilyUpper}`} />
-    <i className={`${styles.lily} ${styles.lilyLeft}`} />
-    <i className={`${styles.lily} ${styles.lilySmall}`} />
-    <i className={`${styles.lily} ${styles.lilyLanding}`} data-landing-pad={reflected ? undefined : ""}><b className={styles.dew} /><b className={styles.dewSmall} /></i>
-    <i className={styles.lotus} />
-    <i className={styles.lotusBud} />
-  </>;
+function LotusStems() {
+  const id = useId();
+  return <svg className={styles.stems} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop stopColor="#4a774e" stopOpacity=".66" />
+        <stop offset=".56" stopColor="#447759" stopOpacity=".37" />
+        <stop offset="1" stopColor="#386b59" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke={`url(#${id})`} strokeLinecap="round">
+      <path d="M 61,65 C 55,68 50,70 44,70 S 30,75 25,88" strokeWidth=".65" />
+      <path d="M 83,57 C 85,63 80,65 75,71 S 72,79 68,86" strokeWidth=".46" />
+      <path d="M 87,46 C 92,53 88,56 81,60 S 77,67 76,72" strokeWidth=".35" />
+    </g>
+  </svg>;
 }
 
 function Dragonfly({ active, paused }: Motion) {
@@ -84,18 +113,26 @@ function Dragonfly({ active, paused }: Motion) {
     setDew(sign < 0 ? "left" : "right");
   }
 
-  useEffect(() => { if (!active) setDew("idle"); }, [active]);
-  useSeasonTimer(dew, dew === "left" || dew === "right" ? 410 : undefined, active, () => {
-    const leaf = surface.stage.current?.querySelector("[data-landing-pad]")?.getBoundingClientRect();
+  useEffect(() => {
+    const reset = () => setDew("idle");
+    if (!active) reset();
+    window.addEventListener("resize", reset);
+    return () => window.removeEventListener("resize", reset);
+  }, [active]);
+
+  function dropDew(event: AnimationEvent<HTMLElement>) {
+    if (!active || (dew !== "left" && dew !== "right") || !event.animationName.includes("dew-roll")) return;
     const scene = surface.stage.current?.getBoundingClientRect();
-    if (leaf && scene) {
-      const fromX = (leaf.left + leaf.width * (direction.current < 0 ? .08 : .91) - scene.left) * 100 / scene.width;
-      const fromY = (leaf.top + leaf.height * .75 - scene.top) * 100 / scene.height;
-      surface.emit([{ kind: "water", fromX, fromY, x: Math.min(97, fromX + direction.current * 4.2),
-        y: Math.min(98, fromY + 8), duration: 335 }]);
+    const edge = event.currentTarget.getBoundingClientRect();
+    if (scene) {
+      const fromX = (edge.x + edge.width / 2 - scene.left) * 100 / scene.width;
+      const fromY = (edge.y + edge.height / 2 - scene.top) * 100 / scene.height;
+      surface.emit([{ kind: "water", fromX, fromY, x: Math.min(98, fromX + direction.current * 2.6),
+        y: Math.max(fromY + 1, Math.min(98, fromY + 5.4)), duration: 335 }]);
     }
     setDew("splash");
-  });
+  }
+
   useSeasonTimer(dew, dew === "splash" ? 680 : undefined, active, () => setDew("idle"));
 
   useDragonflyFlight(surface.stage, phase, active, paused, () => {
@@ -104,10 +141,21 @@ function Dragonfly({ active, paused }: Motion) {
   });
 
   return <div ref={surface.stage} className={`${styles.shore} ${styles.summer}`} data-season-play="summer" data-dragonfly={phase} data-dew={dew}>
-    <div className={styles.stems} aria-hidden="true"><i /><i /><i /></div>
     <div className={styles.padShadow} aria-hidden="true" />
-    <Reflection><LilyPads reflected /></Reflection>
-    <div className={styles.world} aria-hidden="true"><LilyPads /></div>
+    <LotusStems />
+    <Reflection><i className={styles.lotus} /><i className={styles.lotusBud} /></Reflection>
+    <div className={styles.world} aria-hidden="true">
+      <i className={`${styles.lily} ${styles.lilyUpper}`} />
+      <i className={`${styles.lily} ${styles.lilyLeft}`} />
+      <i className={`${styles.lily} ${styles.lilySmall}`} />
+      <i className={`${styles.lily} ${styles.lilyLanding}`} data-landing-pad="">
+        <b className={styles.padWake} />
+        <b className={styles.dew} onAnimationEnd={dropDew} />
+        <b className={styles.dewSmall} />
+      </i>
+      <i className={styles.lotus} />
+      <i className={styles.lotusBud} />
+    </div>
     <SurfaceEffects {...surface} />
     <i className={styles.flyShadow} data-fly-shadow="" aria-hidden="true" />
     <i className={styles.dragonfly} data-fly-actor="" aria-hidden="true" />
@@ -132,131 +180,145 @@ function AutumnBreeze({ active, paused }: Motion) {
   const surface = useSeasonSurface(active);
   const [gusting, gust] = useState(false);
   const started = useRef(0);
+  const origin = useRef(.73);
 
   function finish() {
     if (!found.includes("autumn")) discover("autumn");
     gust(false);
   }
 
-  function seeds(count: number, direction = -1) {
-    const plumes = [[46,53], [59,45], [67,32], [76,27], [68,60], [78,67]];
-    const head = count < 3 ? Math.floor(performance.now() / 270) : 0;
-    surface.emit(Array.from({ length: count }, (_, i) => {
-      const [fromX, fromY] = plumes[(head + i) % plumes.length];
-      return { kind: "seed", fromX, fromY, x: fromX + direction * (17 + i * 3 % 22),
-        y: Math.min(95, fromY + (i === 3 ? 38 : 9 + i * 5 % 23)), duration: 970 + i % 4 * 170, delay: 120 + i * 94, touchesWater: count > 3 && i === 3 };
-    }));
+  useEffect(() => {
+    const reset = () => { started.current = 0; gust(false); };
+    if (!active) reset();
+    window.addEventListener("resize", reset);
+    return () => window.removeEventListener("resize", reset);
+  }, [active]);
+
+  function seeds(gust: boolean) {
+    const sources = grassSeedOrigins(origin.current, gust);
+    surface.emit(sources.map(({ x, y, delay }, i) => ({
+      kind: "seed", fromX: x, fromY: y,
+      x: x - (13 + (i * 7) % 17),
+      y: Math.min(94, y + (i === 2 ? 46 : 13 + (i * 6) % 16)),
+      duration: 1040 + (i * 127) % 450,
+      delay,
+      accent: gust && i % 2 === 0,
+      touchesWater: gust && i === 2,
+    })));
   }
 
-  useAmbientDrops(active, 8900, () => { if (!gusting) seeds(1); });
-  useSeasonTimer("gust", gusting ? (paused ? 0 : 1780) : undefined, active || paused, finish);
+  function position(clientX: number) {
+    const scene = surface.stage.current?.getBoundingClientRect();
+    if (scene) origin.current = (clientX - scene.left) / scene.width;
+  }
 
-  return <div ref={surface.stage} className={`${styles.shore} ${styles.autumn}`} data-season-play="autumn" data-gust={gusting}>
+  useAmbientDrops(active, 12300, () => { if (!gusting) seeds(false); });
+  useSeasonTimer("gust", gusting ? (active ? 1720 : 680) : undefined, active || paused, finish);
+
+  return <div ref={surface.stage} className={`${styles.shore} ${styles.autumn}`} data-season-play="autumn" data-gust={gusting && active}>
+    <i className={styles.grassLight} aria-hidden="true" />
     <div className={styles.floatingLeaves} aria-hidden="true"><i /><i /><i /></div>
-    <Silvergrass active={active} started={started} wind={surface.windLevel} />
+    <Silvergrass active={active} started={started} wind={surface.windLevel} origin={origin} />
     <SurfaceEffects {...surface} />
+    {paused && gusting && <i className={styles.quietRipple} aria-hidden="true" />}
     <button type="button" className={`${styles.hotspot} ${styles.grassHotspot}`}
       aria-label="Send an autumn breeze" aria-disabled={gusting}
-      onPointerMove={event => surface.wind(event, direction => { if (!gusting) seeds(2, direction); })}
+      onPointerMove={event => {
+        if (gusting || event.pointerType !== "mouse") return;
+        position(event.clientX);
+        surface.wind(event);
+      }}
       onPointerLeave={surface.calm}
-      onClick={() => {
+      onClick={event => {
         if (gusting) return;
-        if (!active) { finish(); return; }
+        if (!active) {
+          if (!found.includes("autumn")) discover("autumn");
+          if (paused) gust(true);
+          return;
+        }
+        if (event.detail) position(event.clientX);
+        surface.calm();
         started.current = performance.now();
         gust(true);
-        seeds(7);
+        seeds(true);
       }} />
   </div>;
 }
 
 type BirdInteraction = "idle" | "react" | "falling" | "settle";
 
+// Each patch sits on existing snow in the visible branch artwork.
+const snowPatches = [[.58,.46], [.15,.66], [.285,.48], [.44,.47]];
+
 function WinterBird({ active, paused }: Motion) {
   const { discover, found } = usePond();
   const surface = useSeasonSurface(active);
   const [phase, setPhase] = useState<BirdInteraction>("idle");
   const started = useRef(0);
-  const point = useRef<{ x: number; y: number } | null>(null);
-  const berry = useRef<HTMLElement>(null);
-  const { stage, clear } = surface;
+  const [curious, setCurious] = useState(false);
+  const { stage } = surface;
 
   useEffect(() => {
-    const water = stage.current?.closest("section")?.querySelector("[data-water]");
-    const cancel = () => {
-      point.current = null;
+    const reset = () => {
       started.current = 0;
       setPhase("idle");
-      clear();
-      water?.dispatchEvent(new CustomEvent("pond:curiosity", { detail: null }));
+      setCurious(false);
     };
-    if (!active) cancel();
-    window.addEventListener("resize", cancel);
-    return () => {
-      window.removeEventListener("resize", cancel);
-      water?.dispatchEvent(new CustomEvent("pond:curiosity", { detail: null }));
-    };
-  }, [active, stage, clear]);
+    if (!active) reset();
+    window.addEventListener("resize", reset);
+    return () => window.removeEventListener("resize", reset);
+  }, [active]);
 
   function award() {
     if (!found.includes("winter")) discover("winter");
   }
 
-  function releaseBerry() {
-    const scene = stage.current?.getBoundingClientRect();
-    const fruit = berry.current?.getBoundingClientRect();
-    if (!scene || !fruit) { setPhase("idle"); return; }
-    const fromX = (fruit.left + fruit.width * .5 - scene.left) * 100 / scene.width;
-    const fromY = (fruit.top + fruit.height * .5 - scene.top) * 100 / scene.height;
-    const spots = [[fromX - 11, fromY + 17], [fromX - 19, fromY + 16], [fromX - 6, fromY + 12]];
-    const target = spots.find(([x,y]) => document.elementFromPoint(scene.left + scene.width * x / 100,
-      scene.top + scene.height * y / 100)?.closest("[data-feed]"));
-    const [x,y] = target ?? spots[0];
-    point.current = target ? { x, y } : null;
+  function releaseSnow() {
+    if (!stage.current) return;
+    const scene = stage.current.getBoundingClientRect();
+    const heights = [24, 19, 25, 22];
+    const drops = Array.from(stage.current.querySelectorAll("[data-snow-source]")).flatMap((patch, i) => {
+      const box = patch.getBoundingClientRect();
+      const fromX = (box.x + box.width / 2 - scene.x) * 100 / scene.width;
+      const fromY = (box.y + box.height / 2 - scene.y) * 100 / scene.height;
+      const options = [7 + i, 12 + i, 3 + i, -3];
+      const landingY = Math.min(94, fromY + heights[i]);
+      const drift = options.find(offset => document.elementFromPoint(
+        scene.x + scene.width * (fromX - offset) / 100, scene.y + scene.height * landingY / 100,
+      )?.closest("[data-feed]"));
+      if (drift === undefined && i !== 0) return [];
+      return [{
+        kind: i === 0 ? "snow-clump" as const : "snow" as const,
+        fromX, fromY, x: fromX - (drift ?? 5), y: landingY,
+        duration: [635, 720, 560, 795][i], delay: [0, 35, 80, 118][i],
+        touchesWater: drift !== undefined,
+      }];
+    });
     setPhase("falling");
-    surface.emit([
-      { kind: "berry", fromX, fromY, x, y, duration: 660 },
-      ...[[42,62], [59,58], [69,58], [82,53]].map(([snowX, snowY], i) => ({
-        kind: "snow" as const, fromX: snowX, fromY: snowY,
-        x: snowX - 3 - i * 2, y: Math.min(91, snowY + 21 + i), duration: 650 + i * 65, delay: 68 + i * 82,
-      })),
-    ]);
+    surface.emit(drops);
   }
 
   function splash() {
     if (phase !== "falling") return;
-    const scene = stage.current?.getBoundingClientRect();
-    const water = stage.current?.closest("section")?.querySelector("[data-water]");
-    const bounds = water?.getBoundingClientRect();
-    if (active && scene && water && bounds && point.current) {
-      const x = scene.left + scene.width * point.current.x / 100;
-      const y = scene.top + scene.height * point.current.y / 100;
-      if (document.elementFromPoint(x, y)?.closest("[data-feed]")) {
-        water.dispatchEvent(new CustomEvent("pond:curiosity", {
-          detail: { x: (x - bounds.left) / bounds.width, y: (y - bounds.top) / bounds.height },
-        }));
-      }
-    }
-    point.current = null;
     award();
     setPhase("settle");
   }
 
   function perch(reflected: boolean) {
     return <div className={styles.perch}>
-      <i className={styles.snowBranch} />
-      <i className={styles.pineForeground} />
+      <i className={styles.pineBack} />
+      <i className={styles.snowBranch}>
+        {snowPatches.map(([x, y], i) => <b key={i} className={styles.snowPatch}
+          data-snow-source={reflected ? undefined : ""}
+          style={{ left: x * 100 + "%", top: y * 100 + "%" }} />)}
+      </i>
       <i className={styles.perchContact} />
-      <i className={styles.attachedBerry} ref={reflected ? undefined : berry}
-        data-attached-berry="" data-present={phase === "idle" || phase === "react"} />
-      <PerchedBird active={active} started={started} wind={surface.windLevel} />
+      <PerchedBird active={active} started={started} curious={curious} reflected={reflected} />
     </div>;
   }
 
-  useAmbientDrops(active, 9100, () => {
-    if (phase === "idle") surface.emit([{ kind: "water", fromX: 45, fromY: 65, x: 43, y: 84, duration: 820 }]);
-  });
-  useSeasonTimer(phase, phase === "react" ? 385 : undefined, active, releaseBerry);
-  useSeasonTimer(phase, phase === "settle" ? (paused ? 680 : 1050) : undefined, active || paused, () => {
+  useSeasonTimer(phase, phase === "react" ? 295 : undefined, active, releaseSnow);
+  useSeasonTimer(phase, phase === "settle" ? (paused ? 680 : 1070) : undefined, active || paused, () => {
     started.current = 0;
     setPhase("idle");
   });
@@ -266,25 +328,19 @@ function WinterBird({ active, paused }: Motion) {
     <div className={styles.perchShadow} aria-hidden="true" />
     <Reflection>{perch(true)}</Reflection>
     <div className={styles.world} aria-hidden="true">{perch(false)}</div>
-    <SurfaceEffects {...surface} onBerryImpact={splash} />
+    <SurfaceEffects {...surface} onSnowImpact={splash} />
     {paused && phase === "settle" && <i className={styles.quietRipple} aria-hidden="true" />}
     <button type="button" className={`${styles.hotspot} ${styles.birdHotspot}`}
       aria-label="Greet the bird" aria-disabled={phase !== "idle"}
-      onPointerMove={event => {
-        surface.wind(event);
-        if (active && event.pointerType === "mouse") {
-          const box = event.currentTarget.getBoundingClientRect();
-          surface.windLevel.current = Math.max(-1, Math.min(.95, (event.clientX - box.left) / box.width * 1.7 - 1));
-        }
-      }}
-      onPointerLeave={surface.calm}
+      onPointerEnter={event => { if (active && event.pointerType === "mouse") setCurious(true); }}
+      onPointerLeave={() => setCurious(false)}
       onClick={() => {
         if (phase !== "idle") return;
         if (!active) { award(); setPhase("settle"); return; }
         started.current = performance.now();
         setPhase("react");
       }} />
-    <span role="status" className="sr-only">{phase === "settle" ? "A berry drops from the snowy branch into the pond." : ""}</span>
+    <span role="status" className="sr-only">{phase === "settle" ? "Snow falls from the branch and ripples across the pond." : ""}</span>
   </div>;
 }
 

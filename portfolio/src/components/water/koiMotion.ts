@@ -112,35 +112,11 @@ function createSwimmers(fish: Koi[], cover: boolean) {
   let time = 0;
   let food: Point | null = null;
   let feedingTime = 0;
-  let glance: { point: Point; index: number; remaining: number } | null = null;
 
   return {
     poses,
     beats,
-    get curiousKoi() { return glance?.index ?? null; },
-    stopLooking() { glance = null; },
-    lookAt(point: Point, sx: number, sy: number) {
-      if (cover || feedingTime > 0) return;
-      let nearest = .62;
-      let chosen = -1;
-      for (const [index, koi] of fish.entries()) {
-        if (koi.x < .04 || koi.x > .96 || koi.y < .05 || koi.y > .94) continue;
-        const dx = (point.x - koi.x) * sx, dy = (point.y - koi.y) * sy;
-        const heading = Math.abs(angleError(Math.atan2(dy, dx), koi.angle));
-        const distance = Math.hypot(dx, dy);
-        // A fish already swimming away from a splash at the viewport edge
-        // needs room to turn. Prefer a fish that can approach across the pond.
-        const effort = distance + heading * .13 + smoothstep(1.3, 2.6, heading) * .09;
-        if (distance > .48) continue;
-        if (effort < nearest) {
-          nearest = effort;
-          chosen = index;
-        }
-      }
-      if (chosen >= 0) glance = { point, index: chosen, remaining: 4.4 };
-    },
     attract(point: Point, seconds = FEEDING_SECONDS) {
-      glance = null;
       food = point;
       for (const koi of fish) koi.arrived = false;
       feedingTime = seconds;
@@ -148,10 +124,6 @@ function createSwimmers(fish: Koi[], cover: boolean) {
     step(dt: number, sx: number, sy: number) {
       time += dt;
       feedingTime = Math.max(0, feedingTime - dt);
-      if (glance) {
-        glance.remaining -= dt;
-        if (glance.remaining <= 0) glance = null;
-      }
       const feedStrength = smoothstep(0, 1.6, feedingTime);
       const speedBlend = 1 - Math.exp(-dt * (1.8 + 5 * feedStrength));
       const turnBlend = 1 - Math.exp(-dt * (2.8 + 7 * feedStrength));
@@ -176,16 +148,6 @@ function createSwimmers(fish: Koi[], cover: boolean) {
           const foodSpeed = koi.cruise * (0.14 + 5.8 * approach);
           desiredSpeed += feedStrength * (foodSpeed - desiredSpeed);
           desiredTurn += feedStrength * ((koi.arrived ? 0 : error * 6) - desiredTurn);
-        }
-
-        if (glance?.index === index && feedStrength === 0) {
-          const dx = (glance.point.x - koi.x) * sx, dy = (glance.point.y - koi.y) * sy;
-          const distance = Math.hypot(dx, dy);
-          const heading = angleError(Math.atan2(dy, dx), koi.angle);
-          const inspect = smoothstep(0, 1.1, glance.remaining) * (1 - smoothstep(3.85, 4.4, glance.remaining));
-          if (glance.remaining < 3.5 && distance < koi.length * .43 && Math.abs(heading) < 1.3) glance.remaining = Math.min(glance.remaining, .72);
-          desiredTurn += (heading * 3.6 - desiredTurn) * inspect;
-          desiredSpeed += (koi.cruise * (1 + 1.65 * smoothstep(.12, .33, distance)) - desiredSpeed) * inspect;
         }
 
         const bend = advanceKoi(koi, desiredSpeed, desiredTurn, speedBlend, turnBlend, dt, sx, sy);

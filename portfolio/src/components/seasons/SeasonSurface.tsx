@@ -4,9 +4,9 @@ import type { CSSProperties, PointerEvent } from "react";
 
 import styles from "@/components/seasons/SeasonPlay.module.css";
 
-type ParticleKind = "petal" | "seed" | "snow" | "water" | "berry";
+type ParticleKind = "petal" | "seed" | "snow" | "water" | "snow-clump";
 
-interface Drop {
+export interface Drop {
   kind: ParticleKind;
   x: number;
   y: number;
@@ -15,6 +15,7 @@ interface Drop {
   duration: number;
   delay?: number;
   touchesWater?: boolean;
+  accent?: boolean;
 }
 
 interface Burst { id: number; drops: Drop[] }
@@ -22,7 +23,7 @@ interface Burst { id: number; drops: Drop[] }
 /** Local wind is measured relative to the hotspot and never claims a discovery. */
 export function useSeasonSurface(active: boolean) {
   const stage = useRef<HTMLDivElement>(null);
-  const lastPointer = useRef({ x: 0, at: 0, impulseAt: 0 });
+  const lastPointer = useRef({ x: 0, at: 0, impulseAt: -Infinity });
   const serial = useRef(0);
   const windLevel = useRef(0);
   const [bursts, setBursts] = useState<Burst[]>([]);
@@ -31,7 +32,6 @@ export function useSeasonSurface(active: boolean) {
     windLevel.current = 0;
     lastPointer.current.at = 0;
     stage.current?.style.removeProperty("--pointer-wind");
-    stage.current?.style.removeProperty("--pointer-pressure");
     setBursts(previous => previous.length ? [] : previous);
   }, []);
 
@@ -42,14 +42,13 @@ export function useSeasonSurface(active: boolean) {
   }, [active, clear]);
 
   function emit(drops: Drop[]) {
-    if (!active) return;
+    if (!active || !drops.length) return;
     const id = ++serial.current;
     setBursts(previous => [...previous.slice(-1), { id, drops }]);
   }
 
   function calm() {
     stage.current?.style.removeProperty("--pointer-wind");
-    stage.current?.style.removeProperty("--pointer-pressure");
     lastPointer.current.at = 0;
     windLevel.current = 0;
   }
@@ -64,7 +63,6 @@ export function useSeasonSurface(active: boolean) {
     const amount = Math.max(-5, Math.min(5, speed * 3.2));
     windLevel.current = amount / 5;
     stage.current?.style.setProperty("--pointer-wind", amount + "deg");
-    stage.current?.style.setProperty("--pointer-pressure", String(Math.abs(amount) / 5));
     if (Math.abs(amount) > 2.1 && event.timeStamp - previous.impulseAt > 840) {
       previous.impulseAt = event.timeStamp;
       onImpulse?.(Math.sign(amount));
@@ -78,26 +76,26 @@ export function useSeasonSurface(active: boolean) {
   return { stage, bursts, emit, calm, wind, windLevel, release, clear };
 }
 
-export function SurfaceEffects({ bursts, release, onBerryImpact }:
+export function SurfaceEffects({ bursts, release, onSnowImpact }:
   Pick<ReturnType<typeof useSeasonSurface>, "bursts" | "release"> &
-  { onBerryImpact?: (point: { x: number; y: number }) => void }) {
+  { onSnowImpact?: () => void }) {
   return <div className={styles.surfaceEffects} aria-hidden="true">
     {bursts.map(({ id, drops }) => {
-      const duration = Math.max(...drops.map(drop => drop.duration + (drop.delay ?? 0))) + 1550;
+      const duration = Math.max(...drops.map(drop => drop.duration + (drop.delay ?? 0))) + 2200;
       return <span key={id} className={styles.burst} data-season-burst=""
         style={{ animationDuration: duration + "ms" }}
         onAnimationEnd={event => { if (event.currentTarget === event.target) release(id); }}>
-        {drops.map(({ kind, x, y, fromX, fromY, duration, delay = 0, touchesWater }, index) => (
-          <span key={index} className={styles.impact} data-kind={kind} style={{
+        {drops.map(({ kind, x, y, fromX, fromY, duration, delay = 0, touchesWater, accent }, index) => (
+          <span key={index} className={styles.impact} data-kind={kind} data-accent={accent} style={{
             left: x + "%", top: y + "%", "--fall-x": (fromX - x) + "cqw",
             "--fall-y": (fromY - y) + "cqh", "--fall-time": duration + "ms",
             "--fall-delay": delay + "ms", "--fall-turn": (index % 2 ? 135 : -150) + "deg",
           } as CSSProperties}>
-            <i onAnimationEnd={kind === "berry" ? event => {
-              if (event.animationName.includes("season-fall")) onBerryImpact?.({ x, y });
+            <i onAnimationEnd={kind === "snow-clump" ? event => {
+              if (event.animationName.includes("season-fall")) onSnowImpact?.();
             } : undefined} />
-            {(kind !== "seed" || touchesWater) && <b data-season-ripple="" />}
-            {kind === "berry" && <em />}
+            {(touchesWater ?? kind !== "seed") && <b data-season-ripple="" />}
+            {kind === "snow-clump" && <em />}
           </span>
         ))}
       </span>;

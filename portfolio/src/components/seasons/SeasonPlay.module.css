@@ -8,7 +8,6 @@
   container-type: size;
   pointer-events: none;
   --pointer-wind: 0deg;
-  --gust: 0deg;
 }
 .world, .reflection, .surfaceEffects, .burst {
   position: absolute;
@@ -20,21 +19,24 @@
   background-repeat: no-repeat;
   background-size: 100% 100%;
 }
+.refraction { position: absolute; pointer-events: none }
 .reflection {
   transform-origin: top left;
-  transform: translate(var(--reflect-x, -8%), var(--reflect-y, 98%)) skewX(var(--reflect-skew, -13deg)) scaleY(var(--reflect-scale, -.48));
+  transform: translate(var(--reflect-x, -8%), var(--reflect-y, 98%))
+    skewX(var(--reflect-skew, -10deg)) scaleY(var(--reflect-scale, -.58));
   opacity: var(--reflect-opacity, .28);
-  filter: blur(1px) saturate(.76);
-  mask-image: linear-gradient(to bottom, transparent 2%, #000 18%, #000 74%, transparent 98%);
+  mask-image: radial-gradient(ellipse at var(--reflect-center, 70% 55%), #000 14%, #000d 42%, #0006 65%, transparent 88%);
   mix-blend-mode: multiply;
 }
-.reflection::after {
-  content: "";
+.reflection > div {
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(1deg, transparent 0 8px, #e9f0d522 9px 10px, transparent 13px 18px);
-  mask-image: linear-gradient(115deg, transparent 19%, black 37%, transparent 83%);
-  animation: reflected-water 5.4s ease-in-out infinite alternate;
+  filter: var(--refraction) blur(var(--reflect-blur, 1px)) saturate(var(--reflect-saturation, .7));
+  animation: reflection-current 7.2s ease-in-out infinite alternate;
+}
+@keyframes reflection-current {
+  from { translate: -.75% -.3%; }
+  to { translate: 1% 1.1%; }
 }
 .hotspot {
   position: absolute;
@@ -63,24 +65,44 @@
     season-drift 950ms calc(var(--fall-delay) + var(--fall-time)) ease-out forwards;
 }
 .impact[data-kind=petal] i {
-  width: clamp(6px, 3.25cqw, 17px);
-  background: linear-gradient(147deg, #fff1da 3%, #efd3c3 31%, #d88e9b 70%, #b57381);
-  box-shadow: 1px 1px 2px #6d5a4b55;
-  animation-timing-function: cubic-bezier(.33,.14,.57,.88), ease-out;
-  animation-duration: var(--fall-time), 1420ms;
+  width: clamp(6px, 2.95cqw, 14px);
+  margin: 0;
+  translate: -50% -50%;
+  background: linear-gradient(151deg, #fff0de 10%, #edc9c5 38%, #dc8f9f 74%, #a75c75);
+  box-shadow: .6px .65px 1.5px #814e4c64;
+  animation: petal-air var(--fall-time) var(--fall-delay) cubic-bezier(.48,.10,.56,.94) both,
+    petal-water 1820ms calc(var(--fall-delay) + var(--fall-time)) cubic-bezier(.21,.48,.52,1) forwards;
+}
+.impact[data-kind=petal][data-accent=true] i { width: clamp(8px, 3.95cqw, 20px); }
+.impact[data-kind=petal] b {
+  width: clamp(20px, 8.1cqw, 45px);
+  border-bottom-color: #8b968270;
+}
+@keyframes petal-air {
+  0% { transform: translate(var(--fall-x),var(--fall-y)) rotate(-13deg) rotateY(31deg); opacity: 0 }
+  9% { opacity: .97 }
+  39% { transform: translate(calc(var(--fall-x) * .67 + .8cqw), calc(var(--fall-y) * .78)) rotate(calc(var(--fall-turn) * .42)) rotateY(73deg); }
+  68% { transform: translate(calc(var(--fall-x) * .31 - 1.35cqw), calc(var(--fall-y) * .38)) rotate(calc(var(--fall-turn) * .84)) rotateY(-31deg); }
+  100% { transform: translate(0,0) rotate(var(--fall-turn)) scaleY(.58); opacity: .91 }
+}
+@keyframes petal-water {
+  0% { transform: translate(0,0) rotate(var(--fall-turn)) scaleY(.58); opacity: .91 }
+  26% { opacity: .9 }
+  100% { transform: translate(-7.4cqw, 1.9cqh) rotate(calc(var(--fall-turn) + 21deg)) scaleY(.57); opacity: 0 }
 }
 .impact[data-kind=seed] i {
-  width: clamp(8px, 3.05cqw, 17px);
+  width: clamp(9px, 3.45cqw, 20px);
   aspect-ratio: 1.2;
   border-radius: 0;
   background: none;
   box-shadow: none;
-  filter: drop-shadow(0 .55px .6px #9c6c367f);
+  filter: drop-shadow(1px 1px .8px #845326a0);
   animation-timing-function: cubic-bezier(.2,.67,.27,1), ease-out;
 }
+.impact[data-kind=seed][data-accent=true] i { width: clamp(12px, 4.4cqw, 25px); }
 .impact[data-kind=seed] i::before {
   content: ""; position: absolute; inset: 0 12% 19%;
-  background: repeating-conic-gradient(from -94deg at 50% 98%, #fff5d7 0 4deg, transparent 5deg 13deg);
+  background: repeating-conic-gradient(from -94deg at 50% 98%, #fff5d7 0 4deg, transparent 5deg 11deg);
   mask-image: radial-gradient(ellipse at bottom, #000 0 43%, #0008 60%, transparent 74%);
 }
 .impact[data-kind=seed] i::after {
@@ -122,51 +144,65 @@
   animation: season-ring 1140ms calc(var(--fall-delay) + var(--fall-time)) ease-out both;
 }
 
-.impact[data-kind=berry] i, .attachedBerry {
-  width: clamp(7px, 2.15cqw, 12px);
-  aspect-ratio: .97;
-  border-radius: 49% 51% 45% 55%;
-  background: radial-gradient(circle at 32% 28%, #ffe6c0 1%, #e5634f 18%, #ba342b 55%, #762e2a 94%);
-  box-shadow: 0 1px 1px #57372b77;
-}
-.impact[data-kind=berry] i {
+.impact[data-kind=snow-clump] i {
+  width: clamp(10px, 3.45cqw, 20px);
+  aspect-ratio: 1.12;
   margin: 0;
   translate: -50% -50%;
-  animation: season-fall var(--fall-time) var(--fall-delay) cubic-bezier(.49,.03,.73,.4) both,
-    season-drift 810ms calc(var(--fall-delay) + var(--fall-time)) ease-out forwards;
+  border-radius: 55% 64% 37% 45%;
+  clip-path: polygon(4% 51%, 18% 24%, 45% 11%, 66% 19%, 76% 33%, 91% 41%, 96% 63%, 73% 86%, 49% 94%, 19% 79%);
+  background: radial-gradient(ellipse at 31% 23%, #fffff8 23%, #dfeff3 48%, #80abbd 88%);
+  animation: season-fall var(--fall-time) var(--fall-delay) cubic-bezier(.36,.04,.67,.55) both,
+    snow-melt 220ms calc(var(--fall-delay) + var(--fall-time)) ease-out forwards;
 }
-.impact[data-kind=berry] b {
-  width: clamp(32px, 19cqw, 97px);
-  border-color: #f5fffeeb;
-  border-bottom-color: #416e826b;
-  box-shadow: 0 0 0 3px #d9f7f98b, 0 0 0 5px #426e8236, 0 0 0 7px #eefaff55, inset 0 1px 4px #45778879;
+.impact[data-kind=snow-clump] b {
+  width: clamp(34px, 17.6cqw, 94px);
+  border-color: #f3fdfbe8;
+  border-bottom-color: #578493b0;
+  box-shadow: 0 0 3px 2px #d7f0f171, inset 0 -.5px 3px #6a96a433;
 }
-.impact[data-kind=berry] em {
+.impact[data-kind=snow-clump] b::before,
+.impact[data-kind=snow-clump] b::after {
   position: absolute;
-  width: clamp(8px, 3.6cqw, 18px);
-  height: clamp(6px, 2.8cqh, 11px);
-  translate: -50% -74%;
-  background: radial-gradient(ellipse at center, #efffff 5%, #d4eef6a0 36%, transparent 73%);
-  clip-path: polygon(0 100%, 13% 56%, 36% 81%, 46% 0, 57% 82%, 76% 39%, 100% 100%);
-  animation: berry-plip .38s calc(var(--fall-delay) + var(--fall-time)) both;
+  content: "";
+  inset: -28% -11%;
+  border: 1px solid #f0fbf98c;
+  border-bottom-color: #76a5a760;
+  border-radius: 49% 52% 48% 50%;
+  opacity: .78;
 }
-@keyframes berry-plip { from { opacity: 0; scale: .35 } 36% { opacity: .84 } to { opacity: 0; scale: 1.6 .5 } }
+.impact[data-kind=snow-clump] b::after { inset: -59% -23%; opacity: .49 }
+.impact[data-kind=snow-clump] em {
+  position: absolute;
+  width: clamp(10px, 3.1cqw, 19px);
+  height: clamp(7px, 2.5cqh, 12px);
+  translate: -50% -78%;
+  background: radial-gradient(ellipse at center, #f9ffff 5%, #dfedf4e0 42%, transparent 76%);
+  clip-path: polygon(0 100%, 13% 50%, 34% 77%, 44% 5%, 59% 78%, 76% 43%, 100% 100%);
+  animation: snow-plip .31s calc(var(--fall-delay) + var(--fall-time)) both;
+}
+@keyframes snow-plip { from { opacity: 0; scale: .34 } 38% { opacity: .91 } to { opacity: 0; scale: 1.45 .55 } }
+@keyframes snow-melt { to { opacity: 0; scale: .78 .28 } }
 
 .spring {
   width: min(38vw, 54vh, 555px);
-  --reflect-x: -13%;
-  --reflect-y: 109%;
-  --reflect-opacity: .56;
-  --reflect-scale: -.53;
+  --reflect-x: -22%;
+  --reflect-y: 110%;
+  --reflect-opacity: .46;
+  --reflect-scale: -.64;
+  --reflect-skew: -11deg;
+  --reflect-center: 63% 56%;
+  --reflect-blur: 1.6px;
+  --reflect-saturation: 1.02;
 }
 .cherryBack, .cherryHigh, .cherryLow {
   transform-origin: 98% 42%;
-  transform: rotate(calc(var(--pointer-wind) + var(--gust)));
+  transform: rotate(var(--pointer-wind));
   animation: branch-breathe 7.4s ease-in-out infinite alternate;
   transition: transform .52s cubic-bezier(.23,.69,.22,1.17);
 }
 .cherryBack {
-  right: -7%; top: 17%; width: 60%; height: 36%;
+  right: -13%; top: 18%; width: 56%; height: 36%;
   background-image: url("/pond/seasons/cherry-high.webp");
   opacity: .67;
   filter: saturate(.8) blur(.23px);
@@ -178,12 +214,15 @@
   filter: saturate(.91);
 }
 .cherryLow {
-  right: -7%; top: 65%; width: 60%; height: 32%;
+  right: -11%; top: 61%; width: 57%; height: 34%;
   background-image: url("/pond/seasons/cherry-low.webp");
+  filter: saturate(.86);
+  opacity: .87;
   animation-duration: 9.1s;
   animation-delay: -3.2s;
 }
-.spring[data-shaking=true] :is(.cherryBack,.cherryHigh,.cherryLow) { animation: branch-shake 1.27s ease-out both }
+.blossomTip { position: absolute; width: 1px; height: 1px; }
+.spring[data-shaking=true] :is(.cherryBack,.cherryHigh,.cherryLow) { animation: branch-shake 1.21s ease-out both }
 .spring[data-shaking=true] .cherryBack { animation-delay: 27ms }
 .spring[data-shaking=true] .cherryLow { animation-delay: 45ms }
 .canopyShadow {
@@ -194,40 +233,30 @@
   filter: blur(8px);
 }
 .blossomHotspot { left: 33%; top: 33%; width: 61%; height: 57%; transform: rotate(-13deg) }
-.spring .reflection {
-  filter: blur(.8px) saturate(.97);
-  mask-image: repeating-linear-gradient(2deg, #000 0 5px, #0005 7px 10px, #000c 12px 16px),
-    radial-gradient(ellipse at 71% 51%, #000 20%, #000d 52%, transparent 86%);
-  mask-composite: intersect;
-  animation: reflection-riffle 5.7s ease-in-out infinite alternate;
-}
-@keyframes reflection-riffle { from { translate: -1% 0 } to { translate: 1% .9% } }
+.spring .reflection { mix-blend-mode: normal }
+.spring .reflection .cherryLow { opacity: .24 }
+.spring .reflection .cherryBack { opacity: .38 }
 
 .summer {
   width: min(37vw, 56vh, 536px);
-  --reflect-opacity: .15;
-  --reflect-y: 111%;
-  --reflect-x: -2%;
+  --reflect-opacity: .18;
+  --reflect-y: 108%;
+  --reflect-x: -4%;
+  --reflect-scale: -.58;
+  --reflect-center: 66% 57%;
+  --reflect-blur: 2px;
   --lotus-x: 54%; --lotus-y: 62%; --lotus-w: 44%; --lotus-h: 36%;
 }
+/* Only the raised flower and bud reflect here. Flat pads sit on the surface. */
+.summer .reflection > div { filter: blur(1.55px) saturate(.73) }
 .stems {
   position: absolute;
-  inset: 37% 1% 0 11%;
-  filter: blur(1.15px);
-  opacity: .59;
-  mask-image: linear-gradient(to bottom, transparent 5%, #000 32%, #000a 62%, transparent 96%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: blur(.8px);
+  mix-blend-mode: multiply;
 }
-.stems i {
-  position: absolute;
-  width: 33%;
-  height: 62%;
-  border-radius: 50%;
-  border-left: clamp(2px, .8cqw, 4px) solid #376953;
-  transform: rotate(27deg);
-}
-.stems i:first-child { left: 32%; top: 22%; width: 26%; height: 78% }
-.stems i:nth-child(2) { left: 63%; top: 1%; rotate: -29deg }
-.stems i:last-child { left: 69%; top: 27%; rotate: -18deg; opacity: .75 }
 .lily, .lotus, .lotusBud {
   transform: rotate(calc(var(--leaf-angle, 0deg) + var(--pointer-wind)));
   transition: transform .55s cubic-bezier(.22,.65,.3,1.17);
@@ -235,62 +264,84 @@
 }
 .lily {
   background-image: url("/pond/seasons/lotus-pad-a.webp");
-  filter: drop-shadow(-2px 2px 1px #30645564) drop-shadow(-3px 5px 4px #2c675e4c);
+  filter: drop-shadow(.1px .9px 1.1px #365f4352);
 }
-.lily::after {
+.lily::before, .lily::after, .padWake {
   position: absolute;
   content: "";
-  inset: 6% -2.2% -2%;
-  border: 1px solid #e8f5d78c;
+  inset: 3% -2%;
+  border: 1px solid #eff8d8a1;
   border-top-color: transparent;
   border-right-color: transparent;
-  border-radius: 53% 43% 47% 48%;
-  opacity: .73;
-  animation: pad-edge 4.2s ease-in-out infinite alternate var(--phase, 0s);
+  border-radius: 51% 46% 49% 55%;
+  transform: rotate(var(--glint, -16deg));
+  mask-image: linear-gradient(113deg, #000b, #0002 39%, transparent 46% 100%);
+  opacity: .65;
+  animation: pad-edge 4.7s ease-in-out infinite alternate var(--phase, 0s);
 }
-.lilyUpper { left: 69%; top: 25%; width: 35%; height: 30%; --leaf-angle: 17deg; --phase: -3s }
+.lily::after {
+  inset: 3% -4.5% -5%;
+  mask-image: radial-gradient(ellipse 29% 24% at 25% 82%, #000, transparent);
+  border-color: #f3f9de83;
+}
+.lilyUpper { left: 69%; top: 25%; width: 35%; height: 30%; --leaf-angle: 17deg; --phase: -3s; --glint: 9deg }
 .lilyLeft {
-  left: 25%; top: 44%; width: 34%; height: 28%; --leaf-angle: -20deg; --phase: -2s;
+  left: 25%; top: 44%; width: 34%; height: 28%; --leaf-angle: -20deg; --phase: -2s; --glint: -3deg;
   background-image: url("/pond/seasons/lotus-pad-b.webp");
+  filter: drop-shadow(-.65px 1px 1.45px #396c454e);
 }
-.lilySmall { left: 31%; top: 72%; width: 24%; height: 19%; --leaf-angle: 9deg; --phase: -5s }
+.lilySmall {
+  left: 31%; top: 72%; width: 24%; height: 19%; --leaf-angle: 9deg; --phase: -5s; --glint: -29deg;
+  filter: drop-shadow(.8px .8px .9px #3e754852);
+}
 .lilyLanding {
   left: var(--lotus-x); top: var(--lotus-y); width: var(--lotus-w); height: var(--lotus-h); --leaf-angle: -12deg; --phase: -4s;
-  filter: drop-shadow(-2px 3px 1px #2a625665) drop-shadow(-4px 6px 5px #28594c55);
+  filter: drop-shadow(-.6px 1.2px 1.25px #315b3f5a);
   background-image: url("/pond/seasons/lotus-pad-b.webp");
 }
 .lotus {
   left: 43%; top: 40%; width: 39%; height: 38%;
   background-image: url("/pond/seasons/lotus-flower.webp");
-  filter: drop-shadow(-6px 10px 7px #355b4e64);
+  filter: drop-shadow(-3px 7px 5px #3a60504f);
 }
 .lotusBud {
   left: 78%; top: 47%; width: 11.5%; height: 15%; --phase: -2.4s;
   background-image: url("/pond/seasons/lotus-bud.webp");
+  filter: drop-shadow(-1px 3px 2px #40644b3b);
 }
 .dew, .dewSmall {
   position: absolute;
-  left: 29%; top: 60%; width: 6%; height: 8%;
-  border-radius: 48% 56% 48% 44%;
-  background: radial-gradient(ellipse at 28% 28%, #fcffeacc 0 7%, transparent 16%),
-    radial-gradient(ellipse at 60% 65%, #d3e5a72c 15%, #bed0a42b 44%, #567846a3 77%, #b9ca6c72 92%);
-  box-shadow: inset 1px 0 1px #f7ffe482, 1px 1px 1px #304a333d;
-  transition: transform .41s cubic-bezier(.42,.05,.59,1), opacity .3s;
-  transform: translate(calc(tan(var(--pointer-wind)) * 19cqw), calc(tan(var(--pointer-wind)) * -12cqh));
+  left: 33%; top: 62%; width: 5.1%; height: 7.4%;
+  translate: -50% -50%;
+  border-radius: 51% 60% 44% 48%;
+  background: radial-gradient(ellipse at 30% 25%, #feffe9ec 0 7%, transparent 19%),
+    radial-gradient(ellipse at 57% 68%, #d4eeb51f 28%, #c5dea90e 44%, #4b7446a1 77%, #b6bf6771 95%);
+  box-shadow: inset -.7px .8px 1px #dbf0b661, .65px .9px 1.1px #395e3867;
+  transition: opacity .36s ease-out;
 }
-.dewSmall { left: 37%; top: 53%; scale: .63; opacity: .73 }
-.summer[data-dew=left] .dew { transform: translate(-9.1cqw, 5.4cqh) }
-.summer[data-dew=right] .dew { transform: translate(26.2cqw, 5.4cqh) }
+.dewSmall { left: 40%; top: 55%; scale: .62; opacity: .78 }
+.summer[data-dew=left] .dew { --dew-edge-x: 8.3%; --dew-edge-y: 64%; animation: dew-roll .46s both }
+.summer[data-dew=right] .dew { --dew-edge-x: 92%; --dew-edge-y: 56%; animation: dew-roll .59s both }
 .summer[data-dew=splash] .dew { opacity: 0; transition: none }
-.summer[data-dew]:not([data-dew=idle]) .reflection .dew { opacity: 0 }
+@keyframes dew-roll {
+  0% { left: 33%; top: 62%; scale: 1 }
+  37% { top: 62.9%; scale: 1.13 .91 }
+  100% { left: var(--dew-edge-x); top: var(--dew-edge-y); scale: .87 1.08 }
+}
+.padWake { inset: 12% -3% -7%; opacity: 0; animation: none; }
+.summer[data-dragonfly=perched] .padWake { animation: landing-wake .98s .11s ease-out both; }
+@keyframes landing-wake {
+  10% { opacity: .84 }
+  to { scale: 1.17 1.1; translate: -2% 4%; opacity: 0; }
+}
 .summer[data-dragonfly=perched] .lilyLanding {
   animation: pad-land .72s both, lotus-float 6.7s .72s ease-in-out infinite alternate;
 }
 .padShadow {
   position: absolute;
-  inset: 36% 0 -2% 10%;
-  background: radial-gradient(ellipse at 68% 58%, #23735b63, transparent 70%);
-  filter: blur(8px);
+  inset: 37% 0 -4% 17%;
+  background: radial-gradient(ellipse at 58% 60%, #29694a34 7%, transparent 67%);
+  filter: blur(9px);
 }
 .lotusHotspot {
   left: calc(var(--lotus-x) + 3%); top: calc(var(--lotus-y) + 3%);
@@ -318,28 +369,27 @@
 
 .autumn {
   width: min(43vw, 61vh, 600px);
-  --reflect-x: -21%;
-  --reflect-y: 108%;
-  --reflect-opacity: .31;
+  --reflect-x: -25%;
+  --reflect-y: 116%;
+  --reflect-opacity: .37;
+  --reflect-skew: -16deg;
+  --reflect-scale: -.58;
+  --reflect-center: 79% 64%;
+  --reflect-blur: 1.25px;
+  --reflect-saturation: .78;
 }
-.silvergrass, .autumn .reflection canvas {
+.silvergrass, .autumn .reflection canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grassLight {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 45% -9% -8% 15%;
+  background: radial-gradient(ellipse at 77% 67%, #b17f2c3d, transparent 62%),
+    radial-gradient(ellipse at 59% 69%, #fff0b26b, transparent 52%);
+  filter: blur(8px);
+  transform: rotate(-13deg);
 }
-.autumn .reflection {
-  --reflect-y: 117%;
-  --reflect-skew: -10deg;
-  --reflect-scale: -.64;
-  opacity: .46;
-  filter: blur(.8px) sepia(.34) brightness(.83);
-  mask-image: repeating-linear-gradient(0deg, #000 0 7px, #0005 8px 10px, #000c 12px 15px);
-}
-.grassHotspot { left: 44%; top: 35%; width: 48%; height: 57%; transform: rotate(-12deg) }
-.floatingLeaves { position: absolute; inset: 0; --leaf-push: 0cqw }
-.autumn[data-gust=true] .floatingLeaves { --leaf-push: -22cqw }
-.autumn[data-gust=true] .floatingLeaves i { transition-delay: .23s }
+.grassHotspot { left: 46%; top: 43%; width: 45%; height: 50%; transform: rotate(-12deg) }
+.floatingLeaves { position: absolute; inset: 0; }
+.floatingLeaves i { transition-delay: .23s }
 .autumn[data-gust=true] .floatingLeaves i:nth-child(2) { transition-delay: .13s }
 .autumn[data-gust=true] .floatingLeaves i:nth-child(3) { transition-delay: .38s }
 .floatingLeaves i {
@@ -347,8 +397,7 @@
   width: 6%; aspect-ratio: 1.3;
   background: url("/pond/autumn.webp") center / contain no-repeat;
   filter: saturate(.66) drop-shadow(-1px 3px 2px #82382977);
-  transform: translateX(calc(var(--leaf-push) + tan(var(--pointer-wind)) * 34cqw));
-  transition: transform 1.3s ease-out;
+  transform: translateX(calc(var(--leaf-push, 0cqw) * var(--gust-leaf, 1)));
   animation: leaf-drift 7.8s ease-in-out infinite alternate;
 }
 .floatingLeaves i::before {
@@ -359,101 +408,104 @@
   border-radius: 50%;
 }
 .floatingLeaves i:nth-child(1) { left: 22%; top: 77% }
-.floatingLeaves i:nth-child(2) { left: 57%; top: 50%; animation-delay: -2s; scale: .84 }
-.floatingLeaves i:nth-child(3) { left: 7%; top: 62%; animation-delay: -4s; scale: .6; opacity: .74 }
+.floatingLeaves i:nth-child(2) { left: 51%; top: 52%; animation-delay: -2s; scale: .84; --gust-leaf: 1.17 }
+.floatingLeaves i:nth-child(3) { left: 7%; top: 62%; animation-delay: -4s; scale: .6; opacity: .74; --gust-leaf: .55 }
 
 .winter {
-  width: min(40vw, 60vh, 575px);
-  --reflect-x: -9%;
-  --reflect-y: 113%;
-  --reflect-opacity: .64;
-  --reflect-skew: -6deg;
-  --reflect-scale: -.61;
+  width: min(39vw, 59vh, 564px);
+  --reflect-x: -4%;
+  --reflect-y: 111.5%;
+  --reflect-opacity: .48;
+  --reflect-skew: -5deg;
+  --reflect-scale: -.43;
+  --reflect-center: 72% 53%;
+  --reflect-blur: 1.55px;
+  --reflect-saturation: .49;
 }
-.winter .reflection {
-  mix-blend-mode: normal;
-  filter: blur(.9px) saturate(.89);
-  animation: reflection-riffle 6.2s ease-in-out infinite alternate;
-  mask-image: repeating-linear-gradient(.7deg, #000 0 5px, #0005 7px 9px, #000a 11px 15px),
-    radial-gradient(ellipse at 68% 55%, #000 18%, #000e 52%, transparent 88%);
-  mask-composite: intersect;
-}
+.winter .reflection { mix-blend-mode: normal }
 .ice {
   position: absolute;
-  inset: 26% -12% -5% 27%;
+  inset: 32% -16% -5% 39%;
   background: url("/pond/seasons/winter-ice.webp") right bottom / contain no-repeat;
-  opacity: .51;
+  opacity: .45;
 }
 .perchShadow {
   position: absolute;
-  inset: 63% 5% 4% 23%;
-  transform: rotate(-14deg);
-  background: radial-gradient(ellipse, #416c783e, transparent 68%);
-  filter: blur(6px);
+  inset: 74% 4% 5% 27%;
+  background: radial-gradient(ellipse at 70% 35%, #4d7f8f32, transparent 69%);
+  filter: blur(7px);
 }
 .perch {
   position: absolute;
   inset: 0;
-  translate: 0 6.1cqh;
-  transform-origin: 100% 48%;
+  translate: 0 4.1cqh;
+  transform-origin: 99% 45%;
   animation: perch-idle 9.3s ease-in-out infinite alternate;
 }
-.winter[data-bird]:not([data-bird=idle]) .perch { animation: perch-snow 1.46s cubic-bezier(.37,0,.29,1) both }
+.winter:not([data-bird=idle]) .perch { animation: perch-snow 1.36s ease-out both }
 .snowBranch {
-  left: 15%; top: 34%; width: 92%; height: 42%;
+  left: 25%; top: 35%; width: 82%; height: 38%;
   background-image: url("/pond/seasons/v3-snow-perch.webp");
+  transform-origin: 62% 46%;
 }
-.pineForeground {
-  left: 69%; top: 49%; width: 43%; height: 29%;
-  background-image: url("/pond/seasons/v4-snow-needles.webp");
-  transform-origin: 95% 28%;
-  animation: needles-response 8.8s ease-in-out infinite alternate;
-}
-.winter:not([data-bird=idle]) .pineForeground { animation: needle-release 1.23s .16s ease-out both }
-@keyframes needles-response { from { rotate: -.7deg } to { rotate: .6deg } }
-@keyframes needle-release { 26% { rotate: -2deg } 54% { rotate: 1deg } 82% { rotate: -.34deg } }
-.attachedBerry {
-  left: 32%; top: 64%;
+.winter:not([data-bird=idle]) .snowBranch { animation: twig-rebound 1.22s .095s ease-out both }
+.snowPatch {
+  position: absolute;
+  width: 1.8cqw;
+  height: .85cqh;
   translate: -50% -50%;
-  transition: opacity .54s ease-out;
+  border-radius: 65% 55% 51% 39%;
+  background: radial-gradient(ellipse at 49% 47%, #fcfdf8e8, #dbeaedb5 43%, transparent 72%);
+  transition: opacity .58s ease-out;
 }
-.attachedBerry[data-present=false] { opacity: 0; transition: none }
+.winter:is([data-bird=falling],[data-bird=settle]) .snowPatch { opacity: 0; transition: opacity .07s ease-out }
+.pineBack {
+  left: 84%; top: 31%; width: 23%; height: 18%;
+  background-image: url("/pond/seasons/v4-snow-needles.webp");
+  opacity: .69;
+  filter: blur(.3px);
+  transform-origin: 98% 32%;
+  rotate: 3deg;
+}
 .quietRipple {
-  position: absolute; left: 29%; top: 88%; width: 15%;
-  aspect-ratio: 3.2; border: 1px solid #ecfaffaa; border-radius: 50%;
+  position: absolute; left: 27%; top: 84%; width: 15%;
+  aspect-ratio: 3.4; border: 1px solid #f0faffcf; border-radius: 50%;
   box-shadow: 0 0 0 3px #e5f7fa45; pointer-events: none;
 }
+.spring .quietRipple { left: 26%; top: 79%; border-color: #fce7e4b9 }
+.autumn .quietRipple { left: 37%; top: 81%; border-color: #faefcdbd }
 .perchContact {
-  left: 67%; top: 53.5%; width: 12%; height: 3%;
-  background: radial-gradient(ellipse, #4f625858, transparent 68%);
-  filter: blur(1.2px);
+  left: 72%; top: 52%; width: 9%; height: 2.4%;
+  background: radial-gradient(ellipse, #455c6055, transparent 68%);
+  filter: blur(1px);
 }
 .bird {
-  left: 63%; top: 32.25%; width: 27%; height: 25%;
-  background: url("/pond/seasons/bird-idle.webp") center / contain no-repeat;
+  left: 67.7%; top: 36.05%; width: 21.8%;
+  aspect-ratio: 368 / 244;
+  background: url("/pond/seasons/bird-idle.webp") center / 92% 100% no-repeat;
 }
 .bird:has(canvas[data-painted]) { background-image: none }
-.bird canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  object-fit: contain;
-}
+.bird canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bird i {
-  left: 17.4%; top: 25.3%; width: 3.7%; height: 5%;
+  left: 19.5%; top: 27.5%; width: 3.4%; height: 4.3%;
+  translate: -50% -50%;
   opacity: 0;
-  background: radial-gradient(ellipse, #d6c7b4 44%, #e7dfd0 63%, transparent 73%);
+  background: radial-gradient(ellipse, #c6b8a6 46%, #e7dfd0 61%, transparent 73%);
   animation: bird-blink 8.3s infinite;
 }
-.birdHotspot { left: 58%; top: 33%; width: 34%; height: 34% }
-@keyframes perch-idle { from { rotate: -.38deg } to { rotate: .31deg } }
+.birdHotspot { left: 60%; top: 29%; width: 34%; height: 38% }
+@keyframes perch-idle { from { rotate: -.25deg } to { rotate: .26deg } }
 @keyframes perch-snow {
-  9% { rotate: 0deg }
-  24% { rotate: 2.05deg }
-  44% { rotate: -1.22deg }
-  61% { rotate: .67deg }
-  76% { rotate: -.25deg }
-  91% { rotate: .09deg }
+  8% { rotate: -.38deg }
+  24% { rotate: -1.65deg }
+  45% { rotate: .92deg }
+  63% { rotate: -.28deg }
+  82% { rotate: .13deg }
+}
+@keyframes twig-rebound {
+  21% { rotate: -1.28deg }
+  47% { rotate: .78deg }
+  70% { rotate: -.23deg }
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -484,13 +536,12 @@
   26% { opacity: .81 }
   100% { opacity: 0; transform: scale(1.2) }
 }
-@keyframes reflected-water { to { translate: -1% 2%; opacity: .55 } }
 @keyframes branch-breathe { from { rotate: -.9deg } to { rotate: 1.4deg } }
 @keyframes branch-shake {
   23% { rotate: -5deg } 47% { rotate: 3.8deg } 66% { rotate: -2.15deg } 84% { rotate: .8deg }
 }
 @keyframes lotus-float { from { translate: 0 -.8%; rotate: -.85deg } to { translate: 0 1.2%; rotate: 1deg } }
 @keyframes pad-edge { from { scale: .99; opacity: .45 } to { scale: 1.035; opacity: .65 } }
-@keyframes pad-land { 45% { translate: 0 4.5%; rotate: 3deg } 75% { translate: 0 -1.7%; rotate: -.8deg } }
+@keyframes pad-land { 42% { translate: 0 3.3%; rotate: 2.1deg } 76% { translate: 0 -.7%; rotate: -.5deg } }
 @keyframes leaf-drift { to { translate: -8cqw 3cqh; rotate: 52deg } }
 @keyframes bird-blink { 0%, 78%, 81%, 100% { opacity: 0 } 79%, 80% { opacity: 1 } }

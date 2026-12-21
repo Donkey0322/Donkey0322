@@ -101,34 +101,6 @@ describe("koi motion", () => {
     expect(resumed).toBeLessThan(0.08);
   });
 
-  it("sends a single idle koi to inspect a splash and gives feeding priority", () => {
-    const motion = createKoiMotion(false, false);
-    const control = createKoiMotion(false, false);
-    const dt = 1 / 60;
-    const sy = 0.625;
-    const advance = (frames: number) => {
-      for (let i = 0; i < frames; i++) {
-        motion.step(dt, 1, sy);
-        control.step(dt, 1, sy);
-      }
-    };
-    advance(1);
-    const [x, y, heading] = motion.poses;
-    const point = { x: x + Math.cos(heading + .45) * .25, y: y + Math.sin(heading + .45) * .25 / sy };
-    motion.lookAt(point, 1, sy);
-    expect(motion.curiousKoi).toBe(0);
-    advance(85);
-    const distance = (poses: Float32Array) => Math.hypot(poses[0] - point.x, (poses[1] - point.y) * sy);
-    expect(distance(motion.poses)).toBeLessThan(distance(control.poses));
-    expect(motion.poses.slice(4)).toEqual(control.poses.slice(4));
-
-    advance(265);
-    expect(motion.curiousKoi).toBeNull();
-    motion.attract({ x: .4, y: .5 });
-    motion.lookAt(point, 1, sy);
-    expect(motion.curiousKoi).toBeNull();
-  });
-
   it("leaves the first feeding spot when fresh food lands elsewhere", () => {
     const motion = createKoiMotion(false, false);
     motion.attract({ x: 0.42, y: 0.54 });

@@ -163,7 +163,7 @@ test("a golden visitor brings moonlight with motion on", async ({ page }, info) 
   await expect(page.getByRole("button", { name: "Season: Moonlit Night" })).toBeVisible();
 });
 
-test("autumn gust and winter berry impact award progress only after the active motion", async ({ page }) => {
+test("autumn gust and winter snow impact award progress only after the active motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
@@ -199,15 +199,14 @@ test("autumn gust and winter berry impact award progress only after the active m
   await expect(greet).toBeDisabled();
   expect(await found()).not.toContain("winter");
   await greet.dispatchEvent("click");
-  await page.clock.runFor(420);
+  await page.clock.runFor(335);
   await expect(page.locator("[data-bird]")).toHaveAttribute("data-bird", "falling");
   expect(await found()).not.toContain("winter");
-  await expect(page.locator("[data-attached-berry][data-present=true]")).toHaveCount(0);
-  await expect(page.locator("[data-kind=berry] [data-season-ripple]")).toHaveCount(1);
-  const finishFall = () => page.locator("[data-kind=berry] i").last().evaluate(drop => {
+  await expect(page.locator("[data-kind=snow-clump] [data-season-ripple]")).toHaveCount(1);
+  const finishFall = () => page.locator("[data-kind=snow-clump] i").last().evaluate(drop => {
     const fall = drop.getAnimations().find(animation =>
       animation instanceof CSSAnimation && animation.animationName.includes("season-fall"));
-    if (!fall) throw new Error("Missing berry fall animation");
+    if (!fall) throw new Error("Missing main snow fall animation");
     fall.finish();
   });
   await finishFall();
@@ -219,7 +218,7 @@ test("autumn gust and winter berry impact award progress only after the active m
   await expect(button("Let it fly")).toHaveCount(0);
   await greet.press("Enter");
   await expect(greet).toBeDisabled();
-  await page.clock.runFor(420);
+  await page.clock.runFor(335);
   await finishFall();
   await expect(page.locator("[data-bird]")).toHaveAttribute("data-bird", "settle");
   await page.clock.runFor(1100);
