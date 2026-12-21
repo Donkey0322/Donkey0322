@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.1](https://github.com/Donkey0322/Donkey0322/compare/v2.3.0...v2.3.1) (2026-12-21)
+
+
+### Fixes
+
+* **portfolio:** fix season picker touch interactions and add e2e test for mobile ([#22](https://github.com/Donkey0322/Donkey0322/issues/22)) ([b229c66](https://github.com/Donkey0322/Donkey0322/commit/b229c662bfb42a02e44fbd6fe1cd966ff6617362))
+
 ## [2.3.0](https://github.com/Donkey0322/Donkey0322/compare/v2.2.0...v2.3.0) (2026-12-20)
 
 
