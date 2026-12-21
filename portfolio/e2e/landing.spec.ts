@@ -80,6 +80,38 @@ test.describe("Landing page", () => {
   });
 });
 
+test.describe("Season picker on touch screens", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("selects a season on both the cover and the explore page", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-15T12:00:00Z"));
+    const html = page.locator("html");
+
+    for (const [url, current, next] of [
+      ["/", "Winter", "Summer"],
+      ["/#explore", "Summer", "Spring"],
+    ]) {
+      await page.goto(url);
+      const trigger = page.getByRole("button", { name: "Season: " + current });
+      await trigger.tap();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      await expect(page.getByRole("button", { name: "Switch to " + current })).toBeFocused();
+      await page.getByRole("button", { name: "Switch to " + next }).tap();
+      const updated = page.getByRole("button", { name: "Season: " + next });
+      await expect(updated).toHaveAttribute("aria-expanded", "false");
+      await expect(html).toHaveAttribute("data-season", next.toLowerCase());
+
+      await updated.tap();
+      await expect(updated).toHaveAttribute("aria-expanded", "true");
+      await page.touchscreen.tap(24, 400);
+      await expect(updated).toHaveAttribute("aria-expanded", "false");
+    }
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-season", "spring");
+  });
+});
+
 test("contact stamps open the same résumé on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#contact");
