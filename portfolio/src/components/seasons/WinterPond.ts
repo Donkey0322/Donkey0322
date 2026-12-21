@@ -1,3 +1,4 @@
+import { loadSeasonArtwork } from "@/components/seasons/loadSeasonArtwork";
 import { branchDeflection, ease, HEIGHT, paintBird, paintBranch, paintReflection, type Point, snowSources, WIDTH } from "@/components/seasons/WinterArtwork";
 
 export type WinterPhase = "idle" | "react" | "falling" | "settle";
@@ -8,12 +9,6 @@ interface Flake {
   size: number;
   release: number;
   flight: number;
-}
-
-function winterArt(name: string) {
-  const image = new Image();
-  image.src = "/pond/seasons/" + name + ".webp";
-  return image;
 }
 
 function waterPoint(bounds: DOMRect, position: Point, depth: number, drift: number) {
@@ -128,8 +123,8 @@ export function createWinterPond(canvas: HTMLCanvasElement, active: boolean, onP
   if (!context || !birdPaint) return;
   const ctx = context;
   const plumage = birdPaint;
-  const bird = winterArt("bird-idle");
-  const branch = winterArt("v3-snow-perch");
+  const bird = loadSeasonArtwork("bird-idle.webp");
+  const branch = loadSeasonArtwork("snowy-perch.webp");
   let frame = 0, previous = 0, startAt: number | null = null;
   let ready = false, disposed = false, watching = false;
   let attention = 0;

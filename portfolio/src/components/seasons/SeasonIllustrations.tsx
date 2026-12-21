@@ -2,6 +2,8 @@ import { useEffect, useId, useRef } from "react";
 
 import type { CSSProperties, ReactNode, RefObject } from "react";
 
+import { loadSeasonArtwork } from "@/components/seasons/loadSeasonArtwork";
+
 import styles from "@/components/seasons/SeasonPlay.module.css";
 
 export function Reflection({ children }: { children: ReactNode }) {
@@ -21,20 +23,21 @@ export function Reflection({ children }: { children: ReactNode }) {
   </>;
 }
 
-function loadArt(file: string) {
-  const image = new Image();
-  image.src = "/pond/seasons/" + file + ".webp";
-  return image;
-}
+const grassArtwork = {
+  tall: "silvergrass-tall.webp",
+  middle: "silvergrass-middle.webp",
+  low: "silvergrass-low.webp",
+  foreground: "silvergrass-foreground.webp",
+} as const;
 
 const sprays = [
-  ["v4-grass-high", .56, .035, .54, .94, .2],
-  ["v4-grass-mid", .40, .19, .61, .89, 1.24],
-  ["v4-grass-high", .68, .31, .42, .77, 2.91],
-  ["v4-grass-low", .20, .39, .73, .71, 3.94],
-  ["v4-grass-mid", .48, .48, .64, .67, 5.19],
-  ["v3-grass-low", .44, .68, .63, .50, 5.66],
-  ["v4-grass-low", .33, .56, .63, .59, 1.85],
+  ["tall", .56, .035, .54, .94, .2],
+  ["middle", .40, .19, .61, .89, 1.24],
+  ["tall", .68, .31, .42, .77, 2.91],
+  ["low", .20, .39, .73, .71, 3.94],
+  ["middle", .48, .48, .64, .67, 5.19],
+  ["foreground", .44, .68, .63, .50, 5.66],
+  ["low", .33, .56, .63, .59, 1.85],
 ] as const;
 
 function gustOnset(distance: number) {
@@ -50,9 +53,9 @@ function gustStrength(elapsed: number, distance: number) {
 
 export function grassSeedOrigins(origin: number, gust: boolean) {
   const sequence = [0, 1, 3, 4, 6].map(index => {
-    const [name, x, y, w, h] = sprays[index];
-    const tipX = x + w * (name.endsWith("low") ? .22 : .19);
-    const tipY = name.endsWith("high") ? .14 : .17;
+    const [shape, x, y, w, h] = sprays[index];
+    const tipX = x + w * (shape === "low" || shape === "foreground" ? .22 : .19);
+    const tipY = shape === "tall" ? .14 : .17;
     const distance = Math.abs(origin - tipX);
     const release = gustOnset(distance) + .29;
     const bend = gust ? gustStrength(release, distance) * (1 - tipY) ** 2.45 * 81 : 0;
@@ -99,7 +102,7 @@ export function Silvergrass({ active, started, wind, origin }: {
     const ctx = paint;
     const reflected = mirror;
     const stage = output.parentElement;
-    const images = sprays.map(([name]) => loadArt(name));
+    const images = sprays.map(([shape]) => loadSeasonArtwork(grassArtwork[shape]));
     const tinted: (HTMLCanvasElement | HTMLImageElement | undefined)[] = [];
     const local = sprays.map(() => 0);
     const { width, height } = canvas;

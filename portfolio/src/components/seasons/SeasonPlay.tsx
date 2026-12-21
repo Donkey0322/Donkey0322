@@ -61,8 +61,8 @@ function Blossom({ active, paused }: Motion) {
   }, [active]);
 
   useAmbientDrops(active, 7100, () => { if (!shaking) petals(false); });
-  useSeasonTimer("shake-release", shaking ? 126 : undefined, active, () => petals(true));
-  useSeasonTimer("shake", shaking ? (active ? 1770 : 680) : undefined, active || paused, () => shake(false));
+  useSeasonTimer(shaking ? 126 : undefined, active, () => petals(true));
+  useSeasonTimer(shaking ? (active ? 1770 : 680) : undefined, active || paused, () => shake(false));
 
   return <div ref={surface.stage} className={`${styles.shore} ${styles.spring}`} data-season-play="spring" data-shaking={shaking && active}>
     <div className={styles.canopyShadow} aria-hidden="true" />
@@ -134,7 +134,7 @@ function Dragonfly({ active, paused }: Motion) {
     setDew("splash");
   }
 
-  useSeasonTimer(dew, dew === "splash" ? 680 : undefined, active, () => setDew("idle"));
+  useSeasonTimer(dew === "splash" ? 680 : undefined, active, () => setDew("idle"));
 
   useDragonflyFlight(surface.stage, phase, active, paused, () => {
     setPhase("perched");
@@ -214,7 +214,7 @@ function AutumnBreeze({ active, paused }: Motion) {
   }
 
   useAmbientDrops(active, 12300, () => { if (!gusting) seeds(false); });
-  useSeasonTimer("gust", gusting ? (active ? 1720 : 680) : undefined, active || paused, finish);
+  useSeasonTimer(gusting ? (active ? 1720 : 680) : undefined, active || paused, finish);
 
   return <div ref={surface.stage} className={`${styles.shore} ${styles.autumn}`} data-season-play="autumn" data-gust={gusting && active}>
     <i className={styles.grassLight} aria-hidden="true" />

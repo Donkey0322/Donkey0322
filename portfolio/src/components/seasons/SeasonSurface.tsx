@@ -6,7 +6,7 @@ import styles from "@/components/seasons/SeasonPlay.module.css";
 
 type ParticleKind = "petal" | "seed" | "water";
 
-export interface Drop {
+interface Drop {
   kind: ParticleKind;
   x: number;
   y: number;
@@ -28,12 +28,16 @@ export function useSeasonSurface(active: boolean) {
   const windLevel = useRef(0);
   const [bursts, setBursts] = useState<Burst[]>([]);
 
-  const clear = useCallback(() => {
+  const calm = useCallback(() => {
     windLevel.current = 0;
     lastPointer.current.at = 0;
     stage.current?.style.removeProperty("--pointer-wind");
-    setBursts(previous => previous.length ? [] : previous);
   }, []);
+
+  const clear = useCallback(() => {
+    calm();
+    setBursts(previous => previous.length ? [] : previous);
+  }, [calm]);
 
   useEffect(() => {
     if (!active) clear();
@@ -45,12 +49,6 @@ export function useSeasonSurface(active: boolean) {
     if (!active || !drops.length) return;
     const id = ++serial.current;
     setBursts(previous => [...previous.slice(-1), { id, drops }]);
-  }
-
-  function calm() {
-    stage.current?.style.removeProperty("--pointer-wind");
-    lastPointer.current.at = 0;
-    windLevel.current = 0;
   }
 
   function wind(event: PointerEvent, onImpulse?: (direction: number) => void) {
@@ -73,14 +71,14 @@ export function useSeasonSurface(active: boolean) {
     setBursts(previous => previous.filter(burst => burst.id !== id));
   }
 
-  return { stage, bursts, emit, calm, wind, windLevel, release, clear };
+  return { stage, bursts, emit, calm, wind, windLevel, release };
 }
 
 export function SurfaceEffects({ bursts, release }: Pick<ReturnType<typeof useSeasonSurface>, "bursts" | "release">) {
   return <div className={styles.surfaceEffects} aria-hidden="true">
     {bursts.map(({ id, drops }) => {
       const duration = Math.max(...drops.map(drop => drop.duration + (drop.delay ?? 0))) + 2200;
-      return <span key={id} className={styles.burst} data-season-burst=""
+      return <span key={id} className={styles.burst}
         style={{ animationDuration: duration + "ms" }}
         onAnimationEnd={event => { if (event.currentTarget === event.target) release(id); }}>
         {drops.map(({ kind, x, y, fromX, fromY, duration, delay = 0, touchesWater, accent }, index) => (
@@ -90,7 +88,7 @@ export function SurfaceEffects({ bursts, release }: Pick<ReturnType<typeof useSe
             "--fall-delay": delay + "ms", "--fall-turn": (index % 2 ? 135 : -150) + "deg",
           } as CSSProperties}>
             <i />
-            {(touchesWater ?? kind !== "seed") && <b data-season-ripple="" />}
+            {(touchesWater ?? kind !== "seed") && <b />}
           </span>
         ))}
       </span>;
@@ -98,14 +96,14 @@ export function SurfaceEffects({ bursts, release }: Pick<ReturnType<typeof useSe
   </div>;
 }
 
-export function useSeasonTimer(phase: string, delay: number | undefined, running: boolean, complete: () => void) {
+export function useSeasonTimer(delay: number | undefined, running: boolean, complete: () => void) {
   const callback = useRef(complete);
   useEffect(() => { callback.current = complete; }, [complete]);
   useEffect(() => {
     if (!running || delay === undefined) return;
     const timer = window.setTimeout(() => callback.current(), delay);
     return () => clearTimeout(timer);
-  }, [phase, delay, running]);
+  }, [delay, running]);
 }
 
 export function useAmbientDrops(active: boolean, interval: number, drop: () => void) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { usePond } from "@/components/discoveries/discoveries";
 import { useSeasonTimer } from "@/components/seasons/SeasonSurface";
@@ -21,18 +21,22 @@ export default function WinterBird({ active, paused }: { active: boolean; paused
     onImpact.current = () => { if (!found.includes("winter")) discover("winter"); };
   }, [discover, found]);
 
+  const updatePhase = useCallback((next: WinterPhase) => {
+    phaseRef.current = next;
+    setPhase(next);
+  }, []);
+
+  const reset = useCallback(() => {
+    updatePhase("idle");
+    setQuiet(false);
+  }, [updatePhase]);
+
   useEffect(() => {
-    function reset() {
-      phaseRef.current = "idle";
-      setPhase("idle");
-      setQuiet(false);
-    }
     reset();
     window.addEventListener("resize", reset);
     if (canvas.current) {
       pond.current = createWinterPond(canvas.current, active, next => {
-        phaseRef.current = next;
-        setPhase(next);
+        updatePhase(next);
         if (next === "settle") onImpact.current?.();
       });
     }
@@ -41,13 +45,9 @@ export default function WinterBird({ active, paused }: { active: boolean; paused
       pond.current = undefined;
       window.removeEventListener("resize", reset);
     };
-  }, [active]);
+  }, [active, reset, updatePhase]);
 
-  useSeasonTimer("winter-quiet", quiet ? 690 : undefined, true, () => {
-    phaseRef.current = "idle";
-    setPhase("idle");
-    setQuiet(false);
-  });
+  useSeasonTimer(quiet ? 690 : undefined, true, reset);
 
   return <div className={`${shore.shore} ${winter.scene}`} data-season-play="winter" data-bird={phase}>
     <i className={winter.ice} aria-hidden="true" />
@@ -61,8 +61,7 @@ export default function WinterBird({ active, paused }: { active: boolean; paused
       onPointerLeave={() => pond.current?.watch(false)}
       onClick={() => {
         if (phaseRef.current !== "idle" || pond.current?.start()) return;
-        phaseRef.current = "settle";
-        setPhase("settle");
+        updatePhase("settle");
         setQuiet(true);
         onImpact.current?.();
       }} />

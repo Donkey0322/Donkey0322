@@ -19,7 +19,7 @@
 .pine {
   position: absolute;
   left: 84%; top: 35.1%; width: 23%; height: 18%;
-  background: url("/pond/seasons/v4-snow-needles.webp") center / 100% 100% no-repeat;
+  background: url("/pond/seasons/snowy-pine-sprig.webp") center / 100% 100% no-repeat;
   opacity: .69;
   filter: blur(.3px);
   transform-origin: 98% 32%;
@@ -32,7 +32,7 @@
 }
 .fallback i:first-child {
   left: 25%; top: 39.1%; width: 82%; height: 38%;
-  background-image: url("/pond/seasons/v3-snow-perch.webp");
+  background-image: url("/pond/seasons/snowy-perch.webp");
 }
 .fallback i:last-child {
   left: 68.6%; top: 40.15%; width: 20%;
