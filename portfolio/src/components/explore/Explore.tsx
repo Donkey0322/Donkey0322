@@ -119,7 +119,7 @@ export default function Explore({ paused, busy, gold }: {
           <span /><span />
           {Array.from({length: 24}, (_, i) => <i key={i} style={{
             left: (i * 43 % 96) + "%", top: (i * i * 7.6 % 96) + "%", animationDelay: -i * .9 + "s" }} />)}
-        </div> : <SeasonPlay active={active} />}
+        </div> : <SeasonPlay active={active} paused={paused} />}
         {(bottle || paused) && <button className={styles.bottle} aria-label="Read the message in a bottle"
           onClick={event => {
             event.currentTarget.focus({ preventScroll: true });
