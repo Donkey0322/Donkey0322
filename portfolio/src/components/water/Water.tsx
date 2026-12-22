@@ -47,7 +47,6 @@ function animate(
   let frameId = 0;
   let moon = canvas.dataset.night === "true" ? 1 : 0;
   const drops: (Point & { at: number })[] = [];
-
   function frame(now: number) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;

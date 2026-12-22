@@ -1,6 +1,6 @@
 {
   "name": "next",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -51,5 +51,5 @@
     "vitest": "^4.1.5"
   },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387",
-  "releaseSource": "e9ccf8cb12367ac57ebaa00f483bfa671e325c06"
+  "releaseSource": "42014778f7ebfb6e5363dfdb46d1c2a96aa009d4"
 }

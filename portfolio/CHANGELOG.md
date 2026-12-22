@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.4.0](https://github.com/Donkey0322/Donkey0322/compare/v2.3.1...v2.4.0) (2026-12-22)
+
+
+### Features
+
+* **portfolio:** animate the seasonal pond scenes ([#20](https://github.com/Donkey0322/Donkey0322/issues/20)) ([af45fee](https://github.com/Donkey0322/Donkey0322/commit/af45fee9dbe586cd51bfa16ace62bea5c0f991b8))
+
 ## [2.3.1](https://github.com/Donkey0322/Donkey0322/compare/v2.3.0...v2.3.1) (2026-12-21)
 
 
