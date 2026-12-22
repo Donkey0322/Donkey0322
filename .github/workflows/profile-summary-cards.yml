@@ -16,10 +16,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: profile-cards
-          persist-credentials: false
       - name: Get the renderer from the triggering main commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -35,20 +31,34 @@ jobs:
           PROFILE_LOGIN: ${{ github.repository_owner }}
         run: |
           node --test renderer/profile/stats.test.mjs
-          node renderer/profile/stats.mjs
+          mkdir cards
+          cd cards
+          node ../renderer/profile/stats.mjs
       - name: Render seasonal previews and select the active profile
+        working-directory: cards
         env:
           PROFILE_TIMEZONE: ${{ vars.PROFILE_TIMEZONE || 'Asia/Taipei' }}
         run: |
-          node --test renderer/profile/seasons.test.mjs
-          node renderer/profile/build.mjs
+          node --test ../renderer/profile/seasons.test.mjs
+          node ../renderer/profile/build.mjs
+      # profile-cards holds one commit with only the current seasons/ tree, so
+      # daily SVG changes never pile up in history and stale files disappear.
       - name: Publish seasonal profile assets
+        working-directory: cards
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -- seasons
-          if git diff --cached --quiet; then exit 0; fi
+          git init -q -b profile-cards
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m "chore(profile): update summary cards"
-          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:refs/heads/profile-cards
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git add -- seasons
+          git commit -q -m "chore(profile): update summary cards"
+          auth=(-c credential.helper= -c 'credential.helper=!gh auth git-credential')
+          if git "${auth[@]}" fetch -q --depth=2 origin profile-cards 2>/dev/null &&
+            [ "$(git rev-parse HEAD^{tree})" = "$(git rev-parse FETCH_HEAD^{tree})" ] &&
+            [ "$(git rev-list --count FETCH_HEAD)" = 1 ]; then
+            echo "profile-cards is already up to date"
+            exit 0
+          fi
+          git "${auth[@]}" push --force origin HEAD:refs/heads/profile-cards
