@@ -14,17 +14,9 @@
 </p>
 
 <p align="center">
-  <img width="100%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/seasons/current/0-profile-details.svg" alt="Contribution history">
+  <img width="100%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/seasons/current/year.svg" alt="Contributions on GitHub over the last 12 months">
 </p>
 
 <p align="center">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/seasons/current/1-repos-per-language.svg" alt="Languages by repository">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/seasons/current/2-most-commit-language.svg" alt="Languages by commit">
+  <img width="100%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/seasons/current/languages.svg" alt="Languages by repository and by commit">
 </p>
-
-<p align="center">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/seasons/current/3-stats.svg" alt="GitHub statistics">
-  <img width="49%" src="https://raw.githubusercontent.com/Donkey0322/Donkey0322/profile-cards/seasons/current/4-productive-time.svg" alt="Commits by time of day">
-</p>
-
-<p align="center"><sub>Cards by <a href="https://github.com/vn7n24fzkq/github-profile-summary-cards">GitHub Profile Summary Cards</a></sub></p>

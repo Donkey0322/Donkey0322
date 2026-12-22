@@ -20,13 +20,6 @@ jobs:
         with:
           ref: profile-cards
           persist-credentials: false
-      - uses: vn7n24fzkq/github-profile-summary-cards@7022eb6bd48de38b092f54110a8ff8185f2ac4a1
-        env:
-          GITHUB_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
-        with:
-          USERNAME: ${{ github.repository_owner }}
-          THEME: github
-          AUTO_PUSH: false
       - name: Get the renderer from the triggering main commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +29,13 @@ jobs:
           sparse-checkout: |
             profile
             portfolio/public/pond
+      - name: Fetch profile statistics
+        env:
+          GITHUB_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
+          PROFILE_LOGIN: ${{ github.repository_owner }}
+        run: |
+          node --test renderer/profile/stats.test.mjs
+          node renderer/profile/stats.mjs
       - name: Render seasonal previews and select the active profile
         env:
           PROFILE_TIMEZONE: ${{ vars.PROFILE_TIMEZONE || 'Asia/Taipei' }}
