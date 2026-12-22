@@ -43,6 +43,8 @@ jobs:
           node ../renderer/profile/build.mjs
       # profile-cards holds one commit with only the current seasons/ tree, so
       # daily SVG changes never pile up in history and stale files disappear.
+      # Vercel reads its config from the pushed commit, so the branch also carries
+      # a portfolio/vercel.json that turns deployments off.
       - name: Publish seasonal profile assets
         working-directory: cards
         env:
@@ -52,7 +54,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git add -- seasons
+          mkdir -p portfolio
+          echo '{ "git": { "deploymentEnabled": false } }' > portfolio/vercel.json
+          git add -- seasons portfolio/vercel.json
           git commit -q -m "chore(profile): update summary cards"
           auth=(-c credential.helper= -c 'credential.helper=!gh auth git-credential')
           if git "${auth[@]}" fetch -q --depth=2 origin profile-cards 2>/dev/null &&
