@@ -3,10 +3,10 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { seasonAt, seasons, themeFor } from "./seasons.mjs";
 
 const source = (path) => readFileSync(new URL(path, import.meta.url));
-// Banner photos live beside this script.
+// Banner photos and cropped stamps live beside this script.
 // Everything else is shared pond art from the website.
 const art = (name) => {
-  const local = name.endsWith(".jpg");
+  const local = name.endsWith(".jpg") || name.startsWith("stamps/");
   const data = source(local ? name : "../portfolio/public/pond/" + name);
   const type = name.split(".").pop();
   return (
@@ -110,45 +110,46 @@ ${particles.join("")}
   );
 
   // Postcards: the website's perforated postage stamp in the corner, a
-  // cancellation mark across it, and the destination in Fraunces.
-  for (const [name, label, caption, tilt, motif] of [
-    ["about", "About", "Story & skills", -5, ["koi-portrait.webp", 612, 688, "0 26 612 612"]],
-    ["projects", "Projects", "Things I build", 4, ["stamps.webp", 512, 512, "0 0 256 256"]],
-    ["resume", "Résumé", "Read the PDF", -3, ["stamps.webp", 512, 512, "256 256 256 256"]],
-    ["contact", "Contact", "Say hello", 5, ["stamps.webp", 512, 512, "0 256 256 256"]],
+  // cancellation mark beside it, and the destination in Fraunces. Two sit
+  // side by side in the README, so each card is wide. Stamps are 160px crops
+  // of stamps.webp and koi-portrait.webp in profile/stamps/.
+  for (const [name, label, caption, tilt] of [
+    ["about", "About", "Story & skills", -5],
+    ["projects", "Projects", "Things I build", 4],
+    ["resume", "Résumé", "Read the PDF", -3],
+    ["contact", "Contact", "Say hello", 5],
   ]) {
-    const [file, width, height, view] = motif;
-    const size = 64;
-    const inset = 6;
-    const holes = Array.from({ length: 9 }, (_, k) => (k + 0.5) * (size / 9));
+    const [w, h] = [540, 124];
+    const size = 78;
+    const inset = 7;
+    const holes = Array.from({ length: 11 }, (_, k) => (k + 0.5) * (size / 11));
     const punch = holes
       .flatMap((t) => [[t, 0], [t, size], [0, t], [size, t]])
-      .map(([cx, cy]) => `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="2.4"/>`)
+      .map(([cx, cy]) => `<circle cx="${cx.toFixed(2)}" cy="${cy.toFixed(2)}" r="2.5"/>`)
       .join("");
-    const wave = (y) => `M150 ${y}q8 -5 16 0t16 0 16 0 16 0`;
+    const [sx, sy] = [w - size - 40, 20];
+    const wave = (y) => `M${sx - 92} ${y}q9 -6 18 0t18 0 18 0 18 0 18 0`;
     save(
       name,
-      260,
-      120,
-      `${sheet(260, 120, 5, 12)}
+      w,
+      h,
+      `${sheet(w, h, 5, 14)}
   <defs>
     <mask id="perforation"><rect width="${size}" height="${size}" fill="white"/><g fill="black">${punch}</g></mask>
     <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="1" dy="1.6" stdDeviation="1.3" flood-color="#412710" flood-opacity=".3"/></filter>
   </defs>
   <g fill="none" stroke="#${ink}" stroke-opacity=".2" stroke-width="1.6">
-    <path d="${wave(40)}"/><path d="${wave(52)}"/><path d="${wave(64)}"/>
+    <path d="${wave(44)}"/><path d="${wave(57)}"/><path d="${wave(70)}"/>
   </g>
-  <g transform="translate(174 20) rotate(${tilt} ${size / 2} ${size / 2})" filter="url(#lift)">
+  <g transform="translate(${sx} ${sy}) rotate(${tilt} ${size / 2} ${size / 2})" filter="url(#lift)">
     <rect width="${size}" height="${size}" fill="#${paper}" mask="url(#perforation)"/>
-    <svg x="${inset}" y="${inset}" width="${size - inset * 2}" height="${size - inset * 2}" viewBox="${view}" preserveAspectRatio="xMidYMid slice">
-      <image width="${width}" height="${height}" xlink:href="${art(file)}"/>
-    </svg>
+    ${`<image x="${inset}" y="${inset}" width="${size - inset * 2}" height="${size - inset * 2}" xlink:href="${art(`stamps/${name}.webp`)}"/>`}
     <rect x="${inset}" y="${inset}" width="${size - inset * 2}" height="${size - inset * 2}" fill="none" stroke="#744220" stroke-opacity=".26"/>
   </g>
-  <circle cx="178" cy="86" r="14" fill="none" stroke="#${accent}" stroke-opacity=".4" stroke-width="1.4"/>
-  <circle cx="178" cy="86" r="10" fill="none" stroke="#${accent}" stroke-opacity=".25"/>
-  <text class="d" x="26" y="62" style="font-size:31px;font-weight:500;fill:#${ink}">${label}</text>
-  <text class="s" x="27" y="88" style="font-size:12.5px;font-weight:700;letter-spacing:1.4px;fill:#${accent}">${escape(caption.toUpperCase())} →</text>`,
+  <circle cx="${sx + 2}" cy="${sy + size - 6}" r="16" fill="none" stroke="#${accent}" stroke-opacity=".4" stroke-width="1.4"/>
+  <circle cx="${sx + 2}" cy="${sy + size - 6}" r="11.5" fill="none" stroke="#${accent}" stroke-opacity=".25"/>
+  <text class="d" x="34" y="66" style="font-size:38px;font-weight:500;fill:#${ink}">${label}</text>
+  <text class="s" x="35" y="94" style="font-size:15px;font-weight:700;letter-spacing:1.6px;fill:#${accent}">${escape(caption.toUpperCase())} →</text>`,
     );
   }
 
