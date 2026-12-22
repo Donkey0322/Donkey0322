@@ -51,7 +51,9 @@ for (const phone of [false, true]) {
       await press("Shake the cherry blossoms");
       await capture("spring");
       await choose("Autumn");
-      await press("Send an autumn breeze");
+      await press("Make the hedgehog sneeze");
+      await expect(page.locator("[data-autumn-impact]")).toBeVisible();
+      await expect(button("Make the hedgehog sneeze")).toBeEnabled();
       await capture("autumn");
       await choose("Winter");
       const greet = button("Greet the bird");
@@ -163,7 +165,7 @@ test("a golden visitor brings moonlight with motion on", async ({ page }, info) 
   await expect(page.getByRole("button", { name: "Season: Moonlit Night" })).toBeVisible();
 });
 
-test("autumn gust and winter snow impact award progress only after the active motion", async ({ page }) => {
+test("winter snow impact awards progress only after the active motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;
@@ -171,26 +173,12 @@ test("autumn gust and winter snow impact award progress only after the active mo
       return args[0] === "webgl" ? null : getContext.apply(this, args);
     } as typeof getContext;
   });
-  await page.clock.install({ time: new Date("2026-10-15T12:00:00Z") });
-  await page.clock.pauseAt(new Date("2026-10-15T12:00:01Z"));
+  await page.clock.install({ time: new Date("2026-12-15T12:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-15T12:00:01Z"));
   await page.goto("/#explore");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const found = () => page.evaluate((): string[] =>
     JSON.parse(localStorage.getItem("portfolio:pond:v1") ?? "{}").found ?? []);
-  const gust = button("Send an autumn breeze");
-  await gust.dispatchEvent("pointermove", { pointerType: "mouse", clientX: 950 });
-  await gust.dispatchEvent("pointermove", { pointerType: "mouse", clientX: 980 });
-  expect(await found()).not.toContain("autumn");
-  await gust.dispatchEvent("click");
-  await expect(gust).toBeDisabled();
-  expect(await found()).not.toContain("autumn");
-  await gust.dispatchEvent("click");
-  await page.clock.runFor(1900);
-  await expect(gust).toBeEnabled();
-  expect((await found()).filter(season => season === "autumn")).toHaveLength(1);
-
-  await button("Season: Autumn").dispatchEvent("click");
-  await button("Switch to Winter").dispatchEvent("click");
   const greet = button("Greet the bird");
   const bird = page.locator("[data-bird]");
   await expect(bird.locator("canvas")).toHaveAttribute("data-painted", "");
@@ -216,5 +204,57 @@ test("autumn gust and winter snow impact award progress only after the active mo
   await expect(button("Offer a berry")).toHaveCount(0);
   await expect(button("Let it fly")).toHaveCount(0);
   await page.reload();
-  await expect.poll(found).toEqual(expect.arrayContaining(["autumn", "winter"]));
+  await expect.poll(found).toContain("winter");
+});
+
+
+test("the autumn leaf touches water once per sneeze and leaves the season stamp intact", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.clock.setFixedTime(new Date("2026-10-15T12:00:00Z"));
+  await page.goto("/#explore");
+  const stage = page.locator('[data-season-play="autumn"]');
+  const greet = page.getByRole("button", { name: "Make the hedgehog sneeze" });
+  const pause = page.getByRole("button", { name: "Pause motion" });
+  const impact = stage.locator("[data-autumn-impact]");
+  const found = () => page.evaluate((): string[] =>
+    JSON.parse(localStorage.getItem("portfolio:pond:v1") ?? "{}").found ?? []);
+
+  await expect(stage).toHaveAttribute("data-live", "true");
+  await greet.hover();
+  expect(await found()).not.toContain("autumn");
+  await greet.click();
+  await expect(greet).toBeDisabled();
+  await expect(impact).toHaveCount(0);
+  await pause.press("Enter");
+  await expect(greet).toBeEnabled();
+  await expect(impact).toHaveCount(0);
+  expect(await found()).not.toContain("autumn");
+  await page.getByRole("button", { name: "Play motion" }).click();
+
+  for (let round = 0; round < 2; round++) {
+    await stage.evaluate(scene => {
+      const phases: string[] = [];
+      scene.dataset.testPhases = "";
+      const observer = new MutationObserver(() => {
+        const phase = scene.dataset.hideaway;
+        const ripples = scene.querySelectorAll("[data-autumn-impact]").length;
+        const leaves = scene.querySelectorAll("[data-autumn-leaf]").length;
+        phases.push(phase + "/" + ripples + "/" + leaves);
+        scene.dataset.testPhases = phases.join(" ");
+        if (phase === "sneeze") scene.querySelector("button")?.click();
+        if (phase === "idle") observer.disconnect();
+      });
+      observer.observe(scene, { attributes: true, attributeFilter: ["data-hideaway"] });
+    });
+    expect((await found()).filter(season => season === "autumn")).toHaveLength(round);
+    await greet.press("Enter");
+    await expect(stage).toHaveAttribute("data-test-phases", "sneeze/0/1 fall/0/1 water/1/1 idle/0/1");
+    await expect.poll(async () => (await found()).filter(season => season === "autumn")).toEqual(["autumn"]);
+    await expect(greet).toBeEnabled();
+    await expect(greet).toBeFocused();
+  }
+
+  await page.reload();
+  await expect(greet).toBeVisible();
+  await expect.poll(found).toContain("autumn");
 });

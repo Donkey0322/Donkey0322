@@ -4,7 +4,7 @@ import type { CSSProperties, PointerEvent } from "react";
 
 import styles from "@/components/seasons/SeasonPlay.module.css";
 
-type ParticleKind = "petal" | "seed" | "water";
+type ParticleKind = "petal" | "water";
 
 interface Drop {
   kind: ParticleKind;
@@ -25,11 +25,9 @@ export function useSeasonSurface(active: boolean) {
   const stage = useRef<HTMLDivElement>(null);
   const lastPointer = useRef({ x: 0, at: 0, impulseAt: -Infinity });
   const serial = useRef(0);
-  const windLevel = useRef(0);
   const [bursts, setBursts] = useState<Burst[]>([]);
 
   const calm = useCallback(() => {
-    windLevel.current = 0;
     lastPointer.current.at = 0;
     stage.current?.style.removeProperty("--pointer-wind");
   }, []);
@@ -59,7 +57,6 @@ export function useSeasonSurface(active: boolean) {
     previous.x = event.clientX;
     previous.at = event.timeStamp;
     const amount = Math.max(-5, Math.min(5, speed * 3.2));
-    windLevel.current = amount / 5;
     stage.current?.style.setProperty("--pointer-wind", amount + "deg");
     if (Math.abs(amount) > 2.1 && event.timeStamp - previous.impulseAt > 840) {
       previous.impulseAt = event.timeStamp;
@@ -71,7 +68,7 @@ export function useSeasonSurface(active: boolean) {
     setBursts(previous => previous.filter(burst => burst.id !== id));
   }
 
-  return { stage, bursts, emit, calm, wind, windLevel, release };
+  return { stage, bursts, emit, calm, wind, release };
 }
 
 export function SurfaceEffects({ bursts, release }: Pick<ReturnType<typeof useSeasonSurface>, "bursts" | "release">) {
@@ -88,7 +85,7 @@ export function SurfaceEffects({ bursts, release }: Pick<ReturnType<typeof useSe
             "--fall-delay": delay + "ms", "--fall-turn": (index % 2 ? 135 : -150) + "deg",
           } as CSSProperties}>
             <i />
-            {(touchesWater ?? kind !== "seed") && <b />}
+            {touchesWater !== false && <b />}
           </span>
         ))}
       </span>;

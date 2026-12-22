@@ -87,28 +87,6 @@
   26% { opacity: .9 }
   100% { transform: translate(-7.4cqw, 1.9cqh) rotate(calc(var(--fall-turn) + 21deg)) scaleY(.57); opacity: 0 }
 }
-.impact[data-kind=seed] i {
-  width: clamp(9px, 3.45cqw, 20px);
-  aspect-ratio: 1.2;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  filter: drop-shadow(1px 1px .8px #845326a0);
-  animation-timing-function: cubic-bezier(.2,.67,.27,1), ease-out;
-}
-.impact[data-kind=seed][data-accent=true] i { width: clamp(12px, 4.4cqw, 25px); }
-.impact[data-kind=seed] i::before {
-  content: ""; position: absolute; inset: 0 12% 19%;
-  background: repeating-conic-gradient(from -94deg at 50% 98%, #fff5d7 0 4deg, transparent 5deg 11deg);
-  mask-image: radial-gradient(ellipse at bottom, #000 0 43%, #0008 60%, transparent 74%);
-}
-.impact[data-kind=seed] i::after {
-  content: ""; position: absolute; left: 47%; top: 70%; width: 10%; height: 26%;
-  background: #956b36;
-  border-radius: 50%;
-  transform: rotate(-9deg);
-}
-.impact[data-kind=seed] b { width: clamp(15px, 5.5cqw, 34px); opacity: 0 }
 .impact[data-kind=water] i {
   border-radius: 50%;
   width: clamp(3px, 1.25cqw, 6px);
@@ -313,61 +291,15 @@
 }
 @keyframes feather-light { 0%, 86%, 92%, 100% { opacity: 0 } 88%, 90% { opacity: .22; scale: 1.035 .97 } }
 
-.autumn {
-  width: min(43vw, 61vh, 600px);
-  --reflect-x: -25%;
-  --reflect-y: 116%;
-  --reflect-opacity: .37;
-  --reflect-skew: -16deg;
-  --reflect-scale: -.58;
-  --reflect-center: 79% 64%;
-  --reflect-blur: 1.25px;
-  --reflect-saturation: .78;
-}
-.silvergrass, .autumn .reflection canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.grassLight {
-  position: absolute;
-  inset: 45% -9% -8% 15%;
-  background: radial-gradient(ellipse at 77% 67%, #b17f2c3d, transparent 62%),
-    radial-gradient(ellipse at 59% 69%, #fff0b26b, transparent 52%);
-  filter: blur(8px);
-  transform: rotate(-13deg);
-}
-.grassHotspot { left: 46%; top: 43%; width: 45%; height: 50%; transform: rotate(-12deg) }
-.floatingLeaves { position: absolute; inset: 0; }
-.floatingLeaves i { transition-delay: .23s }
-.autumn[data-gust=true] .floatingLeaves i:nth-child(2) { transition-delay: .13s }
-.autumn[data-gust=true] .floatingLeaves i:nth-child(3) { transition-delay: .38s }
-.floatingLeaves i {
-  position: absolute;
-  width: 6%; aspect-ratio: 1.3;
-  background: url("/pond/autumn.webp") center / contain no-repeat;
-  filter: saturate(.66) drop-shadow(-1px 3px 2px #82382977);
-  transform: translateX(calc(var(--leaf-push, 0cqw) * var(--gust-leaf, 1)));
-  animation: leaf-drift 7.8s ease-in-out infinite alternate;
-}
-.floatingLeaves i::before {
-  content: "";
-  position: absolute;
-  inset: 52% -30% -13%;
-  border: 1px solid #fff7c774;
-  border-radius: 50%;
-}
-.floatingLeaves i:nth-child(1) { left: 22%; top: 77% }
-.floatingLeaves i:nth-child(2) { left: 51%; top: 52%; animation-delay: -2s; scale: .84; --gust-leaf: 1.17 }
-.floatingLeaves i:nth-child(3) { left: 7%; top: 62%; animation-delay: -4s; scale: .6; opacity: .74; --gust-leaf: .55 }
-
 .quietRipple {
   position: absolute; left: 27%; top: 84%; width: 15%;
   aspect-ratio: 3.4; border: 1px solid #f0faffcf; border-radius: 50%;
   box-shadow: 0 0 0 3px #e5f7fa45; pointer-events: none;
 }
 .spring .quietRipple { left: 26%; top: 79%; border-color: #fce7e4b9 }
-.autumn .quietRipple { left: 37%; top: 81%; border-color: #faefcdbd }
 @media (max-aspect-ratio: 1/1) {
   .shore { width: min(66vw, 32vh); bottom: -4px }
   .summer { width: min(62vw, 31vh) }
-  .autumn { width: min(67vw, 34vh) }
 }
 @media (max-height: 510px) and (orientation: landscape) {
   .shore { width: 53vh }
@@ -399,4 +331,3 @@
 @keyframes lotus-float { from { translate: 0 -.8%; rotate: -.85deg } to { translate: 0 1.2%; rotate: 1deg } }
 @keyframes pad-edge { from { scale: .99; opacity: .45 } to { scale: 1.035; opacity: .65 } }
 @keyframes pad-land { 42% { translate: 0 3.3%; rotate: 2.1deg } 76% { translate: 0 -.7%; rotate: -.5deg } }
-@keyframes leaf-drift { to { translate: -8cqw 3cqh; rotate: 52deg } }

@@ -3,8 +3,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { AnimationEvent } from "react";
 
 import { usePond } from "@/components/discoveries/discoveries";
+import AutumnHideaway from "@/components/seasons/AutumnHideaway";
 import { type DragonflyPhase, useDragonflyFlight } from "@/components/seasons/DragonflyFlight";
-import { grassSeedOrigins, Reflection, Silvergrass } from "@/components/seasons/SeasonIllustrations";
+import { Reflection } from "@/components/seasons/SeasonIllustrations";
 import { SurfaceEffects, useAmbientDrops, useSeasonSurface, useSeasonTimer } from "@/components/seasons/SeasonSurface";
 import WinterBird from "@/components/seasons/WinterBird";
 import { useSeason } from "@/providers/season";
@@ -176,82 +177,12 @@ function Dragonfly({ active, paused }: Motion) {
   </div>;
 }
 
-function AutumnBreeze({ active, paused }: Motion) {
-  const { discover, found } = usePond();
-  const surface = useSeasonSurface(active);
-  const [gusting, gust] = useState(false);
-  const started = useRef(0);
-  const origin = useRef(.73);
-
-  function finish() {
-    if (!found.includes("autumn")) discover("autumn");
-    gust(false);
-  }
-
-  useEffect(() => {
-    const reset = () => { started.current = 0; gust(false); };
-    if (!active) reset();
-    window.addEventListener("resize", reset);
-    return () => window.removeEventListener("resize", reset);
-  }, [active]);
-
-  function seeds(gust: boolean) {
-    const sources = grassSeedOrigins(origin.current, gust);
-    surface.emit(sources.map(({ x, y, delay }, i) => ({
-      kind: "seed", fromX: x, fromY: y,
-      x: x - (13 + (i * 7) % 17),
-      y: Math.min(94, y + (i === 2 ? 46 : 13 + (i * 6) % 16)),
-      duration: 1040 + (i * 127) % 450,
-      delay,
-      accent: gust && i % 2 === 0,
-      touchesWater: gust && i === 2,
-    })));
-  }
-
-  function position(clientX: number) {
-    const scene = surface.stage.current?.getBoundingClientRect();
-    if (scene) origin.current = (clientX - scene.left) / scene.width;
-  }
-
-  useAmbientDrops(active, 12300, () => { if (!gusting) seeds(false); });
-  useSeasonTimer(gusting ? (active ? 1720 : 680) : undefined, active || paused, finish);
-
-  return <div ref={surface.stage} className={`${styles.shore} ${styles.autumn}`} data-season-play="autumn" data-gust={gusting && active}>
-    <i className={styles.grassLight} aria-hidden="true" />
-    <div className={styles.floatingLeaves} aria-hidden="true"><i /><i /><i /></div>
-    <Silvergrass active={active} started={started} wind={surface.windLevel} origin={origin} />
-    <SurfaceEffects {...surface} />
-    {paused && gusting && <i className={styles.quietRipple} aria-hidden="true" />}
-    <button type="button" className={`${styles.hotspot} ${styles.grassHotspot}`}
-      aria-label="Send an autumn breeze" aria-disabled={gusting}
-      onPointerMove={event => {
-        if (gusting || event.pointerType !== "mouse") return;
-        position(event.clientX);
-        surface.wind(event);
-      }}
-      onPointerLeave={surface.calm}
-      onClick={event => {
-        if (gusting) return;
-        if (!active) {
-          if (!found.includes("autumn")) discover("autumn");
-          if (paused) gust(true);
-          return;
-        }
-        if (event.detail) position(event.clientX);
-        surface.calm();
-        started.current = performance.now();
-        gust(true);
-        seeds(true);
-      }} />
-  </div>;
-}
-
 export default function SeasonPlay(motion: Motion) {
   const { season } = useSeason();
   switch (season) {
     case "spring": return <Blossom {...motion} />;
     case "summer": return <Dragonfly {...motion} />;
-    case "autumn": return <AutumnBreeze {...motion} />;
+    case "autumn": return <AutumnHideaway active={motion.active} />;
     case "winter": return <WinterBird {...motion} />;
   }
 }
