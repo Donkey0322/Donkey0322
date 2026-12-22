@@ -29,13 +29,13 @@ test("northern hemisphere seasons switch at local midnight", () => {
   assert.throws(() => seasonAt(Date.now(), "Invalid/Zone"), RangeError);
 });
 
-test("each palette changes the card background and preserves data", () => {
+test("every season has six-digit card colors on the shared paper", () => {
+  const paper = themeFor(seasons[0]).paper;
   for (const season of seasons) {
-    const { paper, recolor } = themeFor(season);
-    assert.equal(
-      recolor('<svg fill="#FFFFFF">105</svg>'),
-      `<svg fill="#${paper}">105</svg>`,
-    );
-    assert.throws(() => recolor("missing"));
+    const theme = themeFor(season);
+    assert.equal(theme.paper, paper);
+    for (const color of [theme.ink, theme.koi, theme.accent, ...Object.values(theme.banner)])
+      assert.match(color, /^[0-9a-f]{6}$/);
   }
+  assert.throws(() => themeFor("monsoon"), RangeError);
 });
