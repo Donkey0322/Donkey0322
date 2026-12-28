@@ -6,9 +6,11 @@
     // "source.organizeImports": "always",
     "source.fixAll.oxc": "always"
   },
+  "typescript.preferences.preferTypeOnlyAutoImports": true,
   "oxc.enable.oxlint": true,
   "oxc.enable.oxfmt": false,
-  "oxc.lint.run": "onSave",
+  // With "onSave", a save applies the fixes found at the previous save.
+  "oxc.lint.run": "onType",
   "cSpell.words": ["Jöinee", "Logoshot", "maillard"],
   "[properties]": {
     "editor.defaultFormatter": "foxundermoon.shell-format"
