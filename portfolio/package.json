@@ -1,6 +1,6 @@
 {
   "name": "next",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^1.4.1",
-    "next": "^15.5.15",
+    "next": "^15.5.31",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-pdf": "^9.1.1"
@@ -29,7 +29,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
     "@eslint/js": "^9.16.0",
-    "@next/eslint-plugin-next": "^15.5.15",
+    "@next/eslint-plugin-next": "^15.5.31",
     "@playwright/test": "^1.59.1",
     "@tailwindcss/postcss": "^4.2.4",
     "@testing-library/jest-dom": "^6.9.1",
@@ -41,7 +41,7 @@
     "@typescript-eslint/parser": "^8.15.0",
     "@vitejs/plugin-react": "^6.0.1",
     "eslint": "^9.15.0",
-    "eslint-config-next": "^15.5.15",
+    "eslint-config-next": "^15.5.31",
     "eslint-plugin-no-relative-import-paths": "^1.5.5",
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "jsdom": "^29.1.1",
@@ -50,6 +50,11 @@
     "typescript": "^5.7.2",
     "vitest": "^4.1.5"
   },
+  "pnpm": {
+    "overrides": {
+      "canvas": "-"
+    }
+  },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387",
-  "releaseSource": "42014778f7ebfb6e5363dfdb46d1c2a96aa009d4"
+  "releaseSource": "6da15483706db9f6719bea2cb25ed6dda38a3df8"
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.5.0](https://github.com/Donkey0322/Donkey0322/compare/v2.4.0...v2.5.0) (2026-12-28)
+
+
+### Features
+
+* **portfolio:** add security headers and close the image optimizer ([#32](https://github.com/Donkey0322/Donkey0322/issues/32)) ([1780e08](https://github.com/Donkey0322/Donkey0322/commit/1780e08558fdf8d5a4c4849668a2301ca255809d))
+* **profile:** render seasonal stationery cards from local stats ([#27](https://github.com/Donkey0322/Donkey0322/issues/27)) ([d0b009a](https://github.com/Donkey0322/Donkey0322/commit/d0b009a557932297d5af77370fe94607d82a5b2c))
+
+
+### Fixes
+
+* **deps:** patch Next.js and sharp, drop unused canvas ([#31](https://github.com/Donkey0322/Donkey0322/issues/31)) ([bf2aea9](https://github.com/Donkey0322/Donkey0322/commit/bf2aea948c170ae183f1e41f73d5ea16a691b344))
+
 ## [2.4.0](https://github.com/Donkey0322/Donkey0322/compare/v2.3.1...v2.4.0) (2026-12-22)
 
 
