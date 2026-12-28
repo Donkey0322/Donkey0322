@@ -8,6 +8,6 @@
   // With "onSave", a save applies the fixes found at the previous save.
   "oxc.lint.run": "onType",
   // The app and its tools live in portfolio/, so auto detection misses these.
-  "oxc.configPath": ".vscode/oxlintrc.json",
+  "oxc.configPath": ".oxlintrc.json",
   "oxc.path.tsgolint": "portfolio/node_modules/.bin/tsgolint"
 }

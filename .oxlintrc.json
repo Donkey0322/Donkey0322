@@ -1,0 +1,13 @@
+{
+  "$schema": "./portfolio/node_modules/oxlint/configuration_schema.json",
+  // For editors that open the whole repository. "pnpm lint" uses portfolio/.
+  "extends": ["./portfolio/.oxlintrc.json"],
+  "options": { "typeAware": true },
+  "ignorePatterns": ["**/*.mjs"],
+  "rules": {
+    "no-relative-import-paths/no-relative-import-paths": [
+      "error",
+      { "allowSameFolder": false, "prefix": "@", "rootDir": "portfolio/src" }
+    ]
+  }
+}
