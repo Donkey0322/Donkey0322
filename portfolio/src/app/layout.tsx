@@ -1,8 +1,7 @@
 import { Analytics } from "@vercel/analytics/next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
-
-import type { Metadata, Viewport } from "next";
 
 import { CurtainNavigation } from "@/components/navigation/CurtainLink";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/script";
@@ -22,7 +21,11 @@ const fraunces = localFont({
 const sourceSans = localFont({
   src: [
     { path: "./fonts/source-sans-3.woff2", weight: "400 700", style: "normal" },
-    { path: "./fonts/source-sans-3-italic.woff2", weight: "400 700", style: "italic" },
+    {
+      path: "./fonts/source-sans-3-italic.woff2",
+      weight: "400 700",
+      style: "italic",
+    },
   ],
   display: "swap",
   variable: "--font-copy",
@@ -53,7 +56,11 @@ export const metadata: Metadata = {
   authors: [{ name: "Yun-Chen Lee", url: SITE_URL }],
   creator: "Yun-Chen Lee",
   icons: {
-    icon: { url: "/pond/icon.png?v=portrait", sizes: "180x180", type: "image/png" },
+    icon: {
+      url: "/pond/icon.png?v=portrait",
+      sizes: "180x180",
+      type: "image/png",
+    },
     shortcut: "/pond/icon.png?v=portrait",
     apple: "/pond/icon.png?v=portrait",
   },
@@ -98,7 +105,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${sourceSans.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${sourceSans.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Sets the season palette before paint to avoid a palette flash on
             first load based on the visitor’s date or saved choice. */}
@@ -109,7 +120,9 @@ export default function RootLayout({
         />
       </head>
       <body>
-        <SeasonProvider><CurtainNavigation>{children}</CurtainNavigation></SeasonProvider>
+        <SeasonProvider>
+          <CurtainNavigation>{children}</CurtainNavigation>
+        </SeasonProvider>
         <Analytics />
       </body>
     </html>

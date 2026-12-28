@@ -1,9 +1,8 @@
 "use client";
 
+import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
-
-import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import styles from "@/components/resume/Resume.module.css";
 
@@ -37,7 +36,11 @@ export default function ResumeViewer({ src }: Props) {
       <Document
         file={src}
         onLoadSuccess={onLoaded}
-        loading={<div className={`${styles.resumeLoading} w-full grid text-center`}>Opening the scroll…</div>}
+        loading={
+          <div className={`${styles.resumeLoading} w-full grid text-center`}>
+            Opening the scroll…
+          </div>
+        }
         error={<a href={src}>Open the original PDF</a>}
       >
         {Array.from(new Array(numPages ?? 0), (_el, idx) => (
@@ -47,7 +50,13 @@ export default function ResumeViewer({ src }: Props) {
             renderAnnotationLayer={false}
             renderTextLayer={false}
             width={820}
-            loading={<div className={`${styles.resumeLoading} w-full grid text-center`}>Rendering the page…</div>}
+            loading={
+              <div
+                className={`${styles.resumeLoading} w-full grid text-center`}
+              >
+                Rendering the page…
+              </div>
+            }
           />
         ))}
       </Document>

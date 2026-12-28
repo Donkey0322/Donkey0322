@@ -17,17 +17,17 @@ Open [localhost:3000](http://localhost:3000). To use a different port, run `pnpm
 
 ## Routes and interactions
 
-| URL | What opens |
-| --- | --- |
-| `/` or `/#hero` | The cover, with pointer-driven refraction across the name and koi |
-| `/#explore` | The pond with feeding, seasonal activities and the stamp collection |
-| `/#about` | The illustrated notebook with story, education, skills and an interactive desk |
-| `/#projects` or `/#projects/jobradar` | JobRadar AI and its GitHub repository |
-| `/#projects/kangxi-laitu` | Coming soon · choose a reaction from an illustrated filmstrip |
-| `/#projects/heureuse-heure` | Coming soon · play a single photo guessing round |
-| `/#experience` or `/#experience/2023` | The experience journal or a specific year |
-| `/#contact` | A letter with contact links |
-| `/resume` | The PDF viewer, original document and download |
+| URL                                   | What opens                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `/` or `/#hero`                       | The cover, with pointer-driven refraction across the name and koi              |
+| `/#explore`                           | The pond with feeding, seasonal activities and the stamp collection            |
+| `/#about`                             | The illustrated notebook with story, education, skills and an interactive desk |
+| `/#projects` or `/#projects/jobradar` | JobRadar AI and its GitHub repository                                          |
+| `/#projects/kangxi-laitu`             | Coming soon · choose a reaction from an illustrated filmstrip                  |
+| `/#projects/heureuse-heure`           | Coming soon · play a single photo guessing round                               |
+| `/#experience` or `/#experience/2023` | The experience journal or a specific year                                      |
+| `/#contact`                           | A letter with contact links                                                    |
+| `/resume`                             | The PDF viewer, original document and download                                 |
 
 The cover opens onto the exploration scene through a pair of sliding doors. The exploration scene shares the swimming fish renderer and leaves the water undistorted. Its header carries Résumé and Contact stamp links beside the season picker. When motion is paused or WebGL is unavailable, CSS displays the painted fish. The site respects reduced-motion preferences.
 
@@ -35,25 +35,25 @@ The cover opens onto the exploration scene through a pair of sliding doors. The 
 
 Visitors collect six stamps in the Passport. Progress is kept in the browser only.
 
-| Stamp | How to earn it |
-| --- | --- |
-| Frog Whisperer | Make the frog hop across the Experience stepping stones three times |
-| Message in a Bottle | Open the bottle drifting between Intro, Projects and Experience |
-| Tea Time | Drink the tea on the Intro desk, then refill the cup |
-| Curious Developer | Open the Intro laptop and run a command other than `clear` |
-| Four Seasons | Play by the bank once in each season |
-| The Chosen One | Feed the koi three times, then catch the golden koi |
+| Stamp               | How to earn it                                                      |
+| ------------------- | ------------------------------------------------------------------- |
+| Frog Whisperer      | Make the frog hop across the Experience stepping stones three times |
+| Message in a Bottle | Open the bottle drifting between Intro, Projects and Experience     |
+| Tea Time            | Drink the tea on the Intro desk, then refill the cup                |
+| Curious Developer   | Open the Intro laptop and run a command other than `clear`          |
+| Four Seasons        | Play by the bank once in each season                                |
+| The Chosen One      | Feed the koi three times, then catch the golden koi                 |
 
 Catching the golden koi also adds **Moonlit Night** to the season picker, with a moon reflection and an ink koi on the water. With six stamps, the Passport opens a postcard editor that exports a seasonal or moonlit card as a PNG.
 
 Each season has its own scene in the bottom-right corner of the pond. Every scene works with pointer, touch and Enter or Space.
 
-| Season | Scene and interaction |
-| --- | --- |
+| Season | Scene and interaction                                                               |
+| ------ | ----------------------------------------------------------------------------------- |
 | Spring | Shake the cherry boughs. Petals fall on the bank and ripple where they touch water. |
-| Summer | Call the dragonfly to the lotus pads, then release it. |
-| Autumn | A hedgehog peeks from a hollow log and sneezes a leaf onto the water. |
-| Winter | Greet the bird on a snowy perch beside the thin ice. |
+| Summer | Call the dragonfly to the lotus pads, then release it.                              |
+| Autumn | A hedgehog peeks from a hollow log and sneezes a leaf onto the water.               |
+| Winter | Greet the bird on a snowy perch beside the thin ice.                                |
 
 ## Where to make changes
 
@@ -68,7 +68,7 @@ Each season has its own scene in the bottom-right corner of the pond. Every scen
 
 ## Verify a change
 
-Run `pnpm check` for lint, type checking and unit tests. Use `pnpm lint:fix` to apply lint fixes.
+Run `pnpm check` for formatting, lint, type checking and unit tests. Use `pnpm lint:fix` to apply lint fixes, then `pnpm format` to sort imports and format.
 
 For the full GitHub check, stop any dev server using this checkout’s `.next` directory and run the following commands.
 

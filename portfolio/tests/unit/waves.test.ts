@@ -13,7 +13,8 @@ describe("Cover refraction", () => {
   it("propagates a disturbance across the water and leaves the boundary flat", () => {
     const water = new Waves(1);
     const center = water.width / 2;
-    const sample = (x: number) => water.normals()[4 * (center * water.width + x)];
+    const sample = (x: number) =>
+      water.normals()[4 * (center * water.width + x)];
     expect(sample(center + 2)).toBe(128);
     water.drop(0.5, 0.5, 1);
     expect(sample(center - 2)).toBeGreaterThan(128);
