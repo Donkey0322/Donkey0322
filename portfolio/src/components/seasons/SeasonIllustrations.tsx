@@ -1,4 +1,5 @@
 import { useId } from "react";
+
 import type { CSSProperties, ReactNode } from "react";
 
 import styles from "@/components/seasons/SeasonPlay.module.css";

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-import { usePond } from "@/components/discoveries/discoveries";
 import type { Scene } from "@/components/seasons/SeasonPicker";
+
+import { usePond } from "@/components/discoveries/discoveries";
 import { scenes } from "@/components/seasons/SeasonPicker";
 import { PROFILE } from "@/lib/site/profile";
 import { useSeason } from "@/providers/season";

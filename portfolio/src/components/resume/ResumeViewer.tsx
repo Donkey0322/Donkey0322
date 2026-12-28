@@ -1,8 +1,9 @@
 "use client";
 
-import type { PDFDocumentProxy } from "pdfjs-dist";
 import { useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
+
+import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import styles from "@/components/resume/Resume.module.css";
 

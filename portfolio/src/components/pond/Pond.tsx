@@ -2,19 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import type { Selection } from "@/components/journal/Journal";
+import type { GoldInteraction } from "@/components/water/goldKoi";
+
 import {
   Discoveries,
   useDiscoveries,
 } from "@/components/discoveries/discoveries";
 import Explore from "@/components/explore/Explore";
-import type { Selection } from "@/components/journal/Journal";
 import Journal from "@/components/journal/Journal";
 import CurtainLink from "@/components/navigation/CurtainLink";
 import { Cover } from "@/components/pond/Cover";
 import Curtain from "@/components/pond/Curtain";
 import SeasonPicker from "@/components/seasons/SeasonPicker";
 import { KoiArrow, Stamp } from "@/components/shared/Stationery";
-import type { GoldInteraction } from "@/components/water/goldKoi";
 import Water from "@/components/water/Water";
 import { EXPERIENCE, PROFILE, PROJECTS } from "@/lib/site/profile";
 

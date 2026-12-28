@@ -8,10 +8,12 @@ export default {
   plugins: [
     fileURLToPath(import.meta.resolve("@ianvs/prettier-plugin-sort-imports")),
   ],
-  // Packages, "@/" modules, then styles. Types stay with their module.
+  // Packages, types, "@/" modules, then styles.
   importOrder: [
     "<BUILTIN_MODULES>",
     "<THIRD_PARTY_MODULES>",
+    "",
+    "<TYPES>",
     "",
     "^@/(?!.*\\.css$)",
     "",

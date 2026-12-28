@@ -1,9 +1,10 @@
+import type { Point } from "@/components/water/koiMotion";
+
 import {
   advanceKoi,
   angleError,
   createResidentKoi,
 } from "@/components/water/koiMotion";
-import type { Point } from "@/components/water/koiMotion";
 
 export interface GoldVisit {
   food: Point | null;

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import type { WinterPhase } from "@/components/seasons/WinterPond";
+
 import { usePond } from "@/components/discoveries/discoveries";
 import { useSeasonTimer } from "@/components/seasons/SeasonSurface";
 import { HEIGHT, WIDTH } from "@/components/seasons/WinterArtwork";
 import { createWinterPond } from "@/components/seasons/WinterPond";
-import type { WinterPhase } from "@/components/seasons/WinterPond";
 
 import shore from "@/components/seasons/SeasonPlay.module.css";
 import winter from "@/components/seasons/WinterBird.module.css";

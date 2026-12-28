@@ -1,7 +1,8 @@
 import { Analytics } from "@vercel/analytics/next";
-import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
+
+import type { Metadata, Viewport } from "next";
 
 import { CurtainNavigation } from "@/components/navigation/CurtainLink";
 import { SEASON_BOOT_SCRIPT } from "@/lib/season/script";

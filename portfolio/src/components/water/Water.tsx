@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+
+import type { GoldInteraction } from "@/components/water/goldKoi";
 import type { RefObject } from "react";
 
 import { createGoldKoi } from "@/components/water/goldKoi";
-import type { GoldInteraction } from "@/components/water/goldKoi";
 import { createKoiMotion, createMoonKoi } from "@/components/water/koiMotion";
 import { renderer } from "@/components/water/renderer";
 import { Waves } from "@/components/water/waves";

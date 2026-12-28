@@ -1,10 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react";
+
+import type { DragonflyPhase } from "@/components/seasons/DragonflyFlight";
 import type { AnimationEvent } from "react";
 
 import { usePond } from "@/components/discoveries/discoveries";
 import AutumnHideaway from "@/components/seasons/AutumnHideaway";
 import { useDragonflyFlight } from "@/components/seasons/DragonflyFlight";
-import type { DragonflyPhase } from "@/components/seasons/DragonflyFlight";
 import { Reflection } from "@/components/seasons/SeasonIllustrations";
 import {
   SurfaceEffects,

@@ -102,6 +102,16 @@
       // Tests read untyped JSON from the page and stub browser functions.
       "files": ["**/e2e/**", "**/tests/**"],
       "rules": {
+        // "@/" stands for src/ only, so tests import each other by path.
+        "no-relative-import-paths/no-relative-import-paths": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["**/../src/**"], "message": "write @/ for src/" }
+            ]
+          }
+        ],
         "no-empty-function": "off",
         "typescript/no-unsafe-call": "off",
         "typescript/no-unsafe-member-access": "off",

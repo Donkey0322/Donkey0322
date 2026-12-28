@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 import type { Season } from "@/lib/season/types";
+
 import { SEASONS } from "@/lib/season/types";
 
 export const seals = [

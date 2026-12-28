@@ -8,10 +8,11 @@ import {
   useMemo,
   useState,
 } from "react";
+
+import type { Season } from "@/lib/season/types";
 import type { ReactNode } from "react";
 
 import { DEFAULT_SEASON, SEASONS, STORAGE_KEY } from "@/lib/season/types";
-import type { Season } from "@/lib/season/types";
 
 interface SeasonContextValue {
   season: Season;

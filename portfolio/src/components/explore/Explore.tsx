@@ -1,12 +1,13 @@
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+import type { GoldInteraction, GoldVisit } from "@/components/water/goldKoi";
 import type { RefObject } from "react";
 
 import { usePond } from "@/components/discoveries/discoveries";
 import Passport from "@/components/discoveries/Passport";
 import SteppingStones from "@/components/explore/Frog";
 import SeasonPlay from "@/components/seasons/SeasonPlay";
-import type { GoldInteraction, GoldVisit } from "@/components/water/goldKoi";
 import { PROJECTS } from "@/lib/site/profile";
 
 import styles from "@/components/explore/Explore.module.css";

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import type { CSSProperties, PointerEvent } from "react";
 
 import styles from "@/components/seasons/SeasonPlay.module.css";

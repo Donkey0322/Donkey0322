@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-import { usePond } from "@/components/discoveries/discoveries";
 import type { Season } from "@/lib/season/types";
+
+import { usePond } from "@/components/discoveries/discoveries";
 import { SEASON_LABEL, SEASONS } from "@/lib/season/types";
 import { useSeason } from "@/providers/season";
 

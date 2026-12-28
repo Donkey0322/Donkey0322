@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+
 import type { RefObject } from "react";
 
 import { loadSeasonArtwork } from "@/components/seasons/loadSeasonArtwork";

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+
 import type { RefObject } from "react";
 
 export type DragonflyPhase = "following" | "approaching" | "perched";

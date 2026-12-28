@@ -1,3 +1,5 @@
+import type { Point } from "@/components/seasons/WinterArtwork";
+
 import { loadSeasonArtwork } from "@/components/seasons/loadSeasonArtwork";
 import {
   branchDeflection,
@@ -9,7 +11,6 @@ import {
   snowSources,
   WIDTH,
 } from "@/components/seasons/WinterArtwork";
-import type { Point } from "@/components/seasons/WinterArtwork";
 
 export type WinterPhase = "idle" | "react" | "falling" | "settle";
 
