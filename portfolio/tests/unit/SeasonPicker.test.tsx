@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { Discoveries, useDiscoveries } from "@/components/discoveries/discoveries";
+import {
+  Discoveries,
+  useDiscoveries,
+} from "@/components/discoveries/discoveries";
 import SeasonPicker from "@/components/seasons/SeasonPicker";
 import { STORAGE_KEY } from "@/lib/season/types";
 import { SeasonProvider } from "@/providers/season";
@@ -33,7 +36,9 @@ describe("Season picker", () => {
     fireEvent.click(trigger);
     const menu = within(screen.getByRole("group", { name: "Season" }));
     expect(menu.getAllByRole("button")).toHaveLength(4);
-    expect(menu.getByRole("button", { name: "Switch to Spring" })).toHaveFocus();
+    expect(
+      menu.getByRole("button", { name: "Switch to Spring" })
+    ).toHaveFocus();
     fireEvent.click(menu.getByRole("button", { name: "Switch to Winter" }));
     expect(document.documentElement.dataset.season).toBe("winter");
     expect(localStorage.getItem(STORAGE_KEY)).toBe("winter");
@@ -47,7 +52,9 @@ describe("Season picker", () => {
     fireEvent.keyDown(trigger, { key: "ArrowDown" });
     fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
     fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
-    expect(screen.getByRole("button", { name: "Switch to Winter" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Switch to Winter" })
+    ).toHaveFocus();
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(trigger).toHaveFocus();
     expect(trigger).toHaveAttribute("aria-expanded", "false");
@@ -55,13 +62,22 @@ describe("Season picker", () => {
   });
 
   it("only offers an unlocked night on the exploration screen", () => {
-    localStorage.setItem("portfolio:pond:v1", JSON.stringify({ found: ["gold"], notes: 0, night: true }));
+    localStorage.setItem(
+      "portfolio:pond:v1",
+      JSON.stringify({ found: ["gold"], notes: 0, night: true })
+    );
     const { rerender } = render(<Picker />);
     fireEvent.click(screen.getByRole("button", { name: "Season: Summer" }));
-    expect(screen.queryByRole("button", { name: "Switch to Moonlit Night" })).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Switch to Moonlit Night" })
+    ).toBeNull();
     fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     rerender(<Picker explore />);
-    fireEvent.click(screen.getByRole("button", { name: "Season: Moonlit Night" }));
-    expect(screen.getByRole("button", { name: "Switch to Moonlit Night" })).toHaveFocus();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Season: Moonlit Night" })
+    );
+    expect(
+      screen.getByRole("button", { name: "Switch to Moonlit Night" })
+    ).toHaveFocus();
   });
 });

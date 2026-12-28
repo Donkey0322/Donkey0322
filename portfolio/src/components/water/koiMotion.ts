@@ -1,4 +1,7 @@
-export interface Point { x: number; y: number }
+export interface Point {
+  x: number;
+  y: number;
+}
 
 interface Koi extends Point {
   angle: number;
@@ -20,7 +23,8 @@ const POND_CRUISE = 0.056;
 const POND_STROKE_RATE = 0.9;
 const TAU = 2 * Math.PI;
 const TURN_RADIUS = 0.72; // In body lengths, in the same isotropic units as speed.
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
 
 function smoothstep(min: number, max: number, value: number) {
   const t = clamp((value - min) / (max - min), 0, 1);
@@ -28,18 +32,28 @@ function smoothstep(min: number, max: number, value: number) {
 }
 
 export function angleError(target: number, current: number) {
-  return (target - current + 3 * Math.PI) % TAU - Math.PI;
+  return ((target - current + 3 * Math.PI) % TAU) - Math.PI;
 }
 
 function createFish(cover: boolean, portrait: boolean): Koi[] {
   const start = cover
-    ? [[portrait ? 0.27 : 0.15, portrait ? 0.31 : 0.49, -1.32], [0.8, 0.8, 2.65], [0.66, 0.22, -2.8]]
-    : [[0.60, 0.16, 2.9], [0.88, 0.80, 2.65], [0.34, 0.57, -1]];
+    ? [
+        [portrait ? 0.27 : 0.15, portrait ? 0.31 : 0.49, -1.32],
+        [0.8, 0.8, 2.65],
+        [0.66, 0.22, -2.8],
+      ]
+    : [
+        [0.6, 0.16, 2.9],
+        [0.88, 0.8, 2.65],
+        [0.34, 0.57, -1],
+      ];
   const lengths = cover ? [0.29, 0.32, 0.17] : [0.19, 0.21, 0.245];
   const speeds = [0.052, 0.063, POND_CRUISE];
   const opacities = [0.82, 0.9, 0.98];
   return start.map(([x, y, angle], index) => ({
-    x, y, angle,
+    x,
+    y,
+    angle,
     length: lengths[index],
     cruise: speeds[index],
     strokeRate: index === 2 ? POND_STROKE_RATE : 0.72 + index * 0.09,
@@ -54,37 +68,55 @@ function createFish(cover: boolean, portrait: boolean): Koi[] {
 }
 
 // Guide one koi around open water using the tangent to an oval. It never chases a point.
-function pondTurn(fish: Koi, sx: number, sy: number, cover: boolean, time: number) {
+function pondTurn(
+  fish: Koi,
+  sx: number,
+  sy: number,
+  cover: boolean,
+  time: number
+) {
   const radius = 0.31 * Math.min(sx, sy);
   const rx = radius + 0.18 * Math.max(0, sx - sy);
   const ry = radius + 0.18 * Math.max(0, sy - sx);
-  const x = (fish.x - 0.49) * sx / rx;
-  const y = (fish.y - (cover ? 0.47 : 0.48)) * sy / ry;
+  const x = ((fish.x - 0.49) * sx) / rx;
+  const y = ((fish.y - (cover ? 0.47 : 0.48)) * sy) / ry;
   const distance = Math.hypot(x, y);
   const desiredRadius = 1 + 0.14 * Math.sin(time * 0.23 + fish.seed);
   const inward = clamp((desiredRadius - distance) * 1.4, -1.2, 0.65);
   const desired = Math.atan2((-x + inward * y) * ry, (y + inward * x) * rx);
-  return angleError(desired, fish.angle) * 1.3 * smoothstep(0.08, 0.38, distance);
+  return (
+    angleError(desired, fish.angle) * 1.3 * smoothstep(0.08, 0.38, distance)
+  );
 }
 
-type SwimmingPose = Pick<Koi, "x" | "y" | "angle" | "length" | "speed" | "turn" | "phase">;
+type SwimmingPose = Pick<
+  Koi,
+  "x" | "y" | "angle" | "length" | "speed" | "turn" | "phase"
+>;
 
 export function advanceKoi(
   koi: SwimmingPose,
-  desiredSpeed: number, desiredTurn: number, speedBlend: number, turnBlend: number,
-  dt: number, sx: number, sy: number,
+  desiredSpeed: number,
+  desiredTurn: number,
+  speedBlend: number,
+  turnBlend: number,
+  dt: number,
+  sx: number,
+  sy: number
 ) {
   koi.speed += (desiredSpeed - koi.speed) * speedBlend;
   const turnLimit = koi.speed / (koi.length * TURN_RADIUS);
   koi.turn = clamp(
-    koi.turn + (clamp(desiredTurn, -turnLimit, turnLimit) - koi.turn) * turnBlend,
-    -turnLimit, turnLimit,
+    koi.turn +
+      (clamp(desiredTurn, -turnLimit, turnLimit) - koi.turn) * turnBlend,
+    -turnLimit,
+    turnLimit
   );
   const halfTurn = koi.turn * dt * 0.5;
   // Follow the arc tangent through the middle of the frame.
-  koi.x += Math.cos(koi.angle + halfTurn) * koi.speed * dt / sx;
-  koi.y += Math.sin(koi.angle + halfTurn) * koi.speed * dt / sy;
-  koi.angle = (koi.angle + 2 * halfTurn + 3 * Math.PI) % TAU - Math.PI;
+  koi.x += (Math.cos(koi.angle + halfTurn) * koi.speed * dt) / sx;
+  koi.y += (Math.sin(koi.angle + halfTurn) * koi.speed * dt) / sy;
+  koi.angle = ((koi.angle + 2 * halfTurn + 3 * Math.PI) % TAU) - Math.PI;
   koi.phase = (koi.phase + dt * (2.5 + 24 * koi.speed)) % TAU;
   return koi.turn / turnLimit;
 }
@@ -95,15 +127,20 @@ export function createKoiMotion(cover: boolean, portrait: boolean) {
 
 // Match the ordinary koi that circles the pond, starting from the entrance pose.
 export function createResidentKoi(pose: SwimmingPose) {
-  return createSwimmers([{
-    ...pose,
-    cruise: POND_CRUISE,
-    strokeRate: POND_STROKE_RATE,
-    followPond: true,
-    arrived: false,
-    seed: 7.8,
-    alpha: 0.98,
-  }], false);
+  return createSwimmers(
+    [
+      {
+        ...pose,
+        cruise: POND_CRUISE,
+        strokeRate: POND_STROKE_RATE,
+        followPond: true,
+        arrived: false,
+        seed: 7.8,
+        alpha: 0.98,
+      },
+    ],
+    false
+  );
 }
 
 function createSwimmers(fish: Koi[], cover: boolean) {
@@ -130,9 +167,11 @@ function createSwimmers(fish: Koi[], cover: boolean) {
       for (const [index, koi] of fish.entries()) {
         const t = time + koi.seed;
         const stroke = Math.max(0, Math.sin(t * koi.strokeRate)) ** 3;
-        let desiredSpeed = koi.cruise * (0.80 + 0.12 * Math.sin(t * 0.48) + 0.54 * stroke);
+        let desiredSpeed =
+          koi.cruise * (0.8 + 0.12 * Math.sin(t * 0.48) + 0.54 * stroke);
         let desiredTurn = 0.17 * Math.sin(t * 0.47) + 0.09 * Math.sin(t * 0.93);
-        if (koi.followPond) desiredTurn = 0.32 * desiredTurn + pondTurn(koi, sx, sy, cover, time);
+        if (koi.followPond)
+          desiredTurn = 0.32 * desiredTurn + pondTurn(koi, sx, sy, cover, time);
 
         if (food && feedStrength > 0) {
           const dx = (food.x - koi.x) * sx;
@@ -141,21 +180,38 @@ function createSwimmers(fish: Koi[], cover: boolean) {
           const error = angleError(Math.atan2(dy, dx), koi.angle);
           // Leave room to finish a turn when the food is behind the fish.
           // Once it reaches the food, glide instead of circling for another pass.
-          const reach = koi.length * (0.58 + 0.18 * smoothstep(0.55, 1.5, Math.abs(error)));
+          const reach =
+            koi.length * (0.58 + 0.18 * smoothstep(0.55, 1.5, Math.abs(error)));
           const facingAway = smoothstep(1.55, 2.15, Math.abs(error));
-          if (distance < 0.35 * koi.length || (distance <= reach && Math.abs(error) < 1.65)) koi.arrived = true;
-          const approach = koi.arrived ? 0 : Math.max(facingAway, smoothstep(reach, reach + 0.16, distance));
+          if (
+            distance < 0.35 * koi.length ||
+            (distance <= reach && Math.abs(error) < 1.65)
+          )
+            koi.arrived = true;
+          const approach = koi.arrived
+            ? 0
+            : Math.max(facingAway, smoothstep(reach, reach + 0.16, distance));
           const foodSpeed = koi.cruise * (0.14 + 5.8 * approach);
           desiredSpeed += feedStrength * (foodSpeed - desiredSpeed);
-          desiredTurn += feedStrength * ((koi.arrived ? 0 : error * 6) - desiredTurn);
+          desiredTurn +=
+            feedStrength * ((koi.arrived ? 0 : error * 6) - desiredTurn);
         }
 
-        const bend = advanceKoi(koi, desiredSpeed, desiredTurn, speedBlend, turnBlend, dt, sx, sy);
+        const bend = advanceKoi(
+          koi,
+          desiredSpeed,
+          desiredTurn,
+          speedBlend,
+          turnBlend,
+          dt,
+          sx,
+          sy
+        );
 
         // Keep approaching on the same side while food is present. When the
         // fish resume cruising, reappear only from beyond the opposite edge.
-        const mx = 0.66 * koi.length / sx;
-        const my = 0.66 * koi.length / sy;
+        const mx = (0.66 * koi.length) / sx;
+        const my = (0.66 * koi.length) / sy;
         if (feedingTime === 0) {
           if (koi.x > 1 + mx) koi.x = -mx;
           if (koi.x < -mx) koi.x = 1 + mx;
@@ -188,17 +244,17 @@ export function createMoonKoi() {
       const portrait = sx < sy;
       const rx = portrait ? 0.19 : 0.15;
       const ry = portrait ? 0.105 : 0.17;
-      orbit = (orbit + dt * .53) % TAU;
+      orbit = (orbit + dt * 0.53) % TAU;
       const dx = -rx * sx * Math.sin(orbit);
       const dy = ry * sy * Math.cos(orbit);
-      phase = (phase + dt * (2.5 + 24 * .53 * Math.hypot(dx, dy))) % TAU;
+      phase = (phase + dt * (2.5 + 24 * 0.53 * Math.hypot(dx, dy))) % TAU;
       pose.set([
-        (portrait ? .60 : .33) + rx * Math.cos(orbit),
-        (portrait ? .39 : .50) + ry * Math.sin(orbit),
+        (portrait ? 0.6 : 0.33) + rx * Math.cos(orbit),
+        (portrait ? 0.39 : 0.5) + ry * Math.sin(orbit),
         Math.atan2(dy, dx),
-        .20,
+        0.2,
       ]);
-      beat.set([phase, .36, light * .98]);
+      beat.set([phase, 0.36, light * 0.98]);
     },
   };
 }

@@ -6,12 +6,12 @@ The two sheets below were created with the built-in ImageGen tool, then separate
 
 Row order for the individual WebP assets
 
-| | | | |
-|---|---|---|---|
-| spring | summer | autumn | winter |
-| bottle | dragonfly | pad | branch |
-| tea | shuttle | vase | passport |
-| night | lantern | gold | fan |
+|        |           |        |          |
+| ------ | --------- | ------ | -------- |
+| spring | summer    | autumn | winter   |
+| bottle | dragonfly | pad    | branch   |
+| tea    | shuttle   | vase   | passport |
+| night  | lantern   | gold   | fan      |
 
 ```text
 A single square transparent sprite sheet for a charming Japanese koi pond art portfolio, 4 columns by 4 rows. Exactly 16 hand-painted watercolor and fine dark ink illustrations, precise regular 4x4 grid with no drawn grid, no labels, no typography, no borders or sticker outlines. Each object isolated and centered inside its own equal square with generous transparent padding, no overlaps, no cast shadows. Vibrant pigments, traditional nihonga with playful storybook charm, detailed miniature natural objects, strong recognizable silhouettes. Read in row-major order:

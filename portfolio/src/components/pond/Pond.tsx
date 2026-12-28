@@ -5,7 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import type { Selection } from "@/components/journal/Journal";
 import type { GoldInteraction } from "@/components/water/goldKoi";
 
-import { Discoveries, useDiscoveries } from "@/components/discoveries/discoveries";
+import {
+  Discoveries,
+  useDiscoveries,
+} from "@/components/discoveries/discoveries";
 import Explore from "@/components/explore/Explore";
 import Journal from "@/components/journal/Journal";
 import CurtainLink from "@/components/navigation/CurtainLink";
@@ -21,16 +24,28 @@ import stationery from "@/components/shared/Stationery.module.css";
 
 const home = { explore: false, selection: null };
 
-function readHash(hash = location.hash): { explore: boolean; selection: Selection | null } {
+function readHash(hash = location.hash): {
+  explore: boolean;
+  selection: Selection | null;
+} {
   const [chapter, item] = hash.slice(1).split("/");
   if (chapter === "explore") return { explore: true, selection: null };
-  if (chapter === "about" || chapter === "contact") return { explore: true, selection: { chapter, index: 0 } };
+  if (chapter === "about" || chapter === "contact")
+    return { explore: true, selection: { chapter, index: 0 } };
   if (chapter === "projects") {
-    const index = Math.max(0, PROJECTS.findIndex((p) => p.slug === (item === "jobradar-ai" ? "jobradar" : item)));
+    const index = Math.max(
+      0,
+      PROJECTS.findIndex(
+        (p) => p.slug === (item === "jobradar-ai" ? "jobradar" : item)
+      )
+    );
     return { explore: true, selection: { chapter, index } };
   }
   if (chapter === "experience") {
-    const index = Math.max(0, EXPERIENCE.findIndex((job) => job.dates.startsWith(item, 4)));
+    const index = Math.max(
+      0,
+      EXPERIENCE.findIndex((job) => job.dates.startsWith(item, 4))
+    );
     return { explore: true, selection: { chapter, index } };
   }
   return home;
@@ -67,7 +82,11 @@ export default function Pond() {
       fromExplore.current = new URL(event.oldURL).hash === "#explore";
       destination.current = new URL(event.newURL).hash;
       const next = readHash(destination.current);
-      if (paused || next.explore === explore || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (
+        paused ||
+        next.explore === explore ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         setPhase(null);
         setRoute(next);
       } else {
@@ -104,50 +123,105 @@ export default function Pond() {
 
   return (
     <Discoveries.Provider value={pond}>
-      <main data-night={explore && pond.night} id="main" tabIndex={-1} ref={root} className={`${styles.pond} fixed inset-0 isolate`} data-paused={paused}
-        data-scene={explore ? "explore" : "cover"} data-open={selection?.chapter}
+      <main
+        data-night={explore && pond.night}
+        id="main"
+        tabIndex={-1}
+        ref={root}
+        className={`${styles.pond} fixed inset-0 isolate`}
+        data-paused={paused}
+        data-scene={explore ? "explore" : "cover"}
+        data-open={selection?.chapter}
         onClickCapture={(event) => {
-          const link = event.target instanceof Element && event.target.closest("a");
+          const link =
+            event.target instanceof Element && event.target.closest("a");
           if (!link) return;
           const x = event.detail ? event.clientX : innerWidth / 2;
           const y = event.detail ? event.clientY : innerHeight / 2;
           root.current?.style.setProperty("--tap-x", x + "px");
           root.current?.style.setProperty("--tap-y", y + "px");
-        }}>
-        <section className={styles.scene} id="hero" aria-label={explore ? "Explore the pond" : "Welcome"} inert={!!phase}>
-          <Water gold={gold} night={explore && pond.night} paused={paused} cover={!explore} />
+        }}
+      >
+        <section
+          className={styles.scene}
+          id="hero"
+          aria-label={explore ? "Explore the pond" : "Welcome"}
+          inert={!!phase}
+        >
+          <Water
+            gold={gold}
+            night={explore && pond.night}
+            paused={paused}
+            cover={!explore}
+          />
           <div className={styles.seasonWash} />
           <div className={styles.drift} aria-hidden="true">
             {Array.from({ length: explore ? 18 : 10 }, (_, i) => (
-              <i key={i} style={{
-                left: `${(i * 38.2 + 18) % 100}%`, top: `${(i * i * 7.54 + 14) % 100}%`,
-                animationDelay: `-${i * 2.1}s`, animationDuration: `${11 + i % 7}s`,
-              }} />
+              <i
+                key={i}
+                style={{
+                  left: `${(i * 38.2 + 18) % 100}%`,
+                  top: `${(i * i * 7.54 + 14) % 100}%`,
+                  animationDelay: `-${i * 2.1}s`,
+                  animationDuration: `${11 + (i % 7)}s`,
+                }}
+              />
             ))}
           </div>
           {explore ? (
             <>
               <header>
-                <h1><a href="#hero" aria-label="Back to home"><KoiArrow back /> {PROFILE.alias} Lee</a></h1>
+                <h1>
+                  <a href="#hero" aria-label="Back to home">
+                    <KoiArrow back /> {PROFILE.alias} Lee
+                  </a>
+                </h1>
                 <div className={styles.exploreActions}>
-                  <CurtainLink className={stationery.stampLink} href="/resume" aria-label="Résumé">
-                    <Stamp motif="resume" /><span className={styles.linkText}>Résumé</span>
+                  <CurtainLink
+                    className={stationery.stampLink}
+                    href="/resume"
+                    aria-label="Résumé"
+                  >
+                    <Stamp motif="resume" />
+                    <span className={styles.linkText}>Résumé</span>
                   </CurtainLink>
-                  <a className={stationery.stampLink} href="#contact" aria-label="Contact">
-                    <Stamp motif="email" /><span className={styles.linkText}>Contact</span>
+                  <a
+                    className={stationery.stampLink}
+                    href="#contact"
+                    aria-label="Contact"
+                  >
+                    <Stamp motif="email" />
+                    <span className={styles.linkText}>Contact</span>
                   </a>
                   <SeasonPicker explore />
                 </div>
               </header>
-              <Explore gold={gold} paused={paused} busy={!!selection || !!phase} />
+              <Explore
+                gold={gold}
+                paused={paused}
+                busy={!!selection || !!phase}
+              />
             </>
-          ) : <Cover />}
-          <button className={`${styles.motion} absolute`} onClick={() => setPaused(!paused)}
+          ) : (
+            <Cover />
+          )}
+          <button
+            className={`${styles.motion} absolute`}
+            onClick={() => setPaused(!paused)}
             aria-label={paused ? "Play motion" : "Pause motion"}
-            title={paused ? "Play motion" : "Pause motion"}>{paused ? "▷" : "Ⅱ"}</button>
+            title={paused ? "Play motion" : "Pause motion"}
+          >
+            {paused ? "▷" : "Ⅱ"}
+          </button>
         </section>
         {phase && <Curtain opening={phase === "reveal"} advance={advance} />}
-        {!phase && selection && <Journal key={selection.chapter} selection={selection} close={close} />}
+        {!phase && selection && (
+          <Journal
+            key={selection.chapter}
+            selection={selection}
+            close={close}
+          />
+        )}
       </main>
     </Discoveries.Provider>
   );

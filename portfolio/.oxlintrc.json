@@ -1,19 +1,24 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "import", "jsx-a11y"],
-  // Oxlint has no built-in match for these two. JS plugin support is in alpha.
-  "jsPlugins": ["eslint-plugin-no-relative-import-paths", "eslint-plugin-simple-import-sort"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "react",
+    "nextjs",
+    "import",
+    "jsx-a11y"
+  ],
+  // Oxlint has no built-in match for this one. JS plugin support is in alpha.
+  "jsPlugins": ["eslint-plugin-no-relative-import-paths"],
   "categories": { "correctness": "error" },
   "options": { "typeAware": true },
+  // Config files and release scripts have no types to check against.
+  "ignorePatterns": ["**/*.mjs"],
   "rules": {
     "no-relative-import-paths/no-relative-import-paths": [
       "error",
       { "allowSameFolder": false, "prefix": "@", "rootDir": "src" }
-    ],
-    // Packages, side effects, "@/" modules, their side effects, then styles.
-    "simple-import-sort/imports": [
-      "error",
-      { "groups": [["^@?\\w"], ["^.*\\u0000$"], ["^@"], ["^\\u0000"], ["^.+\\.s?css$"]] }
     ],
 
     "react/rules-of-hooks": "error",
@@ -24,9 +29,20 @@
     "react/require-render-return": "error",
     "import/no-anonymous-default-export": "error",
 
+    // Types get an import of their own.
+    "typescript/consistent-type-imports": "error",
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+
     // Recommended by ESLint and typescript-eslint, but outside "correctness".
     "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-empty": "error",
     "no-empty-function": "error",
+    "no-fallthrough": "error",
+    "no-inner-declarations": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "no-unexpected-multiline": "error",
     "no-var": "error",
     "prefer-const": "error",
     "prefer-rest-params": "error",
@@ -40,7 +56,6 @@
     "typescript/consistent-indexed-object-style": "error",
     "typescript/consistent-type-assertions": "error",
     "typescript/consistent-type-definitions": "error",
-    "typescript/consistent-type-imports": "error",
     "typescript/dot-notation": "error",
     "typescript/no-confusing-non-null-assertion": "error",
     "typescript/no-empty-object-type": "error",
@@ -81,5 +96,28 @@
     "react/immutability": "off",
     "react/set-state-in-effect": "off",
     "unicorn/no-new-array": "off"
-  }
+  },
+  "overrides": [
+    {
+      // Tests read untyped JSON from the page and stub browser functions.
+      "files": ["**/e2e/**", "**/tests/**"],
+      "rules": {
+        // "@/" stands for src/ only, so tests import each other by path.
+        "no-relative-import-paths/no-relative-import-paths": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["**/../src/**"], "message": "write @/ for src/" }
+            ]
+          }
+        ],
+        "no-empty-function": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off",
+        "typescript/unbound-method": "off"
+      }
+    }
+  ]
 }

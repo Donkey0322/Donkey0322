@@ -9,8 +9,17 @@ export default function Home() {
   preload("/pond/cover.jpg", { as: "image", fetchPriority: "high" });
   preload("/pond/koi.webp", { as: "image", fetchPriority: "high" });
   const scenery = [
-    "pond", "book", "paper", "frog", "koi-portrait", "landscape", "duet", "stamps",
-    "stone-0", "stone-1", "stone-2",
+    "pond",
+    "book",
+    "paper",
+    "frog",
+    "koi-portrait",
+    "landscape",
+    "duet",
+    "stamps",
+    "stone-0",
+    "stone-1",
+    "stone-2",
     ...PROJECTS.map((project) => project.slug),
   ];
   for (const asset of scenery) {

@@ -142,10 +142,18 @@ void main() {
   gl_FragColor = vec4(color, 1.);
 }`;
 
-interface FishFrame { pose: Float32Array; beat: Float32Array }
+interface FishFrame {
+  pose: Float32Array;
+  beat: Float32Array;
+}
 
 // Only the small normal map and the active fish poses change each frame.
-export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi: HTMLImageElement, cover: boolean) {
+export function renderer(
+  gl: WebGLRenderingContext,
+  pond: HTMLImageElement,
+  koi: HTMLImageElement,
+  cover: boolean
+) {
   const program = gl.createProgram();
   const buffer = gl.createBuffer();
   const textures: WebGLTexture[] = [];
@@ -173,7 +181,11 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
   }
   gl.useProgram(program);
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array([-1, -1, 3, -1, -1, 3]),
+    gl.STATIC_DRAW
+  );
   const position = gl.getAttribLocation(program, "position");
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
@@ -189,7 +201,9 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
   const inkBeat = uniform("inkBeat");
   const shimmerTime = uniform("shimmerTime");
   const target = gl.TEXTURE_2D;
-  const sources = cover ? ["pond", "koi", "lettering", "waves"] : ["pond", "koi", "gold", "inkSprite"];
+  const sources = cover
+    ? ["pond", "koi", "lettering", "waves"]
+    : ["pond", "koi", "gold", "inkSprite"];
   for (const [unit, name] of sources.entries()) {
     const texture = gl.createTexture();
     if (!texture) {
@@ -204,9 +218,27 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
     gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(target, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.uniform1i(uniform(name), unit);
-    if (unit < 2) gl.texImage2D(target, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, unit ? koi : pond);
+    if (unit < 2)
+      gl.texImage2D(
+        target,
+        0,
+        gl.RGBA,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        unit ? koi : pond
+      );
     if (!cover && unit >= 2) {
-      gl.texImage2D(target, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      gl.texImage2D(
+        target,
+        0,
+        gl.RGBA,
+        1,
+        1,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        new Uint8Array(4)
+      );
     }
   }
 
@@ -216,21 +248,52 @@ export function renderer(gl: WebGLRenderingContext, pond: HTMLImageElement, koi:
       gl.activeTexture(kind === "gold" ? gl.TEXTURE2 : gl.TEXTURE3);
       gl.texImage2D(target, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     },
-    resize(grid: Waves | null, sx: number, sy: number, title: HTMLCanvasElement | null) {
+    resize(
+      grid: Waves | null,
+      sx: number,
+      sy: number,
+      title: HTMLCanvasElement | null
+    ) {
       gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
       gl.uniform2f(scale, sx, sy);
       if (!grid || !title) return;
       gl.activeTexture(gl.TEXTURE2);
       gl.texImage2D(target, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, title);
       gl.activeTexture(gl.TEXTURE3);
-      gl.texImage2D(target, 0, gl.RGBA, grid.width, grid.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texImage2D(
+        target,
+        0,
+        gl.RGBA,
+        grid.width,
+        grid.height,
+        0,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        null
+      );
     },
     draw(
-      grid: Waves | null, fish: Float32Array, beats: Float32Array, moon: number, time: number,
-      gold: FishFrame | undefined, ink: FishFrame | undefined,
+      grid: Waves | null,
+      fish: Float32Array,
+      beats: Float32Array,
+      moon: number,
+      time: number,
+      gold: FishFrame | undefined,
+      ink: FishFrame | undefined
     ) {
       if (night) gl.uniform1f(night, moon);
-      if (grid) gl.texSubImage2D(target, 0, 0, 0, grid.width, grid.height, gl.RGBA, gl.UNSIGNED_BYTE, grid.normals());
+      if (grid)
+        gl.texSubImage2D(
+          target,
+          0,
+          0,
+          0,
+          grid.width,
+          grid.height,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          grid.normals()
+        );
       gl.uniform4fv(poses, fish);
       gl.uniform3fv(motion, beats);
       if (ink) {
