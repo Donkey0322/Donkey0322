@@ -4,8 +4,11 @@
   "editor.formatOnSave": true,
   "editor.codeActionsOnSave": {
     // "source.organizeImports": "always",
-    "source.fixAll.eslint": "always"
+    "source.fixAll.oxc": "always"
   },
+  "oxc.enable.oxlint": true,
+  "oxc.enable.oxfmt": false,
+  "oxc.lint.run": "onSave",
   "cSpell.words": ["Jöinee", "Logoshot", "maillard"],
   "[properties]": {
     "editor.defaultFormatter": "foxundermoon.shell-format"
