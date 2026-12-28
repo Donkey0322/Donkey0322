@@ -1,2 +1,6 @@
 /.ai/
 /AGENTS.md
+.env
+.env.*
+!.env.example
+.vercel
