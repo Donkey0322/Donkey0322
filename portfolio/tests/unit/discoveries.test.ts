@@ -45,10 +45,14 @@ describe("Pond discoveries", () => {
 
   it.each(["{", '{"found":["unknown"],"notes":-3,"night":true}'])(
     "recovers from invalid progress %s",
-    saved => {
+    (saved) => {
       localStorage.setItem("portfolio:pond:v1", saved);
       const { result } = renderHook(useDiscoveries);
-      expect(result.current).toMatchObject({ found: [], notes: 0, night: false });
+      expect(result.current).toMatchObject({
+        found: [],
+        notes: 0,
+        night: false,
+      });
       act(() => result.current.discover("tea"));
       expect(result.current.found).toEqual(["tea"]);
     }

@@ -1,19 +1,21 @@
 {
   "name": "next",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint src --max-warnings 0",
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives",
     "lint:fix": "pnpm lint --fix",
+    "format": "prettier --write .",
+    "check:format": "prettier --check .",
     "typecheck": "tsc --noEmit --incremental false",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:install": "playwright install --with-deps chromium",
-    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm test:release",
+    "check": "pnpm check:format && pnpm lint && pnpm typecheck && pnpm test && pnpm test:release",
     "verify": "pnpm check && pnpm build && pnpm test:e2e:production",
     "test:e2e:production": "E2E_PRODUCTION=1 playwright test",
     "commit": "./scripts/commit/commit.sh",
@@ -27,9 +29,7 @@
     "react-pdf": "^9.1.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.2.0",
-    "@eslint/js": "^9.16.0",
-    "@next/eslint-plugin-next": "^15.5.31",
+    "@ianvs/prettier-plugin-sort-imports": "4.7.1",
     "@playwright/test": "^1.59.1",
     "@tailwindcss/postcss": "^4.2.4",
     "@testing-library/jest-dom": "^6.9.1",
@@ -37,24 +37,23 @@
     "@types/node": "^22.20.8",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@typescript-eslint/eslint-plugin": "^8.15.0",
-    "@typescript-eslint/parser": "^8.15.0",
     "@vitejs/plugin-react": "^6.0.1",
-    "eslint": "^9.15.0",
-    "eslint-config-next": "^15.5.31",
     "eslint-plugin-no-relative-import-paths": "^1.5.5",
-    "eslint-plugin-simple-import-sort": "^12.1.1",
     "jsdom": "^29.1.1",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "postcss": "^8.5.14",
+    "prettier": "3.10.3",
     "tailwindcss": "^4.2.4",
     "typescript": "^5.7.2",
     "vitest": "^4.1.5"
   },
   "pnpm": {
     "overrides": {
-      "canvas": "-"
+      "canvas": "-",
+      "next@15>postcss": "^8.5.23"
     }
   },
   "packageManager": "pnpm@9.14.2+sha512.6e2baf77d06b9362294152c851c4f278ede37ab1eba3a55fda317a4a17b209f4dbb973fb250a77abc463a341fcb1f17f17cfa24091c4eb319cda0d9b84278387",
-  "releaseSource": "6da15483706db9f6719bea2cb25ed6dda38a3df8"
+  "releaseSource": "80f4664573207eb8703abe3b9a9bc769d6be5e65"
 }

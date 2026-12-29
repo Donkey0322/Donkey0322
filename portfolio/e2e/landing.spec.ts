@@ -1,13 +1,19 @@
-import { test, expect } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 test.describe("Landing page", () => {
-  test("opens the notebook, browses projects and returns to the pond", async ({ page }) => {
+  test("opens the notebook, browses projects and returns to the pond", async ({
+    page,
+  }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Yun-Chen Lee/, level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Yun-Chen Lee/, level: 1 })
+    ).toBeVisible();
     await page.getByRole("link", { name: "Explore my work" }).click();
     await page.getByRole("link", { name: "Intro" }).click();
     const journal = page.getByRole("dialog");
-    await expect(journal.getByRole("heading", { name: /Yun-Chen Lee/ })).toBeVisible();
+    await expect(
+      journal.getByRole("heading", { name: /Yun-Chen Lee/ })
+    ).toBeVisible();
     await journal.getByRole("button", { name: "Education" }).click();
     await expect(journal.getByText("National Taiwan University")).toBeVisible();
     await page.keyboard.press("Escape");
@@ -18,32 +24,54 @@ test.describe("Landing page", () => {
       await journal.getByRole("button", { name: "Next project" }).click();
     }
     await journal.getByText("Read the story").click();
-    await expect(journal.getByText(/matches listings across sources/)).toBeVisible();
+    await expect(
+      journal.getByText(/matches listings across sources/)
+    ).toBeVisible();
     await journal.getByRole("button", { name: /Back to pond/ }).click();
     await expect(journal).toHaveCount(0);
   });
 
-  test("year stones and direct project links work on small screens", async ({ page }) => {
+  test("year stones and direct project links work on small screens", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/#projects/jobradar");
     const journal = page.getByRole("dialog");
-    await expect(journal.getByRole("heading", { name: "JobRadar" })).toBeVisible();
+    await expect(
+      journal.getByRole("heading", { name: "JobRadar" })
+    ).toBeVisible();
     await journal.getByRole("button", { name: /Back to pond/ }).click();
-    await expect(page.getByRole("button", { name: "Play motion" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Play motion" })
+    ).toBeVisible();
     await page.getByRole("link", { name: "Experience in 2023" }).click();
-    await expect(journal.getByRole("heading", { name: "NTU — Office of Academic Affairs" })).toBeVisible();
+    await expect(
+      journal.getByRole("heading", { name: "NTU — Office of Academic Affairs" })
+    ).toBeVisible();
     await journal.getByRole("button", { name: /Appier/ }).click();
-    await expect(journal.getByRole("heading", { name: "Appier" })).toBeVisible();
+    await expect(
+      journal.getByRole("heading", { name: "Appier" })
+    ).toBeVisible();
   });
 
-  test("uses the calendar season until a visitor makes a choice", async ({ page }) => {
+  test("uses the calendar season until a visitor makes a choice", async ({
+    page,
+  }) => {
     const html = page.locator("html");
-    for (const [month, season] of [["01", "Winter"], ["04", "Spring"], ["07", "Summer"], ["10", "Autumn"], ["12", "Winter"]]) {
+    for (const [month, season] of [
+      ["01", "Winter"],
+      ["04", "Spring"],
+      ["07", "Summer"],
+      ["10", "Autumn"],
+      ["12", "Winter"],
+    ]) {
       await page.clock.setFixedTime(new Date(`2026-${month}-15T12:00:00Z`));
       await page.goto("/");
       await expect(html).toHaveAttribute("data-season", season.toLowerCase());
-      await expect(page.getByRole("button", { name: "Season: " + season })).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Season: " + season })
+      ).toBeVisible();
     }
   });
 
@@ -52,7 +80,9 @@ test.describe("Landing page", () => {
   }) => {
     await page.clock.setFixedTime(new Date("2026-12-15T12:00:00Z"));
     await page.goto("/");
-    await expect(page.getByRole("button", { name: "Season: Winter" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Season: Winter" })
+    ).toBeVisible();
     await page.getByRole("button", { name: /^season:/i }).click();
     await page.getByRole("button", { name: /switch to autumn/i }).click();
 
@@ -67,9 +97,16 @@ test.describe("Landing page", () => {
     page,
   }) => {
     await page.goto("/resume");
-    await expect(page.locator("[aria-label='Résumé preview'] canvas").first()).toBeVisible();
-    await expect(page.getByRole("link", { name: /download pdf/i })).toHaveAttribute("download", "Yun-Chen-Lee-Resume.pdf");
-    await expect(page.getByRole("link", { name: /open pdf/i })).toHaveAttribute("href", "/Yun-Chen-Lee-Resume.pdf");
+    await expect(
+      page.locator("[aria-label='Résumé preview'] canvas").first()
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /download pdf/i })
+    ).toHaveAttribute("download", "Yun-Chen-Lee-Resume.pdf");
+    await expect(page.getByRole("link", { name: /open pdf/i })).toHaveAttribute(
+      "href",
+      "/Yun-Chen-Lee-Resume.pdf"
+    );
 
     await expect(
       page.getByRole("heading", { name: /Yun-Chen Lee/i, level: 1 })
@@ -81,9 +118,15 @@ test.describe("Landing page", () => {
 });
 
 test.describe("Season picker on touch screens", () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
 
-  test("selects a season on both the cover and the explore page", async ({ page }) => {
+  test("selects a season on both the cover and the explore page", async ({
+    page,
+  }) => {
     await page.clock.setFixedTime(new Date("2026-12-15T12:00:00Z"));
     const html = page.locator("html");
 
@@ -95,7 +138,9 @@ test.describe("Season picker on touch screens", () => {
       const trigger = page.getByRole("button", { name: "Season: " + current });
       await trigger.tap();
       await expect(trigger).toHaveAttribute("aria-expanded", "true");
-      await expect(page.getByRole("button", { name: "Switch to " + current })).toBeFocused();
+      await expect(
+        page.getByRole("button", { name: "Switch to " + current })
+      ).toBeFocused();
       await page.getByRole("button", { name: "Switch to " + next }).tap();
       const updated = page.getByRole("button", { name: "Season: " + next });
       await expect(updated).toHaveAttribute("aria-expanded", "false");
@@ -112,7 +157,9 @@ test.describe("Season picker on touch screens", () => {
   });
 });
 
-test("contact stamps open the same résumé on a narrow screen", async ({ page }) => {
+test("contact stamps open the same résumé on a narrow screen", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#contact");
   const dialog = page.getByRole("dialog");
@@ -122,9 +169,17 @@ test("contact stamps open the same résumé on a narrow screen", async ({ page }
   await expect(curtain.locator("[data-opening=false]")).toBeVisible();
   await expect(page).toHaveURL(/\/resume$/);
   await expect(curtain).toHaveCount(0);
-  await expect(page.locator("[aria-label='Résumé preview'] canvas").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Explore the pond" })).toHaveAttribute("href", "/#explore");
-  expect(await page.locator("main").evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expect(
+    page.locator("[aria-label='Résumé preview'] canvas").first()
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Explore the pond" })
+  ).toHaveAttribute("href", "/#explore");
+  expect(
+    await page
+      .locator("main")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth)
+  ).toBe(true);
   await page.getByRole("link", { name: "Explore the pond" }).click();
   await expect(curtain.locator("[data-opening=false]")).toBeVisible();
   await expect(page).toHaveURL(/#explore$/);
@@ -132,7 +187,9 @@ test("contact stamps open the same résumé on a narrow screen", async ({ page }
   await expect(page.locator("[data-scene=explore]")).toBeFocused();
 });
 
-test("reduced motion opens the résumé without sliding doors", async ({ page }) => {
+test("reduced motion opens the résumé without sliding doors", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#explore");
   await page.getByRole("link", { name: "Résumé" }).click();
@@ -143,13 +200,18 @@ test("reduced motion opens the résumé without sliding doors", async ({ page })
 for (const width of [1280, 390]) {
   test.describe(`Project previews at ${width}px`, () => {
     const phone = width === 390;
-    test.use({ viewport: { width, height: phone ? 844 : 800 }, hasTouch: phone });
+    test.use({
+      viewport: { width, height: phone ? 844 : 800 },
+      hasTouch: phone,
+    });
 
-    test("play both teasers and open the repository link", async ({ page }, info) => {
+    test("play both previews and show the project links", async ({
+      page,
+    }, info) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/#explore");
       const prints = page.getByRole("navigation", { name: "Explore" });
-      await expect(prints.getByText("Coming soon")).toHaveCount(2);
+      await expect(prints.getByText("Coming soon")).toHaveCount(1);
       const home = page.getByRole("link", { name: "Back to home" });
       await expect(home.locator("svg")).toHaveCSS("display", "inline-block");
       await page.screenshot({ path: info.outputPath("prints.png") });
@@ -167,20 +229,27 @@ for (const width of [1280, 390]) {
       await book.getByRole("button", { name: "Next project" }).click();
       await expect(page).toHaveURL(/#projects\/heureuse-heure$/);
       await page.reload();
-      await expect(book.getByText(/300 pts/)).toBeVisible();
+      await expect(book.getByText(/London detective/)).toBeVisible();
       await page.screenshot({ path: info.outputPath("clue.png") });
-      const zoom = book.getByRole("button", { name: /Zoom out/ });
-      await zoom.click();
-      await zoom.click();
-      await expect(book.getByText(/Which city.*100 pts/)).toBeVisible();
-      const guess = book.getByRole("button", { name: "Taipei" });
-      if (phone) await guess.tap();
-      else await guess.click();
-      await expect(book.getByText(/Taipei 101! \+100 pts/)).toBeVisible();
+      const mime = book.getByRole("button", { name: "Act it out" });
+      if (phone) await mime.tap();
+      else await mime.click();
+      await expect(book.getByText(/invisible magnifying glass/)).toBeVisible();
+      const name = book.getByRole("button", { name: "Show the name" });
+      if (phone) await name.tap();
+      else await name.click();
+      await expect(book.getByText("Sherlock Holmes")).toBeVisible();
+      await expect(
+        book.getByRole("link", { name: "Play online" })
+      ).toHaveAttribute("href", "https://heureuse.donkeylee.com");
+      await expect(
+        book.getByRole("link", { name: "View on GitHub" })
+      ).toHaveAttribute("href", "https://github.com/Donkey0322/heureuse-heure");
       await page.screenshot({ path: info.outputPath("heureuse.png") });
-      await expect(book.getByRole("link")).toHaveCount(0);
       await book.getByRole("button", { name: "Next project" }).click();
-      await expect(book.getByRole("link", { name: "View on GitHub" })).toHaveAttribute("href", "https://github.com/Donkey0322/JobRadar-AI");
+      await expect(
+        book.getByRole("link", { name: "View on GitHub" })
+      ).toHaveAttribute("href", "https://github.com/Donkey0322/JobRadar-AI");
       await page.screenshot({ path: info.outputPath("jobradar.png") });
       await book.getByRole("button", { name: "Back to pond" }).click();
       await expect(page).toHaveURL(/#explore$/);
