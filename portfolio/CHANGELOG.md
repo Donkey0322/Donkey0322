@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.6.0](https://github.com/Donkey0322/Donkey0322/compare/v2.5.0...v2.6.0) (2026-12-29)
+
+
+### Features
+
+* **portfolio:** present Heureuse Heure as live ([#39](https://github.com/Donkey0322/Donkey0322/issues/39)) ([108d627](https://github.com/Donkey0322/Donkey0322/commit/108d627633d264c0674992d67b758ef415aa57fd))
+
+
+### Delivery
+
+* **portfolio:** compare pull requests with their base branch ([#37](https://github.com/Donkey0322/Donkey0322/issues/37)) ([6fab776](https://github.com/Donkey0322/Donkey0322/commit/6fab776cb264f9c4940b5f7553b3924cbf737efb))
+
 ## [2.5.0](https://github.com/Donkey0322/Donkey0322/compare/v2.4.0...v2.5.0) (2026-12-28)
 
 

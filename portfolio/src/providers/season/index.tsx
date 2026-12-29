@@ -9,14 +9,10 @@ import {
   useState,
 } from "react";
 
+import type { Season } from "@/lib/season/types";
 import type { ReactNode } from "react";
 
-import {
-  DEFAULT_SEASON,
-  type Season,
-  SEASONS,
-  STORAGE_KEY,
-} from "@/lib/season/types";
+import { DEFAULT_SEASON, SEASONS, STORAGE_KEY } from "@/lib/season/types";
 
 interface SeasonContextValue {
   season: Season;
@@ -53,10 +49,7 @@ export function SeasonProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(
-    () => ({ season, setSeason }),
-    [season, setSeason]
-  );
+  const value = useMemo(() => ({ season, setSeason }), [season, setSeason]);
 
   return (
     <SeasonContext.Provider value={value}>{children}</SeasonContext.Provider>

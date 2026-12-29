@@ -1,0 +1,6 @@
+# Written by Release Please and pnpm.
+.release-please-manifest.json
+CHANGELOG.md
+pnpm-lock.yaml
+
+public/

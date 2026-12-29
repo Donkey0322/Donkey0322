@@ -1,4 +1,10 @@
-import { advanceKoi, angleError, createResidentKoi, type Point } from "@/components/water/koiMotion";
+import type { Point } from "@/components/water/koiMotion";
+
+import {
+  advanceKoi,
+  angleError,
+  createResidentKoi,
+} from "@/components/water/koiMotion";
 
 export interface GoldVisit {
   food: Point | null;
@@ -43,14 +49,38 @@ export function createGoldKoi(sx: number, sy: number) {
       lastFood = food;
       const portrait = sx < sy;
       // A feed can guide the entrance, but keep it in clear water.
-      const goalX = food ? Math.min(portrait ? 0.73 : 0.48, Math.max(portrait ? 0.40 : 0.29, food.x)) : portrait ? 0.60 : 0.42;
-      const goalY = food ? Math.min(portrait ? 0.48 : 0.59, Math.max(portrait ? 0.39 : 0.36, food.y)) : portrait ? 0.44 : 0.51;
+      const goalX = food
+        ? Math.min(
+            portrait ? 0.73 : 0.48,
+            Math.max(portrait ? 0.4 : 0.29, food.x)
+          )
+        : portrait
+          ? 0.6
+          : 0.42;
+      const goalY = food
+        ? Math.min(
+            portrait ? 0.48 : 0.59,
+            Math.max(portrait ? 0.39 : 0.36, food.y)
+          )
+        : portrait
+          ? 0.44
+          : 0.51;
       const dx = (goalX - fish.x) * sx;
       const dy = (goalY - fish.y) * sy;
       const distance = Math.hypot(dx, dy);
-      const speed = 0.14 + 0.16 * Math.min(1, Math.max(0, (distance - 0.095) / 0.24));
+      const speed =
+        0.14 + 0.16 * Math.min(1, Math.max(0, (distance - 0.095) / 0.24));
       const turn = 5 * angleError(Math.atan2(dy, dx), fish.angle);
-      const bend = advanceKoi(fish, speed, turn, 1 - Math.exp(-6 * dt), 1 - Math.exp(-8 * dt), dt, sx, sy);
+      const bend = advanceKoi(
+        fish,
+        speed,
+        turn,
+        1 - Math.exp(-6 * dt),
+        1 - Math.exp(-8 * dt),
+        dt,
+        sx,
+        sy
+      );
       pose.set([fish.x, fish.y, fish.angle, fish.length]);
       beat.set([fish.phase, bend, 0.98]);
       // Keep the position, heading and tail beat continuous as cruise takes over.
