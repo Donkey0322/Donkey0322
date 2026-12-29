@@ -77,60 +77,51 @@ function ReactionStrip() {
   );
 }
 
-const zoomLevels = [6, 2.65, 1];
-const cities = ["Seoul", "Taipei", "Tokyo", "Hong Kong"];
+const rounds = [
+  {
+    label: "Describe it",
+    clue: "“A London detective who lives on Baker Street with Dr. Watson.”",
+  },
+  { label: "One word", clue: "“Elementary.”" },
+  {
+    label: "Act it out",
+    clue: <em>Peers at footprints through an invisible magnifying glass.</em>,
+  },
+];
 
-function PhotoRound() {
-  const [step, setStep] = useState(0);
-  const [answer, setAnswer] = useState("");
-  const points = (zoomLevels.length - step) * 100;
-  const lastClue = step === zoomLevels.length - 1;
+function FishbowlRounds() {
+  const [index, setIndex] = useState(0);
+  const [revealed, setRevealed] = useState(false);
   return (
     <div className="w-full">
-      <div className={`${styles.art} relative overflow-hidden`}>
-        <div
-          aria-hidden="true"
-          className={preview.city}
-          style={{ transform: `scale(${answer ? 1 : zoomLevels[step]})` }}
-        />
+      <div className={`${styles.art} ${preview.bowl} relative overflow-hidden`}>
         <span className={preview.caption} aria-live="polite">
-          {answer
-            ? answer === "Taipei"
-              ? `Taipei 101! +${points} pts`
-              : "It’s Taipei 101!"
-            : `Which city? · ${points} pts`}
+          {revealed ? "Sherlock Holmes" : rounds[index].clue}
         </span>
       </div>
       <div
-        className={`${preview.quiz} mt-2 grid grid-cols-2 gap-x-2 min-[500px]:max-[761px]:grid-cols-4 min-[1100px]:grid-cols-4`}
+        className={`${preview.rounds} mt-2 grid grid-cols-3 gap-x-2`}
+        role="group"
+        aria-label="Same name, three rounds"
       >
-        {cities.map((city) => (
+        {rounds.map((round, i) => (
           <button
-            key={city}
-            disabled={!!answer}
-            data-correct={!!answer && city === "Taipei"}
-            data-picked={answer === city}
-            onClick={() => setAnswer(city)}
+            key={round.label}
+            aria-pressed={i === index}
+            onClick={() => {
+              setIndex(i);
+              setRevealed(false);
+            }}
           >
-            {city}
+            {round.label}
           </button>
         ))}
       </div>
       <button
         className={`${preview.hint} mx-auto block min-h-11`}
-        disabled={!answer && lastClue}
-        onClick={() => {
-          if (answer) {
-            setAnswer("");
-            setStep(0);
-          } else setStep(step + 1);
-        }}
+        onClick={() => setRevealed(!revealed)}
       >
-        {answer
-          ? "Play again"
-          : lastClue
-            ? "Last clue · pick a city"
-            : "Zoom out (−100 pts)"}
+        {revealed ? "Hide the name" : "Show the name"}
       </button>
     </div>
   );
@@ -154,7 +145,7 @@ export default function Projects({ initial }: { initial: number }) {
         {project.slug === "kangxi-laitu" ? (
           <ReactionStrip />
         ) : project.slug === "heureuse-heure" ? (
-          <PhotoRound />
+          <FishbowlRounds />
         ) : (
           <div
             className={`${styles.art} w-full`}
@@ -186,16 +177,28 @@ export default function Projects({ initial }: { initial: number }) {
           </small>
           <h2>{project.title}</h2>
           <p>{project.tagline}</p>
-          {project.repo && (
-            <a
-              className={`${stationery.stampLink} inline-flex items-center`}
-              href={project.repo}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <Stamp motif="github" /> View on GitHub
-            </a>
-          )}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            {project.site && (
+              <a
+                className={`${stationery.stampLink} inline-flex min-h-11 items-center`}
+                href={project.site}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <KoiArrow /> Play online
+              </a>
+            )}
+            {project.repo && (
+              <a
+                className={`${stationery.stampLink} inline-flex items-center`}
+                href={project.repo}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Stamp motif="github" /> View on GitHub
+              </a>
+            )}
+          </div>
           <details>
             <summary>
               {project.repo ? "Read the story" : "Behind the scenes"}

@@ -17,16 +17,14 @@ button.hint:enabled {
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
-.frog,
-.city {
+.frog {
   position: absolute;
   inset: 0;
   background: url("/pond/kangxi-laitu.webp") center / cover;
 }
-.city {
-  background-image: url("/pond/heureuse-heure.webp");
-  transform-origin: 48% 62%;
-  transition: transform 0.7s cubic-bezier(0.16, 0.75, 0.28, 1);
+.bowl {
+  /* Keeps the leaping koi in view when small screens crop the painting. */
+  background: url("/pond/heureuse-heure.webp") center 10% / cover;
 }
 .caption {
   position: absolute;
@@ -63,24 +61,13 @@ button.hint:enabled {
   z-index: 1;
   outline-color: #ffd879;
 }
-.quiz button {
+.rounds button {
   font-size: clamp(14px, 1.2vw, 17px);
   min-height: 44px;
   border-bottom: 1px dashed #67421c70;
 }
-.quiz button:disabled {
-  opacity: 0.53;
-  cursor: default;
-}
-.quiz button[data-picked="true"] {
-  text-decoration: line-through;
-}
-.quiz button[data-correct="true"] {
-  color: #21583a;
+.rounds button[aria-pressed="true"] {
+  color: #9a3412;
   font-weight: bold;
-  opacity: 1;
-  text-decoration: none;
-}
-[data-paused="true"] .city {
-  transition: none;
+  border-bottom: 2px solid;
 }
