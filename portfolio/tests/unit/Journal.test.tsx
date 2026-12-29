@@ -64,14 +64,23 @@ describe("Journal", () => {
     expect(
       screen.getByRole("heading", { name: "Heureuse Heure" })
     ).toBeVisible();
-    expect(screen.queryByRole("link")).toBeNull();
-    expect(screen.getByText("Coming soon")).toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: /Zoom out/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Taipei" }));
-    expect(screen.getByText("Taipei 101! +200 pts")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Seoul" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Play again" }));
-    expect(screen.getByText(/300 pts/)).toBeVisible();
+    expect(screen.getByText("Live")).toBeVisible();
+    expect(screen.queryByText("Coming soon")).toBeNull();
+    expect(screen.getByRole("link", { name: "Play online" })).toHaveAttribute(
+      "href",
+      "https://heureuse.donkeylee.com"
+    );
+    expect(
+      screen.getByRole("link", { name: "View on GitHub" })
+    ).toHaveAttribute("href", "https://github.com/Donkey0322/heureuse-heure");
+    expect(screen.getByText(/London detective/)).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Show the name" }));
+    expect(screen.getByText("Sherlock Holmes")).toBeVisible();
+    const word = screen.getByRole("button", { name: "One word" });
+    fireEvent.click(word);
+    expect(word).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("“Elementary.”")).toBeVisible();
+    expect(screen.queryByText("Sherlock Holmes")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Next project" }));
     expect(
       screen.getByRole("heading", { name: PROJECTS[0].title })

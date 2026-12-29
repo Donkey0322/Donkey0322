@@ -205,13 +205,13 @@ for (const width of [1280, 390]) {
       hasTouch: phone,
     });
 
-    test("play both teasers and open the repository link", async ({
+    test("play both previews and show the project links", async ({
       page,
     }, info) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/#explore");
       const prints = page.getByRole("navigation", { name: "Explore" });
-      await expect(prints.getByText("Coming soon")).toHaveCount(2);
+      await expect(prints.getByText("Coming soon")).toHaveCount(1);
       const home = page.getByRole("link", { name: "Back to home" });
       await expect(home.locator("svg")).toHaveCSS("display", "inline-block");
       await page.screenshot({ path: info.outputPath("prints.png") });
@@ -229,18 +229,23 @@ for (const width of [1280, 390]) {
       await book.getByRole("button", { name: "Next project" }).click();
       await expect(page).toHaveURL(/#projects\/heureuse-heure$/);
       await page.reload();
-      await expect(book.getByText(/300 pts/)).toBeVisible();
+      await expect(book.getByText(/London detective/)).toBeVisible();
       await page.screenshot({ path: info.outputPath("clue.png") });
-      const zoom = book.getByRole("button", { name: /Zoom out/ });
-      await zoom.click();
-      await zoom.click();
-      await expect(book.getByText(/Which city.*100 pts/)).toBeVisible();
-      const guess = book.getByRole("button", { name: "Taipei" });
-      if (phone) await guess.tap();
-      else await guess.click();
-      await expect(book.getByText(/Taipei 101! \+100 pts/)).toBeVisible();
+      const mime = book.getByRole("button", { name: "Act it out" });
+      if (phone) await mime.tap();
+      else await mime.click();
+      await expect(book.getByText(/invisible magnifying glass/)).toBeVisible();
+      const name = book.getByRole("button", { name: "Show the name" });
+      if (phone) await name.tap();
+      else await name.click();
+      await expect(book.getByText("Sherlock Holmes")).toBeVisible();
+      await expect(
+        book.getByRole("link", { name: "Play online" })
+      ).toHaveAttribute("href", "https://heureuse.donkeylee.com");
+      await expect(
+        book.getByRole("link", { name: "View on GitHub" })
+      ).toHaveAttribute("href", "https://github.com/Donkey0322/heureuse-heure");
       await page.screenshot({ path: info.outputPath("heureuse.png") });
-      await expect(book.getByRole("link")).toHaveCount(0);
       await book.getByRole("button", { name: "Next project" }).click();
       await expect(
         book.getByRole("link", { name: "View on GitHub" })

@@ -32,10 +32,12 @@ One wide atlas sheet, exactly THREE columns, TWO rows, six equally large vermili
 
 ## Project previews
 
-Generated with the built-in imagegen tool. The two paintings were split at the midpoint and encoded as `public/pond/kangxi-laitu.webp` and `public/pond/heureuse-heure.webp`. Both are illustrative previews.
+`public/pond/kangxi-laitu.webp` is the upper half of a diptych made with the built-in imagegen tool. The lower half was the earlier Heureuse Heure preview and is no longer used.
 
 ```text
 A watercolor art diptych for two separate horizontal illustrated postcards stacked vertically, overall portrait aspect 3:4. Precisely two equal-sized rectangular full bleed scenes, no gutter, one landscape in the TOP HALF, one in the BOTTOM HALF. The split is exactly at 50% height. Each scene is a beautiful detailed expressive transparent watercolor and ink travel journal illustration, warm cream washi paper grain, rich contrasting washes, visible hand drawn loose fine sepia ink, lively, delightful, Japanese picture book. No lettering, no numbers, no labels, no writing anywhere, no margins.
 UPPER HALF: Close-up of a whimsical retro Taiwanese TV talk show set with an adorable light green frog puppet in front of a vintage silver microphone and surprised wide open mouth, comical eyes, on an orange velvet chair, dramatic teal and vermilion curtains behind, a paper yellow starburst, small stage lights, little sparkles. One frog only. His face is in center of this upper scene. Saturated coral and warm gold. No humans, no frame around the scene.
 LOWER HALF: Taiwanese travel postcard, the distinctive pagoda-shaped teal glass Taipei 101 standing tall EXACTLY in horizontal center with its spire visible, iconic stacked tiers, bird's eye view looking across city rooftops at dusk from a leafy hillside, soft blue mountain silhouettes, glowing tangerine pink sunset sun to right, golden lights in windows, rich indigo and turquoise, dark pine boughs framing foreground. Keep the whole tower and sunset well within lower half, independent from the other scene, no animals here.
 ```
+
+`public/pond/heureuse-heure.webp` shows friends drawing slips of paper from a bowl. `public/pond/jobradar.webp` shows a vintage radar console tracking envelopes. Both are 1080 × 720, and the Explore cards and project pages share them. Phones crop the project page to 2:1 around the center, so keep the main subject there.

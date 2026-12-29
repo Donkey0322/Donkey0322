@@ -24,7 +24,7 @@ Open [localhost:3000](http://localhost:3000). To use a different port, run `pnpm
 | `/#about`                             | The illustrated notebook with story, education, skills and an interactive desk |
 | `/#projects` or `/#projects/jobradar` | JobRadar AI and its GitHub repository                                          |
 | `/#projects/kangxi-laitu`             | Coming soon · choose a reaction from an illustrated filmstrip                  |
-| `/#projects/heureuse-heure`           | Coming soon · play a single photo guessing round                               |
+| `/#projects/heureuse-heure`           | Heureuse Heure with its game site, repository and a three-round Fishbowl demo  |
 | `/#experience` or `/#experience/2023` | The experience journal or a specific year                                      |
 | `/#contact`                           | A letter with contact links                                                    |
 | `/resume`                             | The PDF viewer, original document and download                                 |

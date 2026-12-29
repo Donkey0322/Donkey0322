@@ -42,7 +42,9 @@ export interface ProjectEntry {
   stack: string[];
   highlights: string[];
   repo?: string;
-  status: "Open source" | "Coming soon";
+  /** Address where visitors can use the project. */
+  site?: string;
+  status: "Open source" | "Live" | "Coming soon";
 }
 
 export const PROFILE = {
@@ -262,15 +264,19 @@ export const PROJECTS: ProjectEntry[] = [
   {
     slug: "heureuse-heure",
     title: "Heureuse Heure",
-    status: "Coming soon",
+    status: "Live",
+    site: "https://heureuse.donkeylee.com",
+    repo: "https://github.com/Donkey0322/heureuse-heure",
     tagline:
-      "A photo guessing game for a room full of friends. Each round starts with a tiny detail. The sooner you guess, the more points you earn.",
+      "Party games for people in the same room. In Fishbowl, two teams guess the same names three times: described, in one word, then acted out. Guests join on their phones, with nothing to install and no account.",
     description:
-      "The first prototype runs as a local slideshow. I’m planning a multiplayer version where the host projects the photo and everyone answers on their phones.",
+      "The host opens a room on a computer or TV. Everyone else scans a QR code or types a six-digit room code. After a quiet period, the first visit can take about a minute while the free server wakes up.",
     highlights: [
-      "Three increasingly wide views give players a chance to guess at 300, 200 or 100 points.",
-      "Each player gets one answer per round, even if their phone reconnects.",
+      "The server keeps the clock and the score, and decides who may see a name.",
+      "When time is up, the name disappears from the clue giver’s phone, even if it is offline.",
+      "If a phone misses the server’s reply, it sends the same request again and the name still counts once.",
+      "Fishbowl is the first game. Picture Quiz, where a photo is revealed in stages, is planned next.",
     ],
-    stack: ["React", "TypeScript", "Vite"],
+    stack: ["React", "TypeScript", "Node.js", "Socket.IO", "PostgreSQL"],
   },
 ];
